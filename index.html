@@ -92,7 +92,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 @media(max-width:360px){h1{font-size:26px}header{padding-block:calc(8px + env(safe-area-inset-top)) 8px}#hub{grid-template-columns:repeat(2,minmax(0,1fr))}#hub b{font-size:16px}#filter{gap:6px}#filter button{flex:1 1 auto;padding-inline:6px;font-size:14px}}
 #kbox{position:relative}#kart{display:block;width:100%;height:min(58vh,520px);border-radius:12px;touch-action:none;cursor:grab;background:var(--soft)}@media(min-width:700px) and (min-height:700px){#kart{height:66vh}}@media(min-width:900px){#kbox{width:min(1200px,100vw - 60px);margin-left:calc(50% - min(1200px,100vw - 60px)/2)}}@media(max-height:480px){#kart{height:48vh}}#kbtn{position:absolute;right:8px;top:8px;display:grid;gap:8px}#kbtn button{min-width:48px;padding:6px 10px;background:var(--bg);box-shadow:0 0 0 2px var(--dim)}
 #kkilde{position:absolute;right:0;bottom:0;padding:5px 9px;font-size:12px;font-weight:600;color:var(--ink);background:var(--bg);border-radius:12px 0 12px 0}#kjobb{display:grid;gap:8px}#kjobb progress{width:100%;height:12px;accent-color:var(--yes)}
-#kleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-variant-numeric:tabular-nums}#kleg:empty{display:none}#kleg i{display:inline-block;width:18px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}#kleg span:first-child{flex-basis:100%;font-weight:600}
+#kstyr{width:100%;min-height:48px;margin:0;padding:0;accent-color:var(--yes)}#kleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-variant-numeric:tabular-nums}#kleg:empty{display:none}#kleg i{display:inline-block;width:18px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}#kleg span:first-child{flex-basis:100%;font-weight:600}
 .ent>button{flex:none}.big #kbtn button{min-width:60px}
 </style></head><body>
 <header><div class="in"><h1>Marbolon</h1><p><b id="rname"></b><br><span id="sync" role="status">Åpner …</span></p></div></header>
@@ -151,6 +151,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
  <div id="kbox" hidden><canvas id="kart" tabindex="0" role="img" aria-label="Kart over hvor dyrene har oppholdt seg. Tallene per måned står i tabellen under."></canvas><div id="kbtn"><button type="button" id="kin" aria-label="Større">+</button><button type="button" id="kout" aria-label="Mindre">−</button></div><a id="kkilde" href="https://www.kartverket.no/" target="_blank" rel="noopener noreferrer">© Kartverket</a></div>
  <div class="two" id="kgo" hidden><button type="button" id="kfit">Der flokken var mest</button><button type="button" id="kall">Vis alle posisjoner</button></div>
  <p id="kmsg" class="dim" role="status" hidden></p>
+ <label id="kstyrl" hidden>Fargestyrke<input id="kstyr" type="range" min="10" max="100" step="5"></label>
  <div id="kleg" hidden></div><p id="khere" role="status" hidden></p><p id="kinfo"></p>
  <p class="dim">Kartet viser hvor dyrene med GPS-bjelle har holdt til. Det betyr ikke sikkert at de beitet der, og dyr uten bjelle er ikke med.</p>
  <label class="sw" id="krow" hidden><input type="checkbox" id="kro"><span id="krot"></span></label>
@@ -469,7 +470,7 @@ for(const L of Object.values(LOGS))L.f=L.f.map(([k,n,ty,a,b])=>ty==='s'?[k,n,ty,
 const DATE=/^\d{4}-\d\d-\d\d$/;
 const CATS=['Tilsyn','Fôring','Flytting','Vær og beite','Tap og rovdyr','Utstyr','Arbeidstimer','Annet'];
 const D0=l=>({text:'',cat:'',photos:[],date:'',edit:'',f:Object.fromEntries(LOGS[l].f.filter(x=>x[3].def).map(x=>[x[0],x[3].def]))});
-let S={view:'hjem',seen:0,big:false,wake:false,theme:'',cats:CATS,backup:0},LOG='notater',drafts={},N=D0(LOG),nshow=20,dt;
+let S={view:'hjem',seen:0,big:false,wake:false,theme:'',heat:45,cats:CATS,backup:0},LOG='notater',drafts={},N=D0(LOG),nshow=20,dt;
 const num=v=>{const x=String(v||'').replace(/\s/g,'').replace(',','.');return/^\d+(\.\d+)?$/.test(x)?+x:NaN},nb=x=>(Math.round(x*100)/100).toLocaleString('nb-NO');
 const cats=l=>l==='notater'?S.cats:LOGS[l].cats,fields=(l,cat,f={})=>LOGS[l].f.filter(([k,,,o])=>f[k]||!o.old&&(!o.only||o.only.includes(cat)));
 const nice=d=>{if(!d)return'Uten dato';const[y,m,k]=d.split('-').map(Number);return new Date(y,m-1,k).toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
@@ -759,7 +760,7 @@ function loadSpor(){return K.load||=(async()=>{try{K.area=null;const l=await sto
 async function openSpor(){await Promise.all([loadSpor(),loadMap(),F.have||loadHave()]);if(U.view==='spor')drawSpor()}
 const kyear=y=>`${y}/${String(y+1).slice(2)}`,dd=h=>{const d=h/24;return h>0&&d<.1?'under 0,1':d>=10?nb(Math.round(d)):nb(Math.round(d*10)/10)};
 function drawSpor(){
-  const P=K.P;$('kbox').hidden=$('kgo').hidden=$('kfil').hidden=$('kleg').hidden=$('khere').hidden=$('kmore').hidden=$('kdel').hidden=$('kvalg').hidden=$('kegen').hidden=!P;drawFiles();$('kempty').hidden=!!P;mapUi();if(!P){mapOff();$('krow').hidden=true;$('kinfo').textContent='';return}
+  const P=K.P;$('kbox').hidden=$('kstyrl').hidden=$('kgo').hidden=$('kfil').hidden=$('kleg').hidden=$('khere').hidden=$('kmore').hidden=$('kdel').hidden=$('kvalg').hidden=$('kegen').hidden=!P;drawFiles();$('kempty').hidden=!!P;mapUi();if(!P){mapOff();$('krow').hidden=true;$('kinfo').textContent='';return}
   if(!K.sig){const ys=[...new Set(P.yr)].sort().reverse();fill($('kyr'),`<option value="">Alle år</option>`+ys.map(y=>`<option value="${y}">Reindriftsåret ${kyear(y)}</option>`).join(''));$('kyr').parentNode.hidden=ys.length<2}
   const sig=[$('kyr').value,$('ktid').value].join();
   if(sig!==K.sig){K.sig=sig;K.fld=new Map;K.ref=null;K.tap=null;const[y,t]=sig.split(','),ms=TIDER.find(x=>x[0]===t).slice(2),s=[],A=K.area,ro=$('kro').checked;
@@ -897,6 +898,7 @@ function mapOff(){
   clearTimeout(F.wait);clearTimeout(F.again);F.need=[];for(const c of F.q.values())c.abort();for(const i of F.m.values())i.im.close?.();F.m.clear();if(F.job)F.job.end='lukket';F.job?.halt();
 }
 function mapUi(){
+  $('kstyr').value=S.heat;
   const j=F.job,s=!!S.kart;$('klager').hidden=!K.P&&!F.sum.n;$('kvalg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kart===(s?'enkel':'')));
   $('kkilde').hidden=s;if(s)$('kmsg').hidden=true;$('ktxt').hidden=!K.P;$('ktxt').textContent=s?'Dette kartet følger med appen. Ingenting hentes fra nettet.':'Kartet hentes fra Kartverket mens Oppholdskart er åpent. Kartverket kan da se omtrent hvilket område du ser på, men ikke posisjonene. Velg «Enkelt kart» hvis ingenting skal hentes.';
   $('ksave').hidden=s||!!j||!K.P;$('kjobb').hidden=!j;$('kharr').hidden=!F.sum.n||!!j;$('khar').textContent=`Lagret kart: ${mb(F.sum.b)}`;
@@ -947,14 +949,17 @@ function render(){
   const trace=l=>{g.beginPath();for(const s of l){if(s.b[0]>x1||s.b[2]<x0||s.b[1]>y1||s.b[3]<y0)continue;for(const{o}of s.r){let px=1/0,py=1/0;for(let i=0;i<o.length;i+=2){const u=sx(o[i]),v=sy(o[i+1]);if(!i)g.moveTo(u,v);else if(Math.abs(u-px)+Math.abs(v-py)<.7&&i<o.length-2)continue;else g.lineTo(u,v);px=u;py=v}}}};
   if(base&&(!N||N.under)){trace(base.land);g.fillStyle=bk.land;g.fill('evenodd');g.strokeStyle=bk.line;g.lineWidth=.8;g.stroke();trace(base.vann);g.fillStyle=bk.sea;g.fill('evenodd');g.stroke();if(k>1){trace(base.elv);g.stroke()}if(k>.5){trace(base.veg);g.strokeStyle=bk.veg;g.lineWidth=k>3?2:1.2;g.stroke()}}
   // Norgeskart dempes litt, så fargene for opphold synes.
-  if(N){g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';for(const a of N.draw)g.drawImage(...a);g.fillStyle=dark?'rgba(16,20,31,.22)':'rgba(255,255,255,.12)';g.fillRect(0,0,W,H)}
+  if(N){g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';for(const a of N.draw)g.drawImage(...a);g.fillStyle=dark?'rgba(16,20,31,.22)':'rgba(255,255,255,.2)';g.fillRect(0,0,W,H)}
   // Tettheten jevnes ut med tre glidende gjennomsnitt, som ligner en vanlig klokkekurve.
   const P=K.cell,q=2,pad=14,w=Math.ceil(W/q)+pad*2,h=Math.ceil(H/q)+pad*2;let a=new Float32Array(w*h),b=new Float32Array(w*h);
   for(let j=0;j<P.w.length;j++){const u=Math.floor(sx(P.X[j])/q)+pad,v=Math.floor(sy(P.Y[j])/q)+pad;if(u>=0&&v>=0&&u<w&&v<h)a[v*w+u]+=P.w[j]}
   const rad=3,blur=(s,d,n,m,st,sm)=>{for(let r=0;r<m;r++){let sum=0;const o=r*sm;for(let i=-rad;i<n;i++){if(i+rad<n)sum+=s[o+(i+rad)*st];if(i-rad-1>=0)sum-=s[o+(i-rad-1)*st];if(i>=0)d[o+i*st]=sum/(2*rad+1)}}};
   for(let r=0;r<3;r++){blur(a,b,w,h,1,w);blur(b,a,h,w,w,1)}
   const top=peak(),area=(q/k)**2,im=new ImageData(w,h),ramp=(flip?[...RAMP].reverse():RAMP).map(x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)));
-  if(top>0)for(let i=0;i<a.length;i++){const d=a[i]/area/top;if(d<STEPS[0])continue;let s=4;while(d<STEPS[s])s--;const o=i*4;im.data[o]=ramp[s][0];im.data[o+1]=ramp[s][1];im.data[o+2]=ramp[s][2];im.data[o+3]=N?230:215}
+  // Flatene er så gjennomsiktige at kartet kan leses under. En tynn kant i samme farge viser hvor hvert trinn begynner.
+  const fade=S.heat/100*(N?.9:1),lev=new Int8Array(w*h).fill(-1);
+  if(top>0){for(let i=0;i<a.length;i++){const d=a[i]/area/top;if(d<STEPS[0])continue;let s=4;while(d<STEPS[s])s--;lev[i]=s}
+    for(let i=w;i<a.length-w;i++){const s=lev[i];if(s<0)continue;const o=i*4,edge=lev[i-1]<s||lev[i+1]<s||lev[i-w]<s||lev[i+w]<s;im.data[o]=ramp[s][0];im.data[o+1]=ramp[s][1];im.data[o+2]=ramp[s][2];im.data[o+3]=255*(edge?Math.min(1,fade+.3):fade)}}
   const t=K.tmp||=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').putImageData(im,0,0);g.imageSmoothingEnabled=true;if(N)g.globalCompositeOperation='multiply';g.drawImage(t,-pad*q,-pad*q,w*q,h*q);g.globalCompositeOperation='source-over'; // så navn og streker i Norgeskart synes gjennom fargene
   if(base&&(!N||N.free.length)){g.save();if(N){g.beginPath();N.free.forEach(a=>g.rect(...a));g.clip()}trace(base.grense);g.setLineDash([5,4]);g.strokeStyle=col.b;g.lineWidth=1.2;g.stroke();g.restore();
     const box=[];g.textBaseline='middle';g.lineWidth=3;g.strokeStyle=col.halo;let n=0;for(const s of base.sted){const u=sx(s.x),v=sy(s.y);if(u<0||v<0||u>W||v>H||n>40)continue;if(s.r===90&&k<1.5||s.r>90&&k<.8||s.r>6&&s.r<90&&k<1.2)continue;const f=s.r<7?14:12;g.font=`600 ${f}px "Schibsted Grotesk",sans-serif`;const l=g.measureText(s.n).width,left=u+l+8>W,r=[left?u-l-8:u-3,v-f/2-2,left?u+3:u+l+8,v+f/2+2];if(r[0]<0||N&&![[r[0],r[1]],[r[2],r[1]],[r[0],r[3]],[r[2],r[3]]].every(([a,b])=>N.free.some(f=>a>=f[0]&&a<=f[0]+f[2]&&b>=f[1]&&b<=f[1]+f[3]))||box.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]))continue;box.push(r);n++;
@@ -965,7 +970,7 @@ function render(){
   if(K.tap){g.beginPath();g.arc(sx(K.tap.x),sy(K.tap.y),TAP,0,7);g.lineWidth=4;g.strokeStyle=col.halo;g.stroke();g.lineWidth=2;g.strokeStyle=col.ink;g.stroke()}
   // Dyredøgn per ekte kvadratkilometer på stedet.
   const m=top*real*real/24,unit=m<.1?100:1,sg=n=>STEPS.map(s=>(s*m*unit).toLocaleString('nb-NO',{maximumSignificantDigits:s*m*unit<1?n:2})),one=sg(1),sig=new Set(one).size<5?sg(2):one;
-  fill($('kleg'),top>0?`<span>Dyredøgn per ${unit>1?unit+' ':''}km²</span>${STEPS.map((s,i)=>`<span><i style="background:${(flip?[...RAMP].reverse():RAMP)[i]}"></i>${i===4?'over ':'fra '}${sig[i]}</span>`).join('')}`:'');
+  fill($('kleg'),top>0?`<span>Dyredøgn per ${unit>1?unit+' ':''}km²</span>${STEPS.map((s,i)=>`<span><i style="color:${(flip?[...RAMP].reverse():RAMP)[i]};background:linear-gradient(rgb(255 255 255/${1-fade}) 0 0),currentColor;box-shadow:inset 0 0 0 2px"></i>${i===4?'over ':'fra '}${sig[i]}</span>`).join('')}`:'');
   clearTimeout(K.wait);K.wait=setTimeout(here,120);
 }
 const TAP=20;
@@ -985,6 +990,7 @@ function here(){
   c.onpointercancel=e=>{pt.delete(e.pointerId);if(pt.size)last=mid()};
   c.addEventListener('wheel',e=>{e.preventDefault();const p=at(e);zoom(Math.exp(-e.deltaY*(e.deltaMode?.05:.0015)),p.x,p.y)},{passive:false});
   c.onkeydown=e=>{const s=60/K.k,d={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(d){K.cx+=d[0];K.cy+=d[1]}else if(e.key==='+')return zoom(1.5);else if(e.key==='-')return zoom(1/1.5);else if(e.key==='Enter')K.tap={x:K.cx,y:K.cy};else return;e.preventDefault();paint()};
+  $('kstyr').value=S.heat;$('kstyr').oninput=e=>{S.heat=+e.target.value;paint()};$('kstyr').onchange=e=>set({heat:+e.target.value});
   $('kin').onclick=()=>zoom(1.6);$('kout').onclick=()=>zoom(1/1.6);$('kfit').onclick=()=>{fit('tett');paint()};$('kall').onclick=()=>{fit('alt');paint()};
   if('ResizeObserver'in window)new ResizeObserver(()=>paint()).observe(c);matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',()=>paint());
 }
