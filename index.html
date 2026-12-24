@@ -144,9 +144,9 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 </section>
 <section id="v-spor" class="in" hidden>
  <h2>Oppholdskart</h2>
- <p class="dim">Viser hvor dyr med GPS-bjelle har holdt til. Det betyr ikke sikkert at de beitet der, og kartet viser ikke dyr uten bjelle.</p>
+ <p class="dim">Viser hvor flokken har holdt til, ut fra alle dyrene med GPS-bjelle. Det betyr ikke sikkert at de beitet der, og kartet viser ikke dyr uten bjelle.</p>
  <p id="kempty">Hent en CSV-fil med posisjoner fra bjellene. Den må ha dato, breddegrad og lengdegrad, og helst bjellenummer.</p>
- <div id="kfil" class="nfields" hidden><label>År<select id="kyr"></select></label><label>Tid på året<select id="ktid"></select></label><label>Bjelle<select id="kbell"></select></label></div>
+ <div id="kfil" class="nfields" hidden><label>År<select id="kyr"></select></label><label>Tid på året<select id="ktid"></select></label></div>
  <div id="kvalg" class="chips" role="group" aria-label="Velg kart" hidden><button type="button" data-kart="">Norgeskart</button><button type="button" data-kart="enkel">Enkelt kart</button></div>
  <div id="kbox" hidden><canvas id="kart" tabindex="0" role="img" aria-label="Kart over hvor dyrene har oppholdt seg. Tallene per måned står i tabellen under."></canvas><div id="kbtn"><button type="button" id="kin" aria-label="Større">+</button><button type="button" id="kout" aria-label="Mindre">−</button><button type="button" id="kall">Vis alt</button></div><a id="kkilde" href="https://www.kartverket.no/" target="_blank" rel="noopener noreferrer">© Kartverket</a></div>
  <p id="kmsg" class="dim" role="status" hidden></p>
@@ -728,14 +728,13 @@ async function openSpor(){await Promise.all([loadSpor(),loadMap(),F.have||loadHa
 const kyear=y=>`${y}/${String(y+1).slice(2)}`,dd=h=>{const d=h/24;return h>0&&d<.1?'under 0,1':d>=10?nb(Math.round(d)):nb(Math.round(d*10)/10)};
 function drawSpor(){
   const P=K.P;$('kbox').hidden=$('kfil').hidden=$('kleg').hidden=$('khere').hidden=$('kmore').hidden=$('kdel').hidden=$('kvalg').hidden=!P;$('kempty').hidden=!!P;mapUi();if(!P){mapOff();$('kinfo').textContent='';return}
-  if(!K.sig){const ys=[...new Set(P.yr)].sort().reverse();fill($('kyr'),`<option value="">Alle år</option>`+ys.map(y=>`<option value="${y}">Reindriftsåret ${kyear(y)}</option>`).join(''));
-    fill($('kbell'),`<option value="">Alle bjeller (${P.b.length})</option>`+P.b.map((b,i)=>[b,i]).sort((a,b)=>a[0].localeCompare(b[0],'nb',{numeric:true})).map(([b,i])=>`<option value="${i}">${esc(b)}</option>`).join(''))}
-  const sig=[$('kyr').value,$('ktid').value,$('kbell').value].join();
-  if(sig!==K.sig){K.sig=sig;K.ref=null;K.tap=null;const[y,t,b]=sig.split(','),ms=TIDER.find(x=>x[0]===t).slice(2),s=[];
-    for(let j=0;j<P.t.length;j++)if((!y||P.yr[j]===+y)&&(!ms.length||ms.includes(P.mo[j]))&&(!b||P.i[j]===+b))s.push(j);
+  if(!K.sig){const ys=[...new Set(P.yr)].sort().reverse();fill($('kyr'),`<option value="">Alle år</option>`+ys.map(y=>`<option value="${y}">Reindriftsåret ${kyear(y)}</option>`).join(''))}
+  const sig=[$('kyr').value,$('ktid').value].join();
+  if(sig!==K.sig){K.sig=sig;K.ref=null;K.tap=null;const[y,t]=sig.split(','),ms=TIDER.find(x=>x[0]===t).slice(2),s=[];
+    for(let j=0;j<P.t.length;j++)if((!y||P.yr[j]===+y)&&(!ms.length||ms.includes(P.mo[j])))s.push(j);
     K.sel=Uint32Array.from(s);K.cell=cells(P,s);let h=0,n=0,a=1/0,z=0;const bs=new Set;for(const j of s){n+=P.real[j];h+=P.w[j];bs.add(P.i[j]);if(P.t[j]<a)a=P.t[j];if(P.t[j]>z)z=P.t[j]}
     const dt=x=>short(iso(x*1000));$('kinfo').textContent=s.length?`${nb(n)} ${n===1?'posisjon':'posisjoner'} fra ${bs.size} ${bs.size===1?'bjelle':'bjeller'}, ${dt(a)} til ${dt(z)}. Til sammen ${dd(h)} dyredøgn.`:'Ingen posisjoner i dette utvalget.';
-    const by=new Map;for(let j=0;j<P.t.length;j++)if((!y||P.yr[j]===+y)&&(!b||P.i[j]===+b)){const m=P.mo[j],q=by.get(m)||by.set(m,{h:0,b:new Set,n:0}).get(m);q.h+=P.w[j];q.b.add(P.i[j]);q.n+=P.real[j]}
+    const by=new Map;for(let j=0;j<P.t.length;j++)if((!y||P.yr[j]===+y)){const m=P.mo[j],q=by.get(m)||by.set(m,{h:0,b:new Set,n:0}).get(m);q.h+=P.w[j];q.b.add(P.i[j]);q.n+=P.real[j]}
     fill($('ktab'),`<table><thead><tr><th>Måned</th><th>Dyredøgn</th><th>Bjeller</th><th>Posisjoner</th></tr></thead><tbody>${[4,5,6,7,8,9,10,11,12,1,2,3].filter(m=>by.has(m)).map(m=>{const q=by.get(m);return`<tr><th>${TIDER[m+4][1]}</th><td>${dd(q.h)}</td><td>${q.b.size}</td><td>${nb(q.n)}</td></tr>`}).join('')}</tbody></table>`)}
   if(!K.k)fit();paint();
 }
