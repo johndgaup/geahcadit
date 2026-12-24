@@ -53,7 +53,7 @@ dialog form,dialog>div{padding:18px 16px calc(28px + env(safe-area-inset-bottom)
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .own{border-top:2px solid var(--soft);padding-top:12px;display:grid;gap:4px}.own p{font-variant-numeric:tabular-nums}
 .own strong{font-size:26px;line-height:1}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:728px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;min-height:56px}
+#toast{position:fixed;left:16px;right:16px;top:calc(6px + env(safe-area-inset-top));max-width:728px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;min-height:56px}
 #toast button{background:none;text-decoration:underline}
 #install{margin-top:16px;width:calc(100% - 32px);max-width:728px}
 #save{position:sticky;bottom:0;margin:0 -16px -28px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--soft);display:grid;gap:10px}
@@ -211,7 +211,11 @@ if(chan)chan.onmessage=reload;
 
 const isI=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
 const uid=()=>dev+'.'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-async function add(...evs){
+const flight=new Set;
+// Venter til alt som er på vei inn i databasen, er med. Brukes før en fil lages.
+const settled=()=>Promise.allSettled([queue,...flight]);
+function add(...evs){const p=put(...evs);flight.add(p);p.finally(()=>flight.delete(p));return p}
+async function put(...evs){
   const rows=evs.map(e=>({...e,id:uid(),at:Date.now(),dev,by:me}));
   if(!await save(rows.map(e=>['events',e.id,e])))return null;
   rows.forEach(e=>E.set(e.id,e));draw();return rows.map(e=>e.id);
@@ -399,8 +403,11 @@ function drawLog(){
   $('nmore').hidden=hit.length<=nshow;$('ncsv').hidden=!hit.length;
 }
 // Et påbegynt skjema lagres fortløpende, så det ikke forsvinner om telefonen ringer.
-const keep=()=>{clearTimeout(dt);drafts[LOG]=N;return save([['meta','draft',drafts]])},draft=()=>{clearTimeout(dt);drafts[LOG]=N;dt=setTimeout(keep,400)};
+const keep=()=>{clearTimeout(dt);dt=0;drafts[LOG]=N;return save([['meta','draft',drafts]])},draft=()=>{clearTimeout(dt);drafts[LOG]=N;dt=setTimeout(keep,400)};
 const openLog=l=>{LOG=l;N=drafts[l]||D0(l);nshow=20;$('ntext').value=N.text;$('nq').value=$('nf').value=$('ny').value='';$('nmsg').textContent=''};
+// Tømmer skjemaet som ble lagret, også når en annen del er åpnet i mellomtiden.
+const clear=(l,n)=>{if(LOG===l&&N===n)return setNote(D0(l));if(drafts[l]===n){delete drafts[l];return save([['meta','draft',drafts]])}};
+const loading=new Map;
 const setNote=d=>{N=d;$('ntext').value=d.text;drawLog();return keep()};
 const dirty=()=>{const z=D0(LOG).f;return!!(N.text.trim()||N.photos.length||fields(LOG,N.cat).some(([k])=>(N.f[k]||'').trim()&&N.f[k]!==z[k])||LOGS[LOG].cat&&N.cat)};
 $('ntext').oninput=e=>{N.text=e.target.value;draft()};
@@ -415,17 +422,17 @@ $('nfields').onclick=e=>{
 $('ncat').onclick=e=>{const c=e.target.dataset.c;if(c){N.cat=N.cat===c?'':c;drawLog();draft()}};
 $('npics').onclick=e=>{const p=e.target.closest('[data-drop]')?.dataset.drop;if(p){N.photos=N.photos.filter(x=>x!==p);drawLog();draft()}};
 $('nphoto').onchange=async e=>{
-  const fs=[...e.target.files],n=N;let bad=0;$('nmsg').textContent='Gjør klar bildet …';
+  const fs=[...e.target.files],n=N;let bad=0;if(!fs.length)return;loading.set(n,(loading.get(n)||0)+1);$('nmsg').textContent='Gjør klar bildet …';
   for(const f of fs){if(n.photos.length>=10)break;try{const id=await photo(f);n.photos=[...n.photos,id]}catch{bad++}}
-  e.target.value='';if(n===N){$('nmsg').textContent=bad?'Et bilde kunne ikke brukes. Prøv JPG eller PNG.':fs.length&&n.photos.length>=10?'Det er plass til 10 bilder.':'';drawLog();draft()}else save([['meta','draft',drafts]]);
+  loading.set(n,loading.get(n)-1);e.target.value='';if(n===N){$('nmsg').textContent=bad?'Et bilde kunne ikke brukes. Prøv JPG eller PNG.':fs.length&&n.photos.length>=10?'Det er plass til 10 bilder.':'';drawLog();draft()}else save([['meta','draft',drafts]]);
 };
 $('nform').onsubmit=e=>{e.preventDefault();once(async()=>{
-  const n=N,l=LOG,L=LOGS[l],text=n.text.trim(),f={};
+  const n=N,l=LOG,L=LOGS[l],text=n.text.trim(),f={};if(loading.get(n))return toast('Vent til bildet er klart, og lagre igjen');
   if(L.task&&!text)return toast('Skriv hva som skal gjøres først');if(!dirty())return toast('Fyll ut noe først');
   for(const[k,t,ty]of fields(l,n.cat)){const v=(n.f[k]||'').trim();if(!v)continue;if(ty==='n'&&isNaN(num(v)))return toast(`«${t}» må være et tall`);f[k]=v}
   if(n.f.ferdig)f.ferdig=n.f.ferdig;
   const ids=await add({t:'memo',log:l,memo:n.edit||'n'+uid(),date:n.date||(L.task?'':day()),text,cat:n.cat,f,photos:n.photos,sup:n.edit?chain(n.base):[]});
-  if(!ids)return;document.activeElement?.blur();await setNote(D0(l));toast('Lagret',undo(ids))})()};
+  if(!ids)return;document.activeElement?.blur();await clear(l,n);toast('Lagret',undo(ids))})()};
 $('nstop').onclick=()=>setNote(D0(LOG));
 $('nlist').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const{edit,rm,zoom,tick}=b.dataset;
@@ -433,10 +440,11 @@ $('nlist').onclick=e=>{
   const l=LOG,m=memos(l).find(x=>x.id===(edit||rm||tick));if(!m)return;const heads=m.heads.map(h=>h.id),base={t:'memo',log:l,memo:m.id,date:m.date,sup:chain(heads)};
   if(edit){if(N.edit===edit)return document.querySelector('main').scrollTo(0,0);if(dirty())return toast('Lagre det du holder på med øverst først');
     setNote({text:m.text,cat:m.cat,photos:[...m.photos],date:m.date,f:{...m.f},edit:m.id,base:heads});document.querySelector('main').scrollTop=0;return}
-  once(async()=>{
+  if(tick&&N.edit===tick)return toast('Du endrer denne oppgaven øverst. Lagre endringen først');
+  const n=N;once(async()=>{
     const f={...m.f};if(tick){if(f.ferdig)delete f.ferdig;else f.ferdig=day()}
     const ids=await add(tick?{...base,text:m.text,cat:m.cat,f,photos:m.photos}:{...base,text:'',cat:'',f:{},photos:[],deleted:true});if(!ids)return;
-    if(N.edit===m.id)await setNote(D0(l));toast(!tick?'Slettet':f.ferdig?'Oppgaven er ferdig':'Oppgaven er åpnet igjen',undo(ids))})();
+    if(n.edit===m.id)await clear(l,n);toast(!tick?'Slettet':f.ferdig?'Oppgaven er ferdig':'Oppgaven er åpnet igjen',undo(ids))})();
 };
 $('ncsv').onclick=()=>{const L=LOGS[LOG];give(`${LOG}-${day()}.csv`,'\ufeff'+[['Dato','Reindriftsår','Kategori',...L.f.map(x=>x[1]),...(L.task?['Ferdig']:[]),'Notat','Skrevet av'],
   ...hits().map(m=>[m.date,season(m.date),m.cat,...L.f.map(([k,,ty])=>ty==='n'&&m.f[k]?String(num(m.f[k])).replace('.',','):m.f[k]||''),...(L.task?[m.f.ferdig||'']:[]),m.text,m.by])].map(x=>x.map(cell).join(';')).join('\r\n'),'text/csv')};
@@ -452,7 +460,7 @@ const set=async o=>{S={...S,...o};apply();draw();await save([['meta','set',S]])}
 $('sbig').onchange=e=>set({big:e.target.checked});$('swake').onchange=e=>{set({wake:e.target.checked});wake()};$('stheme').onchange=e=>set({theme:e.target.value});
 $('scats').onchange=e=>{const c=uniq(e.target.value.split(',').map(v=>v.trim().slice(0,40))).slice(0,20);set({cats:c.length?c:CATS})};
 const fresh2=()=>[...E.values()].filter(e=>e.dev===dev&&e.at>(S.backup||0)).length;
-$('backup').onclick=async()=>{const t=Date.now();if(await give(`geahcadit-sikkerhetskopi-${day()}.txt`,pack(true),'text/plain'))set({backup:t})};
+$('backup').onclick=async()=>{await settled();const t=Date.now();if(await give(`geahcadit-sikkerhetskopi-${day()}.txt`,pack(true),'text/plain'))set({backup:t})};
 
 // Telling av flokken i gjerdet.
 const T={id:'',sex:'',age:'',owner:'',other:false,show:8,fix:''},OPT={sex:['Simle','Okse','Kastrat','Ukjent'],age:['Kalv','1 år','2 år','3 år eller eldre','Ukjent']};
@@ -500,7 +508,7 @@ $('tadd').onclick=()=>{
   if(T.other){T.owner=x.owner;T.other=false;$('tother').value=''}drawTally();navigator.vibrate?.(30);waiting(1);
   queue=queue.then(async()=>{
     const evs=[];let id=had||T.id;if(!X.tally.has(id)){const t=newTally('Telling '+new Date().toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'}));evs.push(t);id=t.tally}
-    const old=fix&&E.get(fix),e={t:'rein',tally:old?old.tally:id,...x,sup:old?chain([fix]):[]};if(old)e.a=old.a||old.id;evs.push(e);
+    const old=fix&&E.get(fix),e={t:'rein',tally:old?old.tally:id,...x,sup:old?chain(versions(old)):[]};if(old)e.a=old.a||old.id;evs.push(e);
     const ids=await add(...evs);if(!ids){if(x.note&&!$('tnote').value)$('tnote').value=x.note;return}
     if(!X.tally.has(T.id))await setTally(id);
     const n=X.rein.get(id).length;fix?toast('Rettet til '+kind(e),undo(ids)):toast(`${kind(e)}. Totalt ${n}`,undo(ids.slice(-1)));
@@ -511,7 +519,7 @@ $('tstop').onclick=()=>{T.fix='';$('tnote').value='';drawTally()};
 $('tmore').onclick=()=>{T.show+=50;drawTally()};
 $('tlog').onclick=once(async e=>{const f=E.get(e.target.dataset.fix);
   if(f){T.fix=f.id;T.sex=f.sex;T.age=f.age;T.owner=f.owner;T.other=false;$('tnote').value=f.note;drawTally();document.querySelector('main').scrollTop=0;return}
-  const id=e.target.dataset.id;if(!id)return;const x=E.get(id),ids=await add({t:'undo',sup:chain([id])});
+  const id=e.target.dataset.id;if(!id)return;const x=E.get(id),ids=await add({t:'undo',sup:chain(versions(x))});
   if(ids)toast(`Fjernet ${kind(x)}`,()=>add({t:'rein',tally:x.tally,sex:x.sex,age:x.age,owner:x.owner,note:x.note,sup:[]}))});
 $('tpick').onchange=e=>{if(e.target.value)setTally(e.target.value)};
 $('tnew').onsubmit=e=>{e.preventDefault();once(async()=>{const name=$('tnewname').value.trim();if(!name)return toast('Gi tellingen et navn først');
@@ -530,6 +538,8 @@ function toast(t,undoFn){
 }
 // Et blankt merke får egen id idet det tas i bruk, så «Merke 1» på to telefoner aldri blandes.
 const fresh=(m,d={})=>({t:'mark',mark:'k'+uid(),no:m.no,name:'',owner:'',left:'',right:'',photo:'',...d,sup:[]});
+// Alle versjoner av samme dyr, også rettelser gjort på en annen telefon.
+const versions=x=>[...E.values()].filter(e=>e.t==='rein'&&scope(e)===scope(x)&&!X0.gone.has(e.id)).map(e=>e.id);
 // Hele rekken av eldre versjoner, så en slettet eller endret versjon aldri kan dukke opp igjen.
 const chain=h=>{const o=new Set,q=[...h];while(q.length){const i=q.pop();if(!o.has(i)){o.add(i);q.push(...(E.get(i)?.sup||[]))}}return[...o].slice(-5000)};
 const saveCalf=sure=>once(async()=>{
@@ -550,7 +560,7 @@ function openEdit(id){
   $('photo').value='';$('pmsg').textContent='';$('edel').hidden=!!m.blank;$('edit').showModal();
 }
 $('eclose').onclick=()=>$('edit').close();$('edit').onclose=()=>{U.edit=null};
-$('eform').onsubmit=e=>{e.preventDefault();once(async()=>{const m=U.edit,d={photo:U.photo};for(const k of['name','owner','left','right'])d[k]=$('e'+k).value.trim();
+$('eform').onsubmit=e=>{e.preventDefault();if(U.wait)return toast('Vent til bildet er klart, og lagre igjen');once(async()=>{const m=U.edit,d={photo:U.photo};for(const k of['name','owner','left','right'])d[k]=$('e'+k).value.trim();
   const ids=await add(m.blank?fresh(m,d):{t:'mark',mark:m.id,no:m.no,...d,sup:chain(m.heads)});if(ids){$('edit').close();toast((d.name||'Merke '+m.no)+' er lagret',undo(ids))}})()};
 $('edel').onclick=once(async()=>{const m=U.edit,n=new Set([...X.obs.values()].flat().filter(e=>e.mark===m.id).map(e=>e.round+'|'+e.n)).size;
   if(n){$('edit').close();return toast(`${label(m)} er i bruk på ${n} kalver og kan ikke slettes`)}
@@ -562,9 +572,9 @@ async function photo(f){
   const v=c.toDataURL('image/jpeg',.8);if(!IMG.test(v))throw 0;const id='p'+uid();if(!await save([['photos',id,v]]))throw 0;photos[id]=v;return id;
 }
 $('photo').onchange=async e=>{
-  const f=e.target.files[0],m=U.edit;if(!f)return;$('pmsg').textContent='Gjør klar bildet …';
+  const f=e.target.files[0],m=U.edit;if(!f)return;$('pmsg').textContent='Gjør klar bildet …';U.wait=(U.wait||0)+1;
   try{const id=await photo(f);if(U.edit===m){U.photo=id;$('epic').innerHTML=pic({photo:id});$('pmsg').textContent='Bildet er klart. Trykk Lagre merke.'}}
-  catch{if(U.edit===m)$('pmsg').textContent='Bildet kunne ikke brukes. Prøv et JPG- eller PNG-bilde.'}
+  catch{if(U.edit===m)$('pmsg').textContent='Bildet kunne ikke brukes. Prøv et JPG- eller PNG-bilde.'}U.wait--;
 };
 
 // Kontroll av rader fra en annen telefon. Alt som ikke har nøyaktig riktig form, avvises og telles.
@@ -590,7 +600,7 @@ function valid(k,e){
 function pack(all){
   const p={},omit=new Set;
   for(const h of[...X.mark.values(),...X.rein.values(),...X.memo.values()].flat()){const c=chain([h.id]);if(c.every(i=>i===h.id||h.sup.includes(i)))h.sup.forEach(i=>{const o=E.get(i);if(o&&scope(o)===scope(h))omit.add(i)})}
-  const send=[...E.values()].filter(e=>!X0.gone.has(e.id)&&!omit.has(e.id)&&(all||e.t!=='memo'));
+  const send=[...E.values()].filter(e=>!X0.gone.has(e.id)&&!omit.has(e.id)&&(all||e.t!=='memo'&&!(e.t==='undo'&&e.sup.some(i=>E.get(i)?.t==='memo'))));
   for(const e of send)for(const f of[e.photo,...(e.photos||[])])if(f&&photos[f])p[f]=photos[f];
   return JSON.stringify({app:'geahcadit',v:2,events:Object.fromEntries(send.map(e=>[e.id,e])),photos:p});
 }
@@ -605,8 +615,10 @@ const unpack=once(async text=>{
   const before=new Set(rounds().map(r=>r.id)),herd=()=>[...X.rein.values()].flat().length,had=herd();
   if(!await save([...ph.map(([k,v])=>['photos',k,v]),...ok.map(e=>['events',e.id,e])]))return;
   ph.forEach(([k,v])=>photos[k]=v);ok.forEach(e=>E.set(e.id,e));draw();
-  // En tom telefon eller PC åpner det siste som ble brukt. Ellers byttes ikke runde.
-  if(empty){const l=ok.filter(e=>e.n||e.t==='round').sort((a,b)=>b.at-a.at)[0],t=ok.filter(e=>e.tally).sort((a,b)=>b.at-a.at)[0];if(l)await setRound(l.round);if(t)await setTally(t.tally)}
+  // Er ingen telling valgt her, åpnes den nyeste i filen.
+  if(!X.tally.has(T.id)){const t=ok.filter(e=>e.tally&&X.tally.has(e.tally)).sort((a,b)=>b.at-a.at)[0];if(t)await setTally(t.tally)}
+  // En tom telefon eller PC åpner runden som sist ble brukt. Ellers byttes ikke runde.
+  if(empty){const l=ok.filter(e=>e.n||e.t==='round').sort((a,b)=>b.at-a.at)[0];if(l)await setRound(l.round)}
   const animals=herd()-had,into=[...new Set(ok.filter(e=>e.t==='rein').map(e=>e.tally))].map(i=>X.tally.get(i)).filter(Boolean).map(t=>'«'+tlabel(t)+'»').join(' og '),n=new Set(ok.filter(e=>e.n).map(e=>e.round+'|'+e.n)).size,cl=calves().filter(c=>c.clash).length,nr=rounds().filter(r=>!before.has(r.id)).map(r=>r.name);
   const nm=new Set(ok.filter(e=>e.t==='memo').map(e=>e.memo)).size;
   toast([ok.length||ph.length?'Hentet'+(nm?`, ${nm} fra dagboken`:'')+(n?`, ${n} kalver oppdatert`:''):'Ingenting nytt i filen',animals>0&&`${animals} telte dyr lagt til i ${into}`,cl&&`${cl} må sjekkes på nytt`,!empty&&nr.length&&`ny runde: ${nr.join(', ')} (velg den under Runde)`,bad&&`${bad} ugyldige rader ble avvist`].filter(Boolean).join('. '));
@@ -617,7 +629,7 @@ async function give(name,text,type){
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast(PC?'Filen ligger i Nedlastinger':'Filen er lagret på telefonen');return true;
 }
 const day=()=>{const d=new Date;return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-$('send').onclick=()=>give(`geahcadit-${day()}.txt`,pack(),'text/plain');
+$('send').onclick=async()=>{await settled();give(`geahcadit-${day()}.txt`,pack(),'text/plain')};
 $('recv').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];if(f)await unpack(await f.text());e.target.value=''};
 const cell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
@@ -678,7 +690,7 @@ async function check(){
   status();
 }
 if(!PC)addEventListener('online',check);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&idb){reload();wake();if(!PC)check()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dt)keep();if(!document.hidden&&idb){reload();wake();if(!PC)check()}});
 (async()=>{
   try{idb=await open();const[e,p,m,d]=await Promise.all([...STORES,'docs'].map(readAll));E=new Map(Object.entries(e));photos=p;me=m.me||'';dev=m.dev||'';cur=m.round||FIRST;T.id=m.tally||'';S={...S,...(m.set||{})};drafts=m.draft||{};if(Date.now()-S.seen<18e5&&VIEWS.some(([k])=>k===S.view))U.view=S.view;if(LOGS[U.view])openLog(U.view);apply();wake();
     if(!dev){dev='d'+crypto.getRandomValues(new Uint32Array(2)).join('');await save([['meta','dev',dev]])}
