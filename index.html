@@ -310,7 +310,10 @@ function label(m){
 const round=()=>rounds().find(r=>r.id===cur)||{id:cur,name:FIRSTNAME,max:250,heads:[]};
 function rounds(){
   const o=[...X.round].map(([id,h])=>({id,name:h[0].name,max:Math.max(...h.map(e=>e.max)),heads:h.map(e=>e.id)}));
-  if(!o.some(x=>x.id===FIRST))o.unshift({id:FIRST,name:FIRSTNAME,max:250,heads:[]});return o;
+  if(!o.some(x=>x.id===FIRST))o.unshift({id:FIRST,name:FIRSTNAME,max:250,heads:[]});
+  // En kalv hentet fra en annen telefon kan ha høyere nummer enn det som er satt her. Den skal aldri skjules.
+  const top={};for(const[e]of X.obs.values())if(e)top[e.round]=Math.max(top[e.round]||0,e.n);
+  for(const x of o)x.max=Math.max(x.max,top[x.id]||0);return o;
 }
 const rid=name=>{const k=name.normalize('NFC').trim().toLowerCase().replace(/\s+/g,' ');return k===FIRSTNAME.toLowerCase()?FIRST:'r:'+k};
 function calf(n){
@@ -446,7 +449,7 @@ const short=d=>d.split('-').reverse().join('.');
 const season=d=>{if(!d)return'';const y=+d.slice(0,4)-(+d.slice(5,7)<4);return`${y}/${String(y+1).slice(2)}`};
 const facts=(l,f)=>LOGS[l].f.filter(x=>f[x[0]]).map(([k,t,ty])=>`${t}: ${ty==='d'?short(f[k]):ty==='n'?nb(num(f[k])||0):f[k]}`);
 const memos=l=>[...X.memo.values()].map(h=>h.filter(e=>!e.deleted)).filter(h=>h.length&&h[0].log===l).map(h=>({id:h[0].memo,heads:h,date:h[0].date,cat:h[0].cat,f:h[0].f,by:h[0].by,at:Math.max(...h.map(e=>e.at)),
-  text:h.map(e=>[e.text,...(e===h[0]?[]:facts(l,e.f))].join('\n')).join('\n— Også skrevet på en annen enhet: —\n'),photos:uniq(h.flatMap(e=>e.photos))}))
+  text:h.map(e=>[e.text,...(e===h[0]?[]:facts(l,e.f))].join('\n')).filter((t,i)=>!i||t!==h[0].text).join('\n— Også skrevet på en annen enhet: —\n'),photos:uniq(h.flatMap(e=>e.photos))}))
   .sort((a,b)=>{const d=(a.date||'9').localeCompare(b.date||'9');return LOGS[l].task?!!a.f.ferdig-!!b.f.ferdig||d||a.at-b.at:-d||b.at-a.at});
 const thumb=(id,x)=>photos[id]?`<button type="button" class="thumb" data-${x}="${esc(id)}" aria-label="${x==='drop'?'Fjern bildet':'Vis bildet stort'}"><img src="${photos[id]}" alt=""></button>`:'';
 const sums=(l,ms,unit)=>LOGS[l].f.filter(x=>x[3].sum&&(!unit||x[3].sum===unit)).map(([k,,,o])=>[ms.reduce((a,m)=>a+(num(m.f[k])||0),0),o.sum]).filter(x=>x[0]).map(([a,b])=>nb(a)+' '+b).join(', ');
@@ -768,11 +771,13 @@ const unpack=once(async text=>{
   toast([ok.length||ph.length?'Hentet'+(nm?`, ${nm} fra dagboken`:'')+(n?`, ${n} ${n===1?'kalv':'kalver'} oppdatert`:''):'Ingenting nytt i filen',animals>0&&`${animals} telte dyr lagt til i ${into}`,cl&&`${cl} må sjekkes på nytt`,!empty&&nr.length&&`ny runde: ${nr.join(', ')} (velg den under Innstillinger)`,bad&&`${bad} ugyldige rader ble avvist`].filter(Boolean).join('. '));
 });
 // Låste filer: PBKDF2 og AES-GCM fra telefonen selv. Ingenting lagres før filen er åpnet med riktig passord.
-const KN=600000,te=new TextEncoder,b64=u=>{let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(t)},un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt());
+const KN=600000,te=new TextEncoder,b64=u=>{let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(t)},
+  // Tegn for tegn med from() bruker så mye minne at store filer ikke kan åpnes igjen.
+  un64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 const aes=async(p,salt,n)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:n},await crypto.subtle.importKey('raw',te.encode(p.normalize('NFC').trim()),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 const aad=j=>te.encode(JSON.stringify([j.app,j.enc,j.n,j.salt,j.iv]));
 async function seal(text,p){
-  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),j={app:'geahcadit',enc:1,n:KN,salt:b64(salt),iv:b64(iv)};
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),j={app:'geahcadit',v:3,enc:1,n:KN,salt:b64(salt),iv:b64(iv)};
   j.data=b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(j)},await aes(p,salt,KN),te.encode(text))));return JSON.stringify(j);
 }
 async function unseal(j,p){
