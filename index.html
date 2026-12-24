@@ -85,6 +85,9 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 #jump{position:sticky;top:0;z-index:1;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding-block:6px;margin-block:-6px}#jump button{flex:1 0 50px;padding:0 2px;font-size:14px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--soft)}#grid button{scroll-margin-top:66px}.big #grid button{scroll-margin-top:82px}
 .hit{display:grid;gap:2px;text-align:left;min-height:60px;font-weight:400;overflow-wrap:anywhere}.hit b{font-size:18px}
 .first #ntext{order:-1}#nform .main{position:sticky;bottom:10px;min-height:56px;box-shadow:0 0 0 10px var(--bg)}
+::placeholder{color:var(--dim);opacity:1}
+:root[data-theme=light]{--dim:#353f58}:where(:root[data-theme=light]) button:where(:not(.main,.bad,nav *,#toast *)){box-shadow:inset 0 0 0 2px var(--dim)}
+@media(max-width:360px){h1{font-size:26px}header{padding-block:calc(8px + env(safe-area-inset-top)) 8px}#hub{grid-template-columns:1fr 1fr}#hub b{font-size:16px}#filter{gap:6px}#filter button{flex:1 1 auto;padding-inline:6px;font-size:14px}}
 </style></head><body>
 <header><div class="in"><h1>Geahcadit</h1><p><b id="rname"></b><br><span id="sync" role="status">Åpner …</span></p></div></header>
 <div id="fail" role="alert" hidden></div>
@@ -291,7 +294,7 @@ const when=t=>new Date(t).toLocaleString('nb-NO',{day:'numeric',month:'short',ho
 const U={view:'hjem',filter:'alle',calf:0,pick:'',edit:null,photo:'',busy:false};
 // Alle deler av appen: [id, navn på startsiden, kort navn i menyen nederst (tomt = bare på startsiden)].
 const VIEWS=[['hjem','Hjem','Hjem'],['notater','Daglig drift','Drift'],['kalver','Geahcadit','Geahcadit'],['telling','Telling','Telling'],['merker','Merker','Merker'],['oppgaver','Oppgaver',''],['tap','Tap og rovdyr',''],['slakt','Slakt og salg',''],
-  ['flytting','Flytting og beite',''],['helse','Fôring og helse',''],['utgifter','Utstyr og utgifter',''],['oversikt','Kalver per merke',''],['deling','Del og sikkerhetskopi',''],['valg','Innstillinger','']];
+  ['flytting','Flytting og beite',''],['helse','Fôring og helse',''],['utgifter','Utstyr og utgifter',''],['oversikt','Kalver per merke',''],['deling','Del og sikkerhets\u00adkopi',''],['valg','Innstillinger','']];
 const year=(l,k)=>{const y=season(day());return`${nb(memos(l).filter(m=>season(m.date)===y).reduce((a,m)=>a+(num(m.f[k])||0),0))} ${k==='belop'?'kr':'dyr'} i ${y}`};
 const latest=(l,none)=>{const m=memos(l)[0];return m?'Sist '+short(m.date):none};
 // Linjen under hvert navn på startsiden.
@@ -306,7 +309,7 @@ const INFO={
   oversikt:()=>'Liste og Excel-fil',valg:()=>'Hansker, skjerm og runder',deling:()=>S.backup?'Sikkerhetskopi: '+when(S.backup):'Ingen sikkerhetskopi ennå'};
 const FIL=[['alle','Alle'],['igjen','Gjenstår'],['usikre','Usikre'],['registrert','Registrert']];
 const PC=location.protocol==='file:';
-function status(){$('sync').textContent=(lock&&!lock.released?'Skjermen holdes på. ':'')+(PC?'PC-versjon':ready?'Klar til bruk uten nett':'Ikke klar uten nett ennå')}
+function status(){$('sync').textContent=(lock&&!lock.released?'Skjermen holdes på. ':'')+(PC?'PC-versjon':ready?'Klar uten nett':'Ikke klar uten nett')}
 function draw(){
   index();M=allMarks();byId=new Map(M.map(m=>[m.id,m]));
   const r=round(),max=r.max,nn=fresh2(),due=nn>0&&(nn>=100||Date.now()-(S.backup||[...E.values()].reduce((a,e)=>e.dev===dev?Math.min(a,e.at):a,1/0))>6048e5);status();
@@ -596,7 +599,7 @@ $('eclose').onclick=()=>$('edit').close();$('edit').onclose=()=>{U.edit=null};
 $('eform').onsubmit=e=>{e.preventDefault();if(U.wait)return toast('Vent til bildet er klart, og lagre igjen');once(async()=>{const m=U.edit,d={photo:U.photo};for(const k of['name','owner','left','right'])d[k]=$('e'+k).value.trim();
   const ids=await add(m.blank?fresh(m,d):{t:'mark',mark:m.id,no:m.no,...d,sup:chain(m.heads)});if(ids){$('edit').close();toast((d.name||'Merke '+m.no)+' er lagret',undo(ids))}})()};
 $('edel').onclick=once(async()=>{const m=U.edit,n=new Set([...X.obs.values()].flat().filter(e=>e.mark===m.id).map(e=>e.round+'|'+e.n)).size;
-  if(n){$('edit').close();return toast(`${label(m)} er i bruk på ${n} kalver og kan ikke slettes`)}
+  if(n){$('edit').close();return toast(`${label(m)} er i bruk på ${n} ${n===1?'kalv':'kalver'} og kan ikke slettes`)}
   const ids=await add({t:'mark',mark:m.id,no:m.no,name:'',owner:'',left:'',right:'',photo:'',deleted:true,sup:chain(m.heads)});if(ids){$('edit').close();toast(label(m)+' er slettet',undo(ids))}});
 const IMG=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 async function photo(f){
@@ -654,7 +657,7 @@ const unpack=once(async text=>{
   if(empty){const l=ok.filter(e=>e.n||e.t==='round').sort((a,b)=>b.at-a.at)[0];if(l)await setRound(l.round)}
   const animals=herd()-had,into=[...new Set(ok.filter(e=>e.t==='rein').map(e=>e.tally))].map(i=>X.tally.get(i)).filter(Boolean).map(t=>'«'+tlabel(t)+'»').join(' og '),n=new Set(ok.filter(e=>e.n).map(e=>e.round+'|'+e.n)).size,cl=calves().filter(c=>c.clash).length,nr=rounds().filter(r=>!before.has(r.id)).map(r=>r.name);
   const nm=new Set(ok.filter(e=>e.t==='memo').map(e=>e.memo)).size;
-  toast([ok.length||ph.length?'Hentet'+(nm?`, ${nm} fra dagboken`:'')+(n?`, ${n} kalver oppdatert`:''):'Ingenting nytt i filen',animals>0&&`${animals} telte dyr lagt til i ${into}`,cl&&`${cl} må sjekkes på nytt`,!empty&&nr.length&&`ny runde: ${nr.join(', ')} (velg den under Runde)`,bad&&`${bad} ugyldige rader ble avvist`].filter(Boolean).join('. '));
+  toast([ok.length||ph.length?'Hentet'+(nm?`, ${nm} fra dagboken`:'')+(n?`, ${n} ${n===1?'kalv':'kalver'} oppdatert`:''):'Ingenting nytt i filen',animals>0&&`${animals} telte dyr lagt til i ${into}`,cl&&`${cl} må sjekkes på nytt`,!empty&&nr.length&&`ny runde: ${nr.join(', ')} (velg den under Innstillinger)`,bad&&`${bad} ugyldige rader ble avvist`].filter(Boolean).join('. '));
 });
 async function give(name,text,type){
   const f=new File([text],name,{type});
@@ -698,7 +701,7 @@ $('newround').onsubmit=e=>{e.preventDefault();once(async()=>{const name=$('round
 $('me').onchange=async e=>{const v=e.target.value.trim();if(await save([['meta','me',v]]))me=v};
 
 const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-if(PC){$('install').hidden=false;$('install').textContent='PC-versjonen virker uten nett. Åpne Oversikt og velg Hent fra fil for å hente siste sikkerhetskopi fra telefonen. Ta vare på filen, for den er sikkerhetskopien.'}
+if(PC){$('install').hidden=false;$('install').textContent='PC-versjonen virker uten nett. Åpne Del og sikkerhetskopi, og velg Hent fra fil for å hente siste sikkerhetskopi fra telefonen. Ta vare på filen, for den er sikkerhetskopien.'}
 else if(!app){$('install').hidden=false;$('install').textContent=/iPhone|iPad/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)
   ?'Ikke registrer noe her. Trykk Del i Safari og velg Legg til på Hjem-skjerm, og åpne appen fra ikonet mens du har nett. Det du skriver i nettleseren, følger ikke med.'
   :'Installer appen før du skal ut: Åpne menyen i Chrome og velg Installer app eller Legg til på startsiden.'}
