@@ -83,12 +83,13 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 .warn{background:var(--maybe);color:#11182b;border-radius:10px;padding:10px 12px}
 #tfast{display:grid;grid-template-columns:1fr 1fr;gap:10px}#tfast:empty{display:none}#tfast button{min-height:64px;padding:6px 10px;text-align:left;overflow-wrap:anywhere;line-height:1.2;touch-action:manipulation}@media(max-height:620px){#tfast button:nth-child(n+5){display:none}}#tfast small{display:block;color:inherit;font-weight:400}
 #jump{position:sticky;top:0;z-index:1;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding-block:6px;margin-block:-6px}#jump button{flex:1 0 50px;padding:0 2px;font-size:14px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--soft)}#grid button{scroll-margin-top:66px}.big #grid button{scroll-margin-top:82px}
+.hit{display:grid;gap:2px;text-align:left;min-height:60px;font-weight:400;overflow-wrap:anywhere}.hit b{font-size:18px}
 </style></head><body>
 <header><div class="in"><h1>Geahcadit</h1><p><b id="rname"></b><br><span id="sync" role="status">Åpner …</span></p></div></header>
 <div id="fail" role="alert" hidden></div>
 <main>
 <p id="install" class="warn in" hidden></p>
-<section id="v-hjem" class="in"><div id="hub"></div></section>
+<section id="v-hjem" class="in"><input id="hq" type="search" autocomplete="off" placeholder="Finn kalv, merke eller notat" aria-label="Søk i alt"><div id="hres" class="marks" hidden></div><div id="hub"></div></section>
 <section id="v-logg" class="in" hidden>
  <h2 id="ltitle"></h2>
  <form id="nform" class="marks"><small id="ncl"></small><div class="chips" id="ncat"></div>
@@ -311,6 +312,7 @@ function draw(){
   $('rname').textContent=r.name;
   const on=VIEWS.find(v=>v[0]===U.view)[2]?U.view:'hjem';
   fill($('nav'),VIEWS.filter(v=>v[2]).map(([k,,t])=>`<button data-v="${k}"${k===on?' aria-current="page"':''}>${t}</button>`).join(''));
+  if(U.view==='hjem')drawFind();
   if(U.view==='hjem')fill($('hub'),VIEWS.slice(1).map(([k,t])=>`<button data-v="${k}"><b>${t}${k==='deling'&&due?' •':''}</b><span>${esc(INFO[k]())}</span></button>`).join(''));
   const sec='v-'+(LOGS[U.view]?'logg':U.view);document.querySelectorAll('main>section').forEach(x=>x.hidden=x.id!==sec);
   fill($('filter'),FIL.map(([k,t])=>`<button data-f="${k}" aria-pressed="${k===U.filter}">${t}</button>`).join(''));
@@ -337,6 +339,17 @@ function draw(){
   if(document.activeElement!==$('me'))$('me').value=me;
   $('binfo').textContent=(S.backup?'Siste sikkerhetskopi: '+when(S.backup):'Ingen sikkerhetskopi er lagret ennå')+(nn?`. ${nn} nye registreringer siden da.`:'.');
   if(LOGS[U.view])drawLog();drawTally();if(U.calf)drawCalf();
+}
+// Søket på startsiden: kalver etter nummer, eier, merke og notat, så merker, så alt som er skrevet i dagboken.
+function drawFind(){
+  const q=$('hq').value.trim().toLowerCase(),has=(...a)=>a.join(' ').toLowerCase().includes(q);$('hub').hidden=!!q;$('hres').hidden=!q;if(!q)return;
+  const n=/^\d+$/.test(q)?+q:0,ms=n?[]:find(q).filter(m=>!m.blank),keys=new Set(ms.map(keyOf));
+  const cs=n?(n>=1&&n<=round().max?[calf(n)||{n}]:[]):calves().filter(c=>c.heads.some(e=>keys.has(keyOf(mark(e.mark)))||e.note&&has(e.note)));
+  const ns=Object.keys(LOGS).flatMap(l=>memos(l).filter(m=>has(m.text,m.cat,nice(m.date),...facts(l,m.f))).map(m=>({...m,l}))).sort((a,b)=>b.date.localeCompare(a.date));
+  const more=(l,k)=>l.length>k?`<small>Viser ${k} av ${l.length}. Skriv mer for å avgrense.</small>`:'',big=(d,t,s)=>`<button type="button" class="hit" ${d}><b>${esc(t)}</b><small>${esc(s)}</small></button>`;
+  fill($('hres'),[cs.length&&'<h3>Kalver</h3>'+cs.slice(0,20).map(c=>big(`data-n="${c.n}"`,'Kalv '+c.n,c.heads?c.heads.map(says).join(' · '):'Ikke registrert ennå')).join('')+more(cs,20),
+    ms.length&&'<h3>Merker</h3>'+ms.slice(0,10).map(m=>row(m)).join('')+more(ms,10),
+    ns.length&&'<h3>Skrevet</h3>'+ns.slice(0,20).map(m=>big(`data-log="${m.l}"`,m.text.split('\n')[0].slice(0,120)||m.cat||facts(m.l,m.f)[0]||'Bilde',[VIEWS.find(v=>v[0]===m.l)[1],m.date&&short(m.date)].filter(Boolean).join(', '))).join('')+more(ns,20)].filter(Boolean).join('')||'<p>Fant ingenting. Prøv et kortere ord.</p>');
 }
 const calves=()=>Array.from({length:round().max},(_,i)=>calf(i+1)).filter(Boolean);
 function groups(){
@@ -660,7 +673,10 @@ const show=v=>{if(LOGS[v]&&(v!==LOG||U.view!==v)){if(dt)keep();openLog(v)}U.view
 // Tilbake-knappen på telefonen går til startsiden i stedet for ut av appen.
 const goTo=v=>{if(v!=='hjem'&&!history.state)history.pushState(1,'');show(v)};
 onpopstate=()=>{const d=document.querySelector('dialog[open]');if(d)d.close();if(U.view!=='hjem')show('hjem')};
-$('nav').onclick=$('hub').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v)goTo(v)};
+$('nav').onclick=$('hub').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v){if(v==='hjem')$('hq').value='';goTo(v)}};
+$('hq').oninput=drawFind;
+$('hres').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{n,id,log}=b.dataset;if(n)return openCalf(+n);if(id)return openEdit(id);
+  goTo(log);$('nq').value=$('hq').value;drawLog();$('nq').scrollIntoView()};
 $('filter').onclick=e=>{if(e.target.dataset.f){U.filter=e.target.dataset.f;draw()}};
 $('jump').onclick=e=>{const j=e.target.dataset.j;if(j)j==='1'?document.querySelector('main').scrollTop=0:$('grid').children[j-1].scrollIntoView()};
 $('grid').onclick=e=>{if(e.target.dataset.n)openCalf(+e.target.dataset.n)};
