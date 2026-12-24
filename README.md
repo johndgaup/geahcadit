@@ -20,3 +20,5 @@ Legg til en linje i `LOGS` (skjemaet) og en i `VIEWS` og `INFO` (startsiden) i `
 Reinmerker og eiernavn skal aldri legges inn i kodelageret, i testdata eller i skjermbilder. Appen sender ingenting ut av telefonen. Data forlater den bare når brukeren selv deler en fil eller kopierer en liste.
 
 «Send registreringer» tar bare med kalver, merker og tellinger. Notater, tap, slakt, flytting, helse, utgifter og oppgaver er bare med i sikkerhetskopien.
+
+Begge filene kan låses med passord (PBKDF2 og AES-GCM i nettleseren). Eldre versjoner av merker og notater, og det som er angret, slettes fra databasen neste gang appen åpnes.
