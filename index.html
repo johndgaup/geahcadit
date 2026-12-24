@@ -238,8 +238,9 @@ async function purge(){
   const old=[...stale()].filter(i=>E.has(i)),use=new Set([U.photo,...N.photos,...Object.values(drafts).flatMap(d=>d.photos||[])]),gone=new Set(old);
   for(const e of E.values())if(!gone.has(e.id))for(const f of[e.photo,...(e.photos||[])])if(f)use.add(f);
   const pics=Object.keys(photos).filter(k=>!use.has(k)&&!(parseInt((k.split('.')[1]||'').slice(0,8),36)>now-864e5));if(!old.length&&!pics.length)return;
-  try{await new Promise((ok,no)=>{const t=idb.transaction(['events','photos'],'readwrite');old.forEach(i=>t.objectStore('events').delete(i));pics.forEach(i=>t.objectStore('photos').delete(i));t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});
-    old.forEach(i=>E.delete(i));pics.forEach(i=>delete photos[i]);draw();chan?.postMessage(1)}catch{}
+  const tag=[...E.values()].filter(e=>!e.p&&hush(e)).map(e=>({...e,p:true}));
+  try{await new Promise((ok,no)=>{const t=idb.transaction(['events','photos'],'readwrite');tag.forEach(e=>t.objectStore('events').put(e,e.id));old.forEach(i=>t.objectStore('events').delete(i));pics.forEach(i=>t.objectStore('photos').delete(i));t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});
+    tag.forEach(e=>E.set(e.id,e));old.forEach(i=>E.delete(i));pics.forEach(i=>delete photos[i]);draw();chan?.postMessage(1)}catch{}
 }
 const once=f=>async(...a)=>{if(U.busy)return;U.busy=true;try{await f(...a)}finally{U.busy=false}};
 const chan='BroadcastChannel'in window?new BroadcastChannel('geahcadit'):null;
@@ -257,7 +258,7 @@ async function put(...evs){
   if(!await save(rows.map(e=>['events',e.id,e])))return null;
   rows.forEach(e=>E.set(e.id,e));draw();return rows.map(e=>e.id);
 }
-const undo=ids=>()=>add({t:'undo',sup:ids});
+const undo=ids=>()=>add({t:'undo',sup:ids,...(ids.some(i=>E.get(i)?.t==='memo')?{p:true}:{})});
 
 // Regner ut dagens tilstand fra hendelsene.
 const push=(m,k,v)=>m.has(k)?m.get(k).push(v):m.set(k,[v]);
@@ -329,7 +330,7 @@ const U={view:'hjem',filter:'alle',calf:0,pick:'',edit:null,photo:'',busy:false}
 // Alle deler av appen: [id, navn på startsiden, kort navn i menyen nederst (tomt = bare på startsiden)].
 const VIEWS=[['hjem','Hjem','Hjem'],['notater','Daglig drift','Drift'],['kalver','Geahcadit','Geahcadit'],['telling','Telling','Telling'],['merker','Merker','Merker'],['oppgaver','Oppgaver',''],['tap','Tap og rovdyr',''],['slakt','Slakt og salg',''],
   ['flytting','Flytting og beite',''],['helse','Fôring og helse',''],['utgifter','Utstyr og utgifter',''],['oversikt','Kalver per merke',''],['aar','Årsopp\u00adsummering',''],['deling','Del og sikkerhets\u00adkopi',''],['valg','Innstillinger','']];
-const year=(l,k)=>{const y=season(day());return`${nb(memos(l).filter(m=>season(m.date)===y).filter(m=>!LOGS[l].apart?.includes(m.cat)).reduce((a,m)=>a+(num(m.f[k])||0),0))} ${k==='belop'?'kr':'dyr'} i ${y}`};
+const year=(l,k)=>{const y=season(day());return`${nb(memos(l).filter(m=>season(m.date)===y).filter(m=>!LOGS[l].apart?.includes(m.cat)&&m.f.tilstand!=='Skadet').reduce((a,m)=>a+(num(m.f[k])||0),0))} ${k==='belop'?'kr':'dyr'} i ${y}`};
 const latest=(l,none)=>{const m=memos(l)[0];return m?'Sist '+short(m.date):none};
 // Linjen under hvert navn på startsiden.
 const INFO={
@@ -490,7 +491,7 @@ const loading=new Map;
 const setNote=d=>{N=d;$('ntext').value=d.text;drawLog();return keep()};
 const dirty=()=>{const z=D0(LOG).f;return!!(N.text.trim()||N.photos.length||fields(LOG,N.cat,N.f).some(([k])=>(N.f[k]||'').trim()&&N.f[k]!==z[k])||LOGS[LOG].cat&&N.cat)};
 $('ntext').oninput=e=>{N.text=e.target.value;draft()};
-$('ndate').onchange=e=>{N.date=e.target.value;draft()};
+$('ndate').onchange=e=>{N.date=e.target.value;if(LOG==='helse'&&!N.f.start)slaughter();drawLog();draft()};
 // Tilbakeholdelsen regnes i hele døgn fra siste behandlingsdag. Datoen kan rettes for hånd.
 const slaughter=()=>{const f=N.f,n=num(f.dager||'1'),h=num(f.holdt);if(f.holdt&&n>=1&&n<=400&&h>=0&&h<=2000){f.slaktfra=plus(f.start||N.date||day(),Math.ceil(n)-1+(h?Math.ceil(h)+1:0));const i=$('nfields').querySelector('[data-k=slaktfra]');if(i)i.value=f.slaktfra}};
 $('nform').addEventListener('input',e=>{const k=e.target.dataset.k;if(k){N.f[k]=e.target.value;if(['start','dager','holdt'].includes(k))slaughter();draft()}});
@@ -517,6 +518,7 @@ $('nform').onsubmit=e=>{e.preventDefault();once(async()=>{
     if(ty==='n'&&/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(v)){if(/kr$/.test(t)){f[k]=v.replace(/\./g,'');continue}return toast(`«${t}»: skriv tallet uten punktum, for eksempel 1200 eller 12,5`)}
     if(ty==='n'&&isNaN(num(v)))return toast(`«${t}» må være et tall`);f[k]=v}
   if(n.date&&!DATE.test(n.date))return toast('Datoen er ikke riktig');
+  if(f.slaktfra&&f.slaktfra<(f.start||n.date||day()))return toast('«Kan slaktes fra» kan ikke være før behandlingen');
   if(n.f.ferdig)f.ferdig=n.f.ferdig;
   const ids=await add({t:'memo',log:l,memo:n.edit||'n'+uid(),date:n.date||(L.task?'':day()),text,cat:n.cat,f,photos:n.photos,sup:n.edit?chain(n.base):[]});
   if(!ids)return;document.activeElement?.blur();await clear(l,n);toast('Lagret',undo(ids))})()};
@@ -543,11 +545,13 @@ $('nq').oninput=$('nf').onchange=$('ny').onchange=()=>{nshow=20;drawLog()};$('nm
 // Årsoppsummering: det som er registrert i appen, delt som i Melding om reindrift.
 const grid=(l,ms)=>uniq([...cats(l),...ms.map(m=>m.cat||'Ikke valgt')]).map(c=>{const r=ms.filter(m=>(m.cat||'Ikke valgt')===c),n=k=>r.filter(m=>(TR.includes(m.f.dyr)?m.f.dyr:'Ukjent')===k).reduce((a,m)=>a+(num(m.f.antall)||0),0),v=TR.map(n);return[c,...v,v.reduce((a,b)=>a+b,0)]}).filter(x=>x[5]);
 function yearData(y){
-  const of=l=>memos(l).filter(m=>season(m.date)===y),out=[],tap=grid('tap',of('tap')),sum=(n,rs)=>rs.length?[[n,...[1,2,3,4,5].map(i=>rs.reduce((a,r)=>a+r[i],0))]]:[],rov=tap.filter(r=>ROV.includes(r[0])),oth=tap.filter(r=>!ROV.includes(r[0]));
+  const of=l=>memos(l).filter(m=>season(m.date)===y),out=[],
+    // Er rovvilt avkreftet, regnes dyret under annen årsak. Skadde dyr er ikke tap og får egen linje.
+    lost=of('tap').map(m=>ROV.includes(m.cat)&&m.f.resultat==='Annen årsak'?{...m,cat:'Annen kjent årsak'}:m),hurt=grid('tap',lost.filter(m=>m.f.tilstand==='Skadet')),tap=grid('tap',lost.filter(m=>m.f.tilstand!=='Skadet')),sum=(n,rs)=>rs.length?[[n,...[1,2,3,4,5].map(i=>rs.reduce((a,r)=>a+r[i],0))]]:[],rov=tap.filter(r=>ROV.includes(r[0])),oth=tap.filter(r=>!ROV.includes(r[0]));
   const H=['',...TR,'Sum'];
-  if(tap.length)out.push(['Tap',H,[...rov,...sum('Fredet rovvilt i alt',rov),...oth,...sum('Andre årsaker i alt',oth)]]);
+  if(tap.length||hurt.length)out.push(['Tap',H,[...rov,...sum('Fredet rovvilt i alt',rov),...oth,...sum('Andre årsaker i alt',oth),...sum('Skadet, ikke regnet som tap',hurt)]]);
   const sl=grid('slakt',of('slakt'));if(sl.length)out.push(['Slakt og livdyr',H,sl]);
-  const ts=tallies().map(t=>[t,X.rein.get(t.tally)||[]]).filter(([,l])=>l.length&&season(iso(l[0].at))===y);if(ts.length)out.push(['Tellinger',H,ts.map(([t,l])=>[tlabel(t),...split(l).map(x=>x[1]),l.length])]);
+  const ts=tallies().map(t=>[t,X.rein.get(t.tally)||[]]).filter(([t,l])=>l.length&&season(iso(t.at))===y);if(ts.length)out.push(['Tellinger',H,ts.map(([t,l])=>[tlabel(t),...split(l).map(x=>x[1]),l.length])]);
   const kr=uniq([...cats('utgifter'),...of('utgifter').map(m=>m.cat||'Ikke valgt')]).map(c=>[c,of('utgifter').filter(m=>(m.cat||'Ikke valgt')===c).reduce((a,m)=>a+(num(m.f.belop)||0),0)]).filter(x=>x[1]);if(kr.length)out.push(['Utgifter',['','Kroner'],[...kr,['Sum',kr.reduce((a,x)=>a+x[1],0)]]]);
   const extra=[['Solgt eller slaktet, kr',own('pris')],['Slaktevekt, kg',own('vekt')],['Arbeidstimer',of('notater').reduce((a,m)=>a+(num(m.f.timer)||0),0)]].filter(x=>x[1]);if(extra.length)out.push(['Annet',['','I alt'],extra]);
   function own(k){return of('slakt').filter(m=>m.cat!=='Livdyr inn').reduce((a,m)=>a+(num(m.f[k])||0),0)}
@@ -555,7 +559,7 @@ function yearData(y){
 }
 const iso=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 function drawYear(){
-  const now=season(day()),ys=uniq([now,...[...X.memo.values()].flat().filter(e=>!e.deleted).map(e=>season(e.date)),...[...X.rein.values()].flat().map(e=>season(iso(e.at)))]).sort().reverse(),v=$('ay').value;
+  const now=season(day()),ys=uniq([now,...[...X.memo.values()].flat().filter(e=>!e.deleted).map(e=>season(e.date)),...tallies().map(t=>season(iso(t.at)))]).sort().reverse(),v=$('ay').value;
   fill($('ay'),ys.map(y=>`<option>${y}</option>`).join(''));$('ay').value=ys.includes(v)?v:now;const d=yearData($('ay').value);
   fill($('abox'),d.map(([t,h,rs])=>`<h3>${t}</h3><div class="scroll"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rs.map(([n,...v])=>`<tr><th>${esc(n)}</th>${v.map(x=>`<td>${x?nb(x):'–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('')||'<p>Ingenting er registrert dette året ennå.</p>');$('acsv').hidden=!d.length;
 }
@@ -714,7 +718,7 @@ const isS=(v,n)=>typeof v==='string'&&v.length<=n,isB=v=>typeof v==='boolean',ID
 function valid(k,e){
   if(!e||typeof e!=='object'||e.id!==k||!ID.test(k)||!isI(e.at,1,8e15)||!isS(e.dev,40)||!isS(e.by,40)||!Array.isArray(e.sup)||e.sup.length>5000||!e.sup.every(x=>isS(x,120)))return null;
   const b={id:e.id,t:e.t,at:e.at,dev:e.dev,by:e.by,sup:e.sup},onCalf=()=>isS(e.round,60)&&isI(e.n,1,999)&&Object.assign(b,{round:e.round,n:e.n});
-  if(e.t==='undo')return b;
+  if(e.t==='undo')return e.p===true?{...b,p:true}:b;
   if(e.t==='del')return onCalf()?b:null;
   if(e.t==='tally')return isS(e.tally,120)&&ID.test(e.tally)&&isS(e.name,60)&&e.name?Object.assign(b,{tally:e.tally,name:e.name}):null;
   if(e.t==='rein')return isS(e.tally,120)&&ID.test(e.tally)&&isS(e.sex,30)&&isS(e.age,30)&&isS(e.owner,60)&&isS(e.note,200)&&(e.a===undefined||isS(e.a,120))?Object.assign(b,{tally:e.tally,sex:e.sex,age:e.age,owner:e.owner,note:e.note},e.a?{a:e.a}:{}):null;
@@ -729,6 +733,8 @@ function valid(k,e){
   return null;
 }
 // Slettede og angrede opplysninger følger ikke med. Notater er bare med i sikkerhetskopien.
+// Angring av noe i dagboken er like privat som dagboken selv. Merket p blir stående når det som ble angret, er ryddet bort.
+const hush=e=>e.t==='undo'&&(e.p||e.sup.some(i=>E.get(i)?.t==='memo'));
 // Eldre versjoner som er erstattet, og det som er angret. Brukes både når filer lages og når gamle navn slettes for godt.
 function stale(){
   const omit=new Set(X0.gone);
@@ -736,7 +742,7 @@ function stale(){
   return omit;
 }
 function pack(all){
-  const p={},omit=stale(),send=[...E.values()].filter(e=>!omit.has(e.id)&&(all||e.t!=='memo'&&!(e.t==='undo'&&e.sup.some(i=>E.get(i)?.t==='memo'))));
+  const p={},omit=stale(),send=[...E.values()].filter(e=>!omit.has(e.id)&&(all||e.t!=='memo'&&!hush(e)));
   for(const e of send)for(const f of[e.photo,...(e.photos||[])])if(f&&photos[f])p[f]=photos[f];
   return JSON.stringify({app:'geahcadit',v:2,events:Object.fromEntries(send.map(e=>[e.id,e])),photos:p});
 }
@@ -777,14 +783,14 @@ async function unseal(j,p){
 const secret=()=>{const A='abcdefghjkmnpqrstuvwxyz23456789';let o='';while(o.length<12){const v=crypto.getRandomValues(new Uint8Array(1))[0];if(v<248)o+=A[v%31]}return o.match(/.{4}/g).join('-')};
 // Ett vindu for å låse og åpne filer. act(passord) gir en feiltekst, eller tom når det gikk bra.
 let ask=null;
-function askLock(o){ask=o;$('ltop').textContent=o.title;$('ltxt').textContent=o.text;$('lpw').value=o.pw||'';$('lpw').readOnly=false;$('lpwl').hidden=false;$('lok').textContent=o.ok;$('lok').disabled=false;$('lplain').hidden=!o.plain;$('lno').textContent='Avbryt';$('lerr').hidden=true;if(!$('lock').open)$('lock').showModal()}
+function askLock(o){ask=o;$('ltop').textContent=o.title;$('ltxt').textContent=o.text;$('lpw').value=o.pw||'';$('lpw').readOnly=false;$('lpwl').hidden=$('lok').hidden=false;$('lok').textContent=o.ok;$('lok').disabled=false;$('lplain').hidden=!o.plain;$('lno').textContent='Avbryt';$('lerr').hidden=true;if(!$('lock').open)$('lock').showModal()}
 $('lform').onsubmit=async e=>{e.preventDefault();const o=ask;if(!o||$('lok').disabled)return;$('lok').disabled=true;$('lerr').hidden=true;const was=$('lok').textContent;if(!o.ready)$('lok').textContent='Vent litt …';
   let bad;try{bad=await o.act($('lpw').value.trim())}catch{bad='Det gikk ikke. Prøv igjen.'}if(ask!==o)return;$('lok').disabled=false;if(bad){$('lok').textContent=was;$('lerr').textContent=bad;$('lerr').hidden=false}};
 $('lplain').onclick=()=>ask?.plain();$('lno').onclick=()=>$('lock').close();$('lock').onclose=()=>{ask=null;$('lpw').value=''};
 // Lager filen først og deler den med et nytt trykk, for telefonen krever et ferskt trykk for å dele.
 async function out(name,all,done){
   await settled();const t=Date.now(),big='Filen er for stor. Slett noen bilder i dagboken eller merkene, og prøv igjen.';let text;try{text=pack(all);if(text.length>35e7)throw 0}catch{return fail(big)}const send=async x=>{if(await give(name,x,'text/plain')){$('lock').close();done?.(t);return true}};
-  if(!globalThis.crypto?.subtle)return send(text);
+  if(!globalThis.crypto?.subtle){askLock({title:'Filen kan ikke låses',ok:'',plain:()=>send(text),text:'Denne nettleseren kan ikke låse filer med passord. Alle som får tak i filen, kan lese navn og merker'+(all?' og notatene dine':'')+'.',act:()=>''});$('lpwl').hidden=$('lok').hidden=true;return}
   askLock({title:all?'Sikkerhetskopi':'Send registreringer',pw:secret(),ok:'Lås filen',plain:()=>send(text),
     text:`Skriv ned passordet før du går videre. ${all?'Du':'Den som får filen,'} trenger det for å åpne filen, og den kan ikke åpnes hvis passordet blir borte.${all?'':' Send passordet på en annen måte enn filen, for eksempel på telefon.'}`,
     async act(p){
