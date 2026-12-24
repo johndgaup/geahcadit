@@ -26,7 +26,7 @@ small,.dim{color:var(--dim);font-size:14px}
 [hidden]{display:none!important}
 .in{width:100%;max-width:760px;margin:auto;padding-inline:16px}
 header{background:var(--blue);color:#fff;padding-block:calc(14px + env(safe-area-inset-top)) 14px}
-header .in{display:flex;justify-content:space-between;align-items:end;gap:12px}
+header .in{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px}
 header p{font-size:14px;text-align:right}
 main{flex:1;overflow-y:auto}main>section{padding-block:16px 32px;display:grid;gap:16px}
 nav{display:flex;padding-bottom:env(safe-area-inset-bottom);border-top:2px solid var(--soft);background:var(--bg)}
@@ -69,13 +69,16 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0;margin-bot
 #v-telling>.row{flex-wrap:nowrap}#tname{font-size:22px}.scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:8px 6px;text-align:right;border-bottom:2px solid var(--soft)}th:first-child{text-align:left}
 .ent .chips{flex:none;flex-wrap:nowrap}.ent{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:2px solid var(--soft);padding-top:8px;overflow-wrap:anywhere}
-#hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}#hub button{min-height:92px;padding:12px;display:grid;align-content:center;gap:4px;text-align:left}#hub b{font-size:18px;overflow-wrap:anywhere}#hub span{font-size:14px;font-weight:400}
+.ico{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#hub,#hub>div{display:grid;gap:10px}#hub h2{font-size:20px;margin-top:10px}#hub>div{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}#hub>.felt{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+#hub button{min-height:68px;padding:10px 14px;display:flex;align-items:center;gap:14px;text-align:left;line-height:1.3}#hub button>span{flex:1}#hub b{display:block;font-size:18px;overflow-wrap:anywhere}#hub small{display:block;color:inherit;font-weight:400}#hub b+small+small{font-weight:600}#hub .ico{color:var(--yes)}
+#hub .felt button{min-height:136px;padding:14px 12px;flex-direction:column;align-items:stretch;gap:8px}#hub .felt b{font-size:20px}#hub .felt .ico{width:40px;height:40px}#hub .main{min-height:84px}#hub .main .ico{width:40px;height:40px;color:inherit}#hub .main b{font-size:22px}
+nav .ico{display:block;margin:0 auto 2px;width:24px;height:24px}#heim{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 16px 6px 10px;background:none;box-shadow:inset 0 0 0 2px #fff}main:focus{outline:none}
 .nfields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}.nfields:empty{display:none}.nfields .wide{grid-column:1/-1}.late{font-weight:700;color:inherit}
 #ntext{font-size:18px;resize:vertical}.file{position:relative;display:grid;place-items:center;min-height:56px;align-self:end;background:var(--soft);border-radius:10px}.file input{position:absolute;inset:0;opacity:0;margin:0;height:100%;cursor:pointer}.file:focus-within{outline:3px solid var(--maybe)}
 .two>*{min-width:0}.memo{border-top:2px solid var(--soft);padding-top:10px;display:grid;gap:8px}.memo p{white-space:pre-wrap;overflow-wrap:anywhere}
 .thumb{padding:0;width:84px;height:84px;overflow:hidden;position:relative}.thumb img{width:100%;height:100%;object-fit:cover;display:block}
 #zoom{max-width:100%;margin:auto}#zimg{max-width:100%;max-height:78vh;margin:auto;display:block}
-.sw{display:flex;align-items:center;gap:12px;min-height:48px}.sw input{width:28px;min-height:28px;height:28px;margin:0;flex:none}
+.sw{display:flex;align-items:center;gap:12px;min-height:48px}.sw span{min-width:0;overflow-wrap:anywhere}.sw input{width:28px;min-height:28px;height:28px;margin:0;flex:none}
 .nums{display:flex;flex-wrap:wrap;gap:8px}.nums button{min-width:52px;padding:6px 10px}
 #grid button{position:relative}#grid .yes::after,#grid .maybe::after,#grid .done::after{position:absolute;right:4px;top:0;font-size:13px;content:"✓"}#grid .maybe::after{content:"?"}#grid .done::after{content:"✓✓"}
 .rec{display:flex;align-items:center;gap:8px;text-align:left}.rec img{width:44px;height:36px;object-fit:contain}.rec[aria-pressed=true] small{color:inherit}
@@ -89,15 +92,17 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 #nmorebox:not([hidden]){display:grid;gap:10px}.scroll{overflow-x:auto}#lpw{font-size:20px;letter-spacing:.04em}
 ::placeholder{color:var(--dim);opacity:1}
 :root[data-theme=light]{--dim:#353f58}:where(:root[data-theme=light]) button:where(:not(.main,.bad,nav *,#toast *)){box-shadow:inset 0 0 0 2px var(--dim)}
-@media(max-width:360px){h1{font-size:26px}header{padding-block:calc(8px + env(safe-area-inset-top)) 8px}#hub{grid-template-columns:repeat(2,minmax(0,1fr))}#hub b{font-size:16px}#filter{gap:6px}#filter button{flex:1 1 auto;padding-inline:6px;font-size:14px}}
 #kbox{position:relative}#kart{display:block;width:100%;height:min(58vh,520px);border-radius:12px;touch-action:none;cursor:grab;background:var(--soft)}@media(min-width:700px) and (min-height:700px){#kart{height:66vh}}@media(min-width:900px){#kbox{width:min(1200px,100vw - 60px);margin-left:calc(50% - min(1200px,100vw - 60px)/2)}}@media(max-height:480px){#kart{height:48vh}}#kbtn{position:absolute;right:8px;top:8px;display:grid;gap:8px}#kbtn button{min-width:48px;padding:6px 10px;background:var(--bg);box-shadow:0 0 0 2px var(--dim)}
+@media(max-width:360px){h1{font-size:26px}header{padding-block:calc(8px + env(safe-area-inset-top)) 8px}#hub .felt b{font-size:18px}#filter{gap:6px}#filter button{flex:1 1 auto;padding-inline:6px;font-size:14px}}
 #kkilde{position:absolute;right:0;bottom:0;padding:5px 9px;font-size:12px;font-weight:600;color:var(--ink);background:var(--bg);border-radius:12px 0 12px 0}#kjobb{display:grid;gap:8px}#kjobb progress{width:100%;height:12px;accent-color:var(--yes)}
+#siidas{display:grid;gap:8px}.fold{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;text-align:left;min-height:68px;font-weight:400;overflow-wrap:anywhere}.fold svg{width:40px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round}.fold b{display:block;font-size:18px}.fold small{color:inherit}
+#sid2{flex-wrap:nowrap;overflow-x:auto;padding-block:3px;margin-block:-3px}#sid2 button{flex:none;max-width:75%;overflow-wrap:anywhere}.sii{font-weight:600}#sparts,#sdelbox,#fother,#plist{display:grid;gap:10px}#sparts:empty{display:none}#sdelbox,#fother{border-top:2px solid var(--soft);padding-top:14px}
 #kstyr{width:100%;min-height:48px;margin:0;padding:0;accent-color:var(--yes)}#kleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-variant-numeric:tabular-nums}#kleg:empty{display:none}#kleg i{display:inline-block;width:18px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}#kleg span:first-child{flex-basis:100%;font-weight:600}
 .ent>button{flex:none}.big #kbtn button{min-width:60px}
 </style></head><body>
-<header><div class="in"><h1>Marbolon</h1><p><b id="rname"></b><br><span id="sync" role="status">Åpner …</span></p></div></header>
+<header><div class="in"><h1>Marbolon</h1><button type="button" id="heim" aria-label="Tilbake til Hjem" hidden></button><p><b id="rname"></b><br><span id="sync" role="status">Åpner …</span></p></div></header>
 <div id="fail" role="alert" hidden></div>
-<main>
+<main tabindex="-1">
 <p id="install" class="warn in" hidden></p>
 <section id="v-hjem" class="in"><input id="hq" type="search" autocomplete="off" placeholder="Finn kalv, merke eller notat" aria-label="Søk i alt"><div id="hres" class="marks" hidden></div><div id="hub"></div></section>
 <section id="v-logg" class="in" hidden>
@@ -138,9 +143,11 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
  <details><summary>Endre valgene for kjønn og alder</summary><form id="topts" class="marks"><label>Kjønn, med komma mellom<input id="osex" maxlength="200" autocomplete="off"></label><label>Alder, med komma mellom<input id="oage" maxlength="200" autocomplete="off"></label><button>Lagre valgene</button></form></details>
 </section>
 <section id="v-merker" class="in" hidden>
- <div class="row"><h2>Merker</h2><button class="main" id="newmark">Nytt merke</button></div>
+ <div class="row" id="mall"><h2>Merker</h2><button type="button" id="newsiida">Ny siida</button></div>
+ <div id="mone" class="marks" hidden><button type="button" id="mback">‹ Alle siidaer</button><div class="row"><div><h2 id="mtitle"></h2><small id="mcount"></small></div><span class="chips"><button type="button" id="medit">Endre siida</button><button class="main" id="newmark">Nytt merke</button></span></div></div>
  <p class="dim" id="blankinfo">Merkene er blanke til dere fyller dem ut. Trykk på et merke for å legge inn bilde, navn og eier.</p>
- <input id="q1" type="search" placeholder="Søk navn, eier eller snitt" aria-label="Søk i merker">
+ <input id="q1" type="search" placeholder="Søk i alle siidaer" aria-label="Søk i merker fra alle siidaer">
+ <div id="siidas"></div>
  <div class="marks" id="list1"></div>
 </section>
 <section id="v-spor" class="in" hidden>
@@ -174,8 +181,8 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 </section>
 <section id="v-deling" class="in" hidden>
  <h2>Del mellom telefoner</h2>
- <p class="dim">Send kalver, merker og tellinger til en annen telefon. Notater, tap, slakt, utgifter og oppgaver følger ikke med. Den som får filen, åpner den her, og listene slås sammen. Alle observasjoner blir med, og har dere sett ulikt merke på samme kalv, må kalven sjekkes.</p>
- <p class="dim"><b>Før dere starter:</b> La én person fylle ut merkene og starte runden, og send filen til de andre.</p>
+ <p class="dim">Send kalver, merker og tellinger til en annen telefon. Notater, tap, slakt, utgifter og oppgaver følger ikke med. Har du merker fra flere siidaer, velger du hvilke som er med. Den som får filen, åpner den her, og listene slås sammen. Kommer filen fra en annen siida, får merkene deres sin egen mappe. Alle observasjoner blir med, og har dere sett ulikt merke på samme kalv, må kalven sjekkes.</p>
+ <p class="dim"><b>Før dere starter:</b> La én person fylle ut merkene og starte runden, og send filen til de andre. Gi også egen siida et navn under Merker, så kjenner telefonene hverandre igjen.</p>
  <p class="warn">Filene inneholder merker og navn. Lås dem med passord, og send dem bare direkte til folk som skal ha dem.</p>
  <div class="row"><button class="main" id="send">Send registreringer</button><button type="button" id="recv">Hent fra fil</button><input id="file" type="file" hidden aria-label="Velg fil med registreringer"></div>
  <h2>Sikkerhetskopi</h2>
@@ -208,7 +215,8 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
  <p id="cnow"></p><div id="calt" class="warn" hidden></div>
  <div class="row" id="cact"><button id="cdone"></button><button id="cdel" class="bad">Fjern registrering</button></div>
  <div id="recent" class="marks"></div><h3>Hvilket merke har simla?</h3>
- <input id="q2" type="search" placeholder="Søk navn, eier eller snitt" aria-label="Søk merke til kalven">
+ <input id="q2" type="search" placeholder="Søk navn, eier eller snitt" aria-label="Søk merke til kalven i alle siidaer">
+ <div class="chips" id="sid2" role="group" aria-label="Velg siida"></div>
  <div class="marks" id="list2"></div>
  <details id="chist"><summary>Historikk</summary><div id="clog"></div></details>
  <div id="save"><div class="row" style="flex-wrap:nowrap"><div id="picked" style="flex:1"></div><button type="button" id="cnoteb">+ Notat</button></div><label id="cnotel">Notat<input id="cnote" maxlength="200" autocomplete="off"></label>
@@ -218,11 +226,26 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
  <div class="row"><h2 id="etitle"></h2><button type="button" id="eclose">Avbryt</button></div>
  <span class="pic" id="epic"></span>
  <label id="photorow">Bilde av merket<input id="photo" type="file" accept="image/*"></label><small id="pmsg" role="status"></small>
- <label>Navn på merket<input id="ename" maxlength="60" autocomplete="off"></label>
- <label>Eier<input id="eowner" maxlength="60" autocomplete="off"></label>
+ <label id="esiidal">Siida<select id="esiida"></select></label>
+ <label>Navn på merket (valgfritt)<input id="ename" maxlength="60" autocomplete="off"></label>
+ <label>Eier (valgfritt)<input id="eowner" maxlength="60" autocomplete="off"></label>
  <label>Snitt, venstre øre<input id="eleft" maxlength="120" autocomplete="off"></label>
  <label>Snitt, høyre øre<input id="eright" maxlength="120" autocomplete="off"></label>
  <button class="main">Lagre merke</button><button type="button" class="bad" id="edel">Slett merke</button></form></dialog>
+<dialog id="siida" aria-labelledby="stitle"><form id="sform">
+ <div class="row"><h2 id="stitle"></h2><button type="button" id="sclose">Avbryt</button></div>
+ <label><span id="snamel"></span><input id="sname" maxlength="40" autocomplete="off"></label>
+ <p id="shelp" class="dim"></p><button class="main">Lagre navnet</button>
+ <details id="smerge"><summary>Slå sammen med en annen siida</summary><div class="marks"><p class="dim">Bruk dette når samme siida ligger her to ganger. Alle merkene blir med.</p><select id="sto" aria-label="Slå sammen med"></select><button type="button" id="sjoin">Slå sammen</button></div></details>
+ <div id="sparts"></div>
+ <div id="sdelbox"><p id="sinfo"></p><label id="smovel">Flytt merkene til<select id="smove"></select></label><button type="button" class="bad" id="sdel"></button></div></form></dialog>
+<dialog id="fra" aria-labelledby="ftop"><form id="fform"><h2 id="ftop">Hvilken siida er filen fra?</h2><p id="ftxt"></p>
+ <button type="button" class="main" id="fsame">Samme siida som meg</button>
+ <div id="fother"><label id="fpickl">Eller en annen siida<select id="fpick"></select></label><label id="fnamel">Navn på siidaen<input id="fname" maxlength="40" autocomplete="off"></label><p id="ferr" class="warn" role="alert" hidden></p>
+ <button>En annen siida</button></div><button type="button" id="fno">Avbryt</button></form></dialog>
+<dialog id="pick" aria-labelledby="ptop"><form id="pform"><h2 id="ptop">Hvilke siidaer skal være med?</h2><p class="dim">Kalver og tellinger er alltid med. Velg hvilke merker du vil sende.</p>
+ <div id="plist"></div><p id="pinfo" class="warn" role="status" hidden></p>
+ <button class="main">Videre</button><button type="button" id="pno">Avbryt</button></form></dialog>
 <dialog id="lock" aria-labelledby="ltop"><form id="lform">
  <h2 id="ltop"></h2><p id="ltxt"></p>
  <label id="lpwl">Passord<input id="lpw" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p id="lerr" class="warn" role="alert" hidden></p>
@@ -243,7 +266,8 @@ const BLANKS=12,FIRST='prove',FIRSTNAME='Prøverunde',STORES=['events','photos',
 /* Alt som registreres er hendelser som aldri endres eller slettes. En ny hendelse sier i "sup"
    hvilke eldre den erstatter. Å slå sammen to telefoner er derfor bare å samle alle hendelsene.
    Typer: obs (kalv sett), del (registrering fjernet), done (ferdig merket), mark, round, undo.
-   Telling i gjerdet: tally (en telling), rein (ett dyr telt), opts (valg for kjønn og alder). */
+   Telling i gjerdet: tally (en telling), rein (ett dyr telt), opts (valg for kjønn og alder).
+   Siidaer: siida (navn på en mappe), place (hvilken siida et merke hører til), link (to siidaer er den samme). */
 let E=new Map,photos={},me='',dev='',cur=FIRST,idb=null,ready=false,X,X0;
 
 const open=()=>new Promise((ok,no)=>{const q=indexedDB.open('geahcadit',2);
@@ -284,8 +308,9 @@ const flight=new Set;
 // Venter til alt som er på vei inn i databasen, er med. Brukes før en fil lages.
 const settled=()=>Promise.allSettled([queue,...flight]);
 function add(...evs){const p=put(...evs);flight.add(p);p.finally(()=>flight.delete(p));return p}
+const signed=evs=>evs.map((e,i)=>({...e,id:uid()+(i?'.'+i:''),at:e.at||Date.now(),dev,by:me}));
 async function put(...evs){
-  const rows=evs.map(e=>({...e,id:uid(),at:Date.now(),dev,by:me}));
+  const rows=signed(evs);
   if(!await save(rows.map(e=>['events',e.id,e])))return null;
   rows.forEach(e=>E.set(e.id,e));draw();return rows.map(e=>e.id);
 }
@@ -293,17 +318,19 @@ const undo=ids=>()=>add({t:'undo',sup:ids,...(ids.some(i=>E.get(i)?.t==='memo')?
 
 // Regner ut dagens tilstand fra hendelsene.
 const push=(m,k,v)=>m.has(k)?m.get(k).push(v):m.set(k,[v]);
-const scope=e=>e.n?'c|'+e.round+'|'+e.n:e.t==='mark'?'m|'+e.mark:e.t==='round'?'r|'+e.round:e.t==='rein'?'d|'+e.tally+'|'+(e.a||e.id):e.t==='memo'?'n|'+e.memo:e.t;
-function index(){
+const scope=e=>e.n?'c|'+e.round+'|'+e.n:e.t==='mark'?'m|'+e.mark:e.t==='round'?'r|'+e.round:e.t==='rein'?'d|'+e.tally+'|'+(e.a||e.id):e.t==='memo'?'n|'+e.memo:e.t==='place'?'p|'+e.mark:e.t;
+function index(skip=new Set){
   const gone=new Set,sup=new Set,animal=new Set,live=[];
   for(const e of E.values())if(e.t==='undo')e.sup.forEach(i=>gone.add(i));
-  for(const e of E.values())if(e.t!=='undo'&&!gone.has(e.id)){live.push(e);for(const i of e.sup){const o=E.get(i);if(o&&scope(o)===scope(e))sup.add(i)}}
+  for(const e of E.values())if(e.t!=='undo'&&!gone.has(e.id)&&!skip.has(e.id)){live.push(e);for(const i of e.sup){const o=E.get(i);if(o&&scope(o)===scope(e))sup.add(i)}}
   X0={gone,sup};
   live.sort((a,b)=>b.at-a.at||(a.id<b.id?1:-1));
-  X={memo:new Map,rein:new Map,tally:new Map,opts:[],obs:new Map,done:new Map,mark:new Map,round:new Map,log:new Map};
+  X={memo:new Map,rein:new Map,tally:new Map,opts:[],obs:new Map,done:new Map,mark:new Map,round:new Map,log:new Map,place:new Map,siida:[],names:[],link:[]};
   for(const e of live){
     if(e.n)push(X.log,e.round+'|'+e.n,e);
+    if(e.t==='siida')X.names.push(e);
     if(sup.has(e.id))continue;
+    if(e.t==='place')push(X.place,e.mark,e);else if(e.t==='siida')X.siida.push(e);else if(e.t==='link')X.link.push(e);
     if(e.t==='obs')push(X.obs,e.round+'|'+e.n,e);else if(e.t==='done')push(X.done,e.round+'|'+e.n,e);
     else if(e.t==='mark')push(X.mark,e.mark,e);else if(e.t==='round')push(X.round,e.round,e);
     else if(e.t==='memo')push(X.memo,e.memo,e);
@@ -311,6 +338,54 @@ function index(){
     else if(e.t==='rein'){const k=scope(e);if(!animal.has(k)){animal.add(k);push(X.rein,e.tally,e)}}else if(e.t==='tally')X.tally.set(e.tally,e);else if(e.t==='opts')X.opts.push(e);
   }
 }
+/* Siidaer. Hver telefon har sin egen siida fra start, med id 'h:' og telefonens id. Sier brukeren at to telefoner er
+   i samme siida, lagres en link, og da regnes de som én. Mapper brukeren lager selv, har id etter navnet, så samme
+   mappe laget på to telefoner blir én. Hvor et merke hører til, er en egen hendelse (place) og ikke et felt på merket:
+   forrige versjon stryker ukjente felt, og da ville samme hendelse fått ulikt innhold på ulike telefoner.
+   Det min egen siida har bestemt, går alltid foran det andre har bestemt. Ingen andre kan altså flytte merkene mine. */
+const home=()=>'h:'+dev,grp=id=>GR.get(id)||id,mine=e=>grp('h:'+e.dev)===home(),norm=t=>t.normalize('NFC').trim().toLowerCase().replace(/\s+/g,' ');
+let GR=new Map,SI=new Map;
+function indexSiida(){
+  // En link teller for egen siida bare når den er laget på en telefon som alt er med der. Andre kan ikke melde seg inn.
+  const own=new Set([home()]),cut=new Map,off=e=>!e.cut&&e.dev!==dev&&[e.a,e.b].some(i=>cut.get(i)>=e.at);GR=new Map;
+  // «Skill ut» gjelder bare her: koblinger andre har laget, overses, men blir ikke angret hos dem.
+  for(const e of X.link)if(e.cut)cut.set(e.a,Math.max(cut.get(e.a)||0,e.at));const links=X.link.filter(e=>!e.cut&&!off(e));
+  for(let more=true;more;){more=false;for(const e of links)if(own.has('h:'+e.dev)&&own.has(e.a)!==own.has(e.b)){own.add(e.a).add(e.b);more=true}}
+  own.forEach(i=>GR.set(i,home()));
+  // Mapper noen har laget selv, slås bare sammen av egen siida.
+  for(const e of links)if(!own.has(e.a)&&!own.has(e.b)&&(own.has('h:'+e.dev)||![e.a,e.b].some(i=>i.startsWith('s:')))){const[to,from]=[grp(e.a),grp(e.b)].sort();GR.set(to,to);GR.set(from,to);for(const[k,v]of GR)if(v===from)GR.set(k,to)}
+}
+// Tom siida i en place betyr «ikke vår, følg dem som eier merket». Den som laget merket (telefonen står i id-en), går foran andre.
+const maker=id=>{const c=/^k([^.]+)\.|~([^~]+)$/.exec(id);return c?grp('h:'+(c[1]||c[2])):null}; // siidaen til telefonen som laget merket
+function siidaOf(id){
+  const l=X.place.get(id)||[],my=l.find(mine);if(my?.siida)return grp(my.siida);
+  const g=maker(id),r=l.filter(e=>e.siida),b=r.find(e=>grp('h:'+e.dev)===g)||r[0];return b?grp(b.siida):home();
+}
+function listSiida(){
+  const by=new Map([[home(),[]]]);SI=new Map;for(const e of X.siida)push(by,grp(e.siida),e);for(const m of M)if(!by.has(m.sid))by.set(m.sid,[]);
+  for(const[id,l]of by){const own=id===home(),rank=e=>mine(e)?0:grp('h:'+e.dev)===id?1:2,h=(own?l.filter(e=>mine(e)&&e.siida==='h:'+e.dev):l).sort((a,b)=>rank(a)-rank(b)),gone=!own&&!!h[0]?.deleted;
+    // En slettet siida vises igjen, med det gamle navnet, om en annen telefon har lagt merker i den.
+    if(!gone||M.some(m=>m.sid===id))SI.set(id,{id,own,gone,name:h.find(e=>e.name)?.name||gone&&X.names.find(e=>e.name&&grp(e.siida)===id)?.name||''})}
+  SI=new Map([...SI].sort(([,a],[,b])=>b.own-a.own||sname(a.id).localeCompare(sname(b.id),'nb')||(a.id<b.id?-1:1)));
+}
+const sname=id=>{const s=SI.get(id);return s?.name||(s?.own?'Egen siida':`Siida uten navn (${id.slice(-3)})`)};
+// Navnet på siidaen når merket ikke er vårt eget.
+const away=m=>m&&m.sid!==home()?sname(m.sid):'';
+const full=m=>label(m)+(away(m)?` (${away(m)})`:'');
+const many=n=>`${n} ${n===1?'merke':'merker'}`;
+const uniqueMarks=l=>new Set(l.map(keyOf)).size;
+const placed=(mark,siida)=>({t:'place',mark,siida,sup:chain((X.place.get(mark)||[]).filter(mine).map(e=>e.id))});
+const named=(id,o)=>({t:'siida',siida:id,name:'',...o,sup:chain(X.siida.filter(e=>grp(e.siida)===grp(id)&&mine(e)).map(e=>e.id))});
+// Id for en ny mappe. Er id-en i bruk av en siida som har byttet navn, lages en ny.
+const freshSiida=name=>{const id='s:'+norm(name);return SI.has(grp(id))||grp(id)===home()?id+'~'+uid():id};
+// Merker laget i egen siida kan ikke endres eller slettes av en siida brukeren har sagt er en annen.
+function alien(){
+  const other=new Set(X.siida.filter(mine).map(e=>grp(e.siida)).filter(g=>g!==home()&&!g.startsWith('s:'))),bad=new Set;if(!other.size)return bad;
+  const by=new Map;for(const e of E.values())if(e.t==='mark'&&maker(e.mark)===home())push(by,e.mark,e);
+  for(const l of by.values()){const f=l.filter(e=>other.has(grp('h:'+e.dev)));if(f.length<l.length)f.forEach(e=>bad.add(e.id))}
+  return bad;
+}
+function refresh(){index();indexSiida();const f=alien();if(f.size){index(f);indexSiida()}M=allMarks();byId=new Map(M.map(m=>[m.id,m]));listSiida()}
 // Samme merke kan være laget på flere telefoner. De vises som ett og må derfor rettes og slettes sammen.
 const twins=m=>{const k=keyOf(m),l=M.filter(x=>!x.blank&&keyOf(x)===k);return l.length?l:[m]};
 // Tomme snitt og bilde fylles fra den andre utgaven. Er begge fylt ut ulikt, sier merket fra.
@@ -320,23 +395,24 @@ const same=(a,b)=>['name','owner'].every(k=>a[k].toLowerCase()===b[k].toLowerCas
 function allMarks(){
   const m=[];
   for(const[id,h]of X.mark){const f=h.filter(e=>!e.deleted);if(!f.length)continue;
-    m.push({...merge(f),id,heads:h.map(e=>e.id),clash:f.some(e=>!same(e,f[0]))?f:null})}
+    m.push({...merge(f),id,sid:siidaOf(id),heads:h.map(e=>e.id),clash:f.some(e=>!same(e,f[0]))?f:null})}
   return m.sort((a,b)=>a.no-b.no||(a.id<b.id?-1:1));
 }
-// Samme navn og eier på to telefoner er samme merke.
-const keyOf=m=>m?.name&&m.owner?(m.name+'|'+m.owner).toLowerCase():m?.id||'';
+// Samme navn og eier på to telefoner er samme merke, men bare innenfor samme siida.
+const keyOf=m=>m?.name&&m.owner?(m.sid+'|'+m.name+'|'+m.owner).toLowerCase():m?.id||'';
 let M=[],byId=new Map;
 function marks(){
   const by=new Map;for(const m of M)push(by,keyOf(m),m);
   // Er merket laget på flere telefoner, vises den utgaven som har bilde, med det de andre har fylt ut i tillegg.
   const out=[...by.values()].map(l=>{const a=l.find(m=>photos[m.photo])||l[0];return l.length>1?merge([a,...l.filter(m=>m!==a)]):a});
-  for(let i=1;i<=BLANKS;i++)if(!M.some(m=>m.no===i))out.push({id:'#'+i,no:i,name:'',owner:'',left:'',right:'',photo:'',blank:true});
-  return out.sort((a,b)=>a.no-b.no);
+  for(let i=1;i<=BLANKS;i++)if(!M.some(m=>m.no===i&&m.sid===home()))out.push({id:'#'+i,no:i,sid:home(),name:'',owner:'',left:'',right:'',photo:'',blank:true});
+  const at=new Map([...SI.keys()].map((k,i)=>[k,i]));return out.sort((a,b)=>at.get(a.sid)-at.get(b.sid)||a.no-b.no);
 }
 const mark=id=>byId.get(id)||marks().find(m=>m.id===id);
 function label(m){
   if(!m)return'Slettet merke';if(m.name)return m.name;
-  return'Merke '+m.no+(M.some(x=>x!==m&&x.id!==m.id&&!x.name&&x.no===m.no)?` (${m.by||'telefon '+m.dev.slice(-3)})`:'');
+  const who=x=>x.by||'telefon '+x.dev.slice(-3),l=M.filter(x=>!x.name&&x.no===m.no&&x.sid===m.sid),k=l.filter(x=>m.dev&&who(x)===who(m));
+  return'Merke '+m.no+(k.length&&l.length>1?` (${who(m)}${k.length>1?', '+(k.findIndex(x=>x.id===m.id)+1):''})`:'');
 }
 const round=()=>rounds().find(r=>r.id===cur)||{id:cur,name:FIRSTNAME,max:250,heads:[]};
 function rounds(){
@@ -355,38 +431,52 @@ function calf(n){
 }
 const EARS='<svg viewBox="0 0 140 100" aria-hidden="true"><path d="M50 92C18 76 8 34 22 8c26 14 42 48 28 84ZM90 92c32-16 42-58 28-84-26 14-42 48-28 84Z"/></svg>';
 const pic=m=>EARS+(photos[m?.photo]?`<img src="${photos[m.photo]}" alt="">`:'');
-const row=(m,on)=>`<button type="button" class="mark${on?' on':''}" data-id="${esc(m.id)}"><span class="pic">${pic(m)}</span><span><b>${esc(label(m))}</b><span>${esc(m.owner||'Eier ikke fylt ut')}</span>${m.left||m.right?`<br><small>V: ${esc(m.left||'–')} · H: ${esc(m.right||'–')}</small>`:''}${m.clash?'<br><small>Fylt ut ulikt på to telefoner: '+m.clash.map(e=>esc((e.name||'uten navn')+', '+(e.owner||'uten eier'))).join(' / ')+'. Åpne og lagre det riktige.</small>':''}</span></button>`;
-const find=q=>{q=q.trim().toLowerCase();return marks().filter(m=>[label(m),m.owner,m.left,m.right].join(' ').toLowerCase().includes(q))};
+const row=(m,on)=>`<button type="button" class="mark${on?' on':''}" data-id="${esc(m.id)}"><span class="pic">${pic(m)}</span><span><b>${esc(label(m))}</b><span>${esc(m.owner||'Eier ikke fylt ut')}</span>${m.left||m.right?`<br><small>V: ${esc(m.left||'–')} · H: ${esc(m.right||'–')}</small>`:''}${away(m)?`<br><small class="sii">Siida: ${esc(away(m))}</small>`:''}${m.clash?'<br><small>Fylt ut ulikt på to telefoner: '+m.clash.map(e=>esc((e.name||'uten navn')+', '+(e.owner||'uten eier'))).join(' / ')+'. Åpne og lagre det riktige.</small>':''}</span></button>`;
+const find=q=>{q=q.trim().toLowerCase();return marks().filter(m=>[label(m),m.owner,m.left,m.right,away(m)].join(' ').toLowerCase().includes(q))};
 const fill=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 const when=t=>new Date(t).toLocaleString('nb-NO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 
-const U={view:'hjem',filter:'alle',calf:0,pick:'',edit:null,photo:'',busy:false};
+const U={view:'hjem',filter:'alle',calf:0,pick:'',edit:null,photo:'',busy:false,sid:'',calfS:'',sedit:null};
 // Alle deler av appen: [id, navn på startsiden, kort navn i menyen nederst (tomt = bare på startsiden)].
 const VIEWS=[['hjem','Hjem','Hjem'],['notater','Daglig drift','Drift'],['kalver','Geahcadit','Geahcadit'],['telling','Telling','Telling'],['merker','Merker','Merker'],['oppgaver','Oppgaver',''],['tap','Tap og rovdyr',''],['slakt','Slakt og salg',''],
   ['flytting','Flytting og beite',''],['helse','Fôring og helse',''],['utgifter','Utstyr og utgifter',''],['spor','Oppholds\u00adkart',''],['oversikt','Kalver per merke',''],['aar','Årsopp\u00adsummering',''],['deling','Del og sikkerhets\u00adkopi',''],['valg','Innstillinger','']];
 const year=(l,k)=>{const y=season(day());return`${nb(memos(l).filter(m=>season(m.date)===y).filter(m=>!LOGS[l].apart?.includes(m.cat)&&m.f.tilstand!=='Skadet').reduce((a,m)=>a+(num(m.f[k])||0),0))} ${k==='belop'?'kr':'dyr'} i ${y}`};
-const latest=(l,none)=>{const m=memos(l)[0];return m?'Sist '+short(m.date):none};
-// Linjen under hvert navn på startsiden.
+const latest=l=>{const m=memos(l)[0];return m?'Sist '+short(m.date):''};
+// Startsiden: [gruppe, forklaring, status]. Rekkefølgen her er rekkefølgen på siden, og gruppe 0 har de store flisene.
+const GROUPS=['Ute i felt','Flokken','Økonomi og planer','Telefonen'];
 const INFO={
-  aar:()=>'Tall til Melding om reindrift',notater:()=>{const n=memos('notater').filter(m=>m.date===day()).length;return n?`${n} notat${n>1?'er':''} i dag`:'Skriv dagens notat'},
-  kalver:()=>{const c=calves(),x=c.filter(k=>k.clash||k.own||k.lost).length;return`${c.length} av ${round().max} registrert${x?`, ${x} må sjekkes`:''}`},
-  telling:()=>{const t=X.tally.get(T.id);return t?`${tlabel(t)}: ${(X.rein.get(T.id)||[]).length} dyr`:'Tell rein i gjerdet'},
-  merker:()=>{const n=marks().filter(m=>m.name||m.photo).length;return n?`${n} fylt ut`:'Ingen fylt ut ennå'},
-  oppgaver:()=>{const l=memos('oppgaver').filter(m=>!m.f.ferdig),o=l.filter(m=>m.date&&m.date<day()).length;return l.length?`${l.length} igjen${o?`, ${o} over fristen`:''}`:'Ingen oppgaver igjen'},
-  tap:()=>year('tap','antall'),slakt:()=>year('slakt','antall'),utgifter:()=>year('utgifter','belop'),
-  flytting:()=>latest('flytting','Hvor flokken er, og beitet'),helse:()=>latest('helse','Fôr, sykdom og medisin'),
-  spor:()=>'Hvor dyr med bjelle har vært',oversikt:()=>'Liste og Excel-fil',valg:()=>'Hansker, skjerm og runder',deling:()=>S.backup?'Sikkerhetskopi: '+when(S.backup):'Ingen sikkerhetskopi ennå'};
+  kalver:[0,'Hvem eier kalven?',()=>{const c=calves(),x=c.filter(k=>k.clash||k.own||k.lost).length;return`${c.length} av ${round().max} registrert${x?`, ${x} må sjekkes`:''}`}],
+  telling:[0,'Tell rein i gjerdet',()=>{const t=X.tally.get(T.id);return t?`${tlabel(t)}: ${(X.rein.get(T.id)||[]).length} dyr`:''}],
+  merker:[0,'Øremerker og siidaer',()=>{const n=marks().filter(m=>m.name||m.photo).length;return n?`${n} fylt ut${SI.size>1?` i ${SI.size} siidaer`:''}`:'Ingen fylt ut ennå'}],
+  notater:[0,'Notater, timer og bilder',()=>{const n=memos('notater').filter(m=>m.date===day()).length;return n?`${n} notat${n>1?'er':''} i dag`:''}],
+  oversikt:[1,'Liste over hvem som eier kalvene, og Excel-fil'],spor:[1,'Hvor dyr med bjelle har vært'],
+  flytting:[1,'Hvor flokken er, og beitet',()=>latest('flytting')],helse:[1,'Fôr, sykdom og medisin',()=>latest('helse')],
+  tap:[1,'Døde, skadde og savnede dyr',()=>year('tap','antall')],slakt:[1,'Slakt, livdyr og salg',()=>year('slakt','antall')],
+  oppgaver:[2,'Det som skal gjøres, og frister',()=>{const l=memos('oppgaver').filter(m=>!m.f.ferdig),o=l.filter(m=>m.date&&m.date<day()).length;return l.length?`${l.length} igjen${o?`, ${o} over fristen`:''}`:'Ingen oppgaver igjen'}],
+  utgifter:[2,'Kjøp, service og kvitteringer',()=>year('utgifter','belop')],aar:[2,'Tall til Melding om reindrift'],
+  deling:[3,'Send til andre, og ta vare på alt',()=>S.backup?'Sikkerhetskopi: '+when(S.backup):'Ingen sikkerhetskopi ennå'],valg:[3,'Hansker, skjerm og runder']};
+const ICO={hjem:'M4 11l8-7 8 7v9h-5v-6H9v6H4Z',kalver:'M4 4h8l9 9-8 8-9-9ZM8.5 8.5h.01',telling:'M6 5v14M10 5v14M14 5v14M18 5v14M3 16 21 8',merker:'M10 21C3 17 2 9 5 3c5 3 8 11 5 18ZM14 21c7-4 8-12 5-18-5 3-8 11-5 18Z',notater:'M5 3h14v18H5ZM9 8h6M9 12h6M9 16h3',
+  oversikt:'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',spor:'M12 21c-5-6-7-8-7-11a7 7 0 0 1 14 0c0 3-2 5-7 11ZM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',flytting:'M3 12h17M14 6l6 6-6 6',helse:'M9 4h6v5h5v6h-5v5H9v-5H4V9h5Z',tap:'M12 4 2.5 20h19ZM12 10v4M12 17h.01',
+  slakt:'M2 6h12v11H2ZM14 10h4l4 4v3h-8M6 17v3M18 17v3',oppgaver:'M4 4h16v16H4ZM8 12l3 3 5-6',utgifter:'M3 8h18v12H3ZM3 8l13-4v4M16 14h1',aar:'M3 20h18M7 20v-7M12 20V5M17 20V10',deling:'M12 15V3M8 7l4-4 4 4M5 12v9h14v-9',valg:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
+  fram:'M7 4l13 8-13 8Z',heim:'M15 5l-7 7 7 7'};
+const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>`;
+const flis=(k,i,t,a,b,c='')=>`<button data-v="${k}"${c}>${ico(i)}<span><b>${t}</b><small>${esc(a)}</small>${b?`<small>${esc(b)}</small>`:''}</span></button>`;
+// Det som er i gang: siste runde eller telling med noe nytt den siste uken. En runde der alle numre er registrert, er ferdig.
+function going(){
+  const c=calves(),t=X.tally.get(T.id),at=l=>Math.max(0,...l.map(e=>e.at)),k=c.length<round().max?at(c.flatMap(x=>x.heads)):0,n=t?at([t,...(X.rein.get(T.id)||[])]):0;
+  if(Math.max(k,n)<Date.now()-6048e5)return'';
+  return n>k?flis('telling','fram','Fortsett tellingen',INFO.telling[2](),'',' class="main"'):flis('kalver','fram','Fortsett Geahcadit',round().name+': '+INFO.kalver[2](),'',' class="main"');
+}
 const FIL=[['alle','Alle'],['igjen','Gjenstår'],['usikre','Usikre'],['registrert','Registrert']];
 const PC=location.protocol==='file:';
 function status(){$('sync').textContent=(lock&&!lock.released?'Skjermen holdes på. ':'')+(PC?'PC-versjon':ready?noMap?'Klar uten nett, men kartet mangler':'Klar uten nett':'Ikke klar uten nett')}
 function draw(){
-  index();M=allMarks();byId=new Map(M.map(m=>[m.id,m]));
-  const r=round(),max=r.max,nn=fresh2(),due=nn>0&&(nn>=100||Date.now()-(S.backup||[...E.values()].reduce((a,e)=>e.dev===dev?Math.min(a,e.at):a,1/0))>6048e5);status();
+  refresh();
+  const r=round(),max=r.max,nn=fresh2(),due=nn>0&&(nn>=100||Date.now()-(S.backup||[...E.values()].reduce((a,e)=>e.dev===dev&&e.at>9?Math.min(a,e.at):a,1/0))>6048e5);status();
   $('rname').textContent=r.name;
-  const on=VIEWS.find(v=>v[0]===U.view)[2]?U.view:'hjem';
-  fill($('nav'),VIEWS.filter(v=>v[2]).map(([k,,t])=>`<button data-v="${k}"${k===on?' aria-current="page"':''}>${t}</button>`).join(''));
-  if(U.view==='hjem')drawFind();
-  if(U.view==='hjem')fill($('hub'),VIEWS.slice(1).map(([k,t])=>`<button data-v="${k}"><b>${t}${k==='deling'&&due?' •':''}</b><span>${esc(INFO[k]())}</span></button>`).join(''));
+  const start=U.view==='hjem';document.querySelector('h1').hidden=!start;$('heim').hidden=start;document.querySelector('main').setAttribute('aria-label',VIEWS.find(v=>v[0]===U.view)[1]);
+  fill($('nav'),VIEWS.filter(v=>v[2]).map(([k,,t])=>`<button data-v="${k}"${k===U.view?' aria-current="page"':''}>${ico(k)}${t}</button>`).join(''));
+  if(start){drawFind();fill($('hub'),going()+GROUPS.map((g,i)=>`<h2 id="hg${i}">${g}</h2><div role="group" aria-labelledby="hg${i}"${i?'':' class="felt"'}>${Object.keys(INFO).filter(k=>INFO[k][0]===i).map(k=>flis(k,k,VIEWS.find(v=>v[0]===k)[1]+(k==='deling'&&due?' •':''),INFO[k][1],INFO[k][2]?.())).join('')}</div>`).join(''))}
   const sec='v-'+(LOGS[U.view]?'logg':U.view);document.querySelectorAll('main>section').forEach(x=>x.hidden=x.id!==sec);
   fill($('filter'),FIL.map(([k,t])=>`<button data-f="${k}" aria-pressed="${k===U.filter}">${t}</button>`).join(''));
   const g=$('grid');
@@ -402,16 +492,26 @@ function draw(){
   $('none').hidden=shown>0;
   $('count').innerHTML=`<b>${yes+maybe} av ${max}</b> registrert${maybe?`, ${maybe} usikre`:''}. ${max-yes-maybe} gjenstår.`;
   $('b1').style.width=yes/max*100+'%';$('b2').style.width=maybe/max*100+'%';
-  fill($('list1'),find($('q1').value).map(m=>row(m)).join('')||'<p>Ingen merker passer søket.</p>');
-  $('blankinfo').hidden=!marks().some(m=>!m.name&&!m.photo);
+  drawMarks();
   const gr=groups();
-  fill($('sum'),gr.map(g=>`<div class="own"><div class="row"><div><h3>${esc(g.title)}</h3><small>${esc(g.sub)}</small></div><strong>${g.list.length}</strong></div><div class="nums">${g.list.map(x=>`<button type="button" data-n="${x.n}" aria-label="Åpne kalv ${x.n}">${x.n}${x.sure?'':'?'}${x.done?' ✓':''}</button>`).join('')}</div></div>`).join('')+(gr.length?'<small>? betyr usikker, ✓ betyr ferdig merket.</small>':'<p>Ingen kalver er registrert i denne runden ennå. Åpne Geahcadit og velg et nummer.</p>'));
+  const far=gr.some(g=>g.sid&&g.sid!==home());
+  fill($('sum'),gr.map((g,i)=>(far&&g.sid&&g.sid!==gr[i-1]?.sid?`<h2>${esc(sname(g.sid))}</h2>`:'')+`<div class="own"><div class="row"><div><h3>${esc(g.title)}</h3><small>${esc(g.sub)}</small></div><strong>${g.list.length}</strong></div><div class="nums">${g.list.map(x=>`<button type="button" data-n="${x.n}" aria-label="Åpne kalv ${x.n}">${x.n}${x.sure?'':'?'}${x.done?' ✓':''}</button>`).join('')}</div></div>`).join('')+(gr.length?'<small>? betyr usikker, ✓ betyr ferdig merket.</small>':'<p>Ingen kalver er registrert i denne runden ennå. Åpne Geahcadit og velg et nummer.</p>'));
   $('copy').hidden=$('csv').hidden=!gr.length;
   fill($('round'),rounds().map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(''));$('round').value=cur;
   if(document.activeElement!==$('max'))$('max').value=max;
   if(document.activeElement!==$('me'))$('me').value=me;
   $('binfo').textContent=(S.backup?'Siste sikkerhetskopi: '+when(S.backup):'Ingen sikkerhetskopi er lagret ennå')+(nn?`. ${nn} nye registreringer siden da.`:'.');
   if(U.view==='aar')drawYear();if(LOGS[U.view])drawLog();drawTally();if(U.calf)drawCalf();
+}
+// Siden Merker: først alle siidaene som mapper, så merkene i den som er åpnet. Søket går alltid på tvers.
+const FOLD='<svg viewBox="0 0 40 32" aria-hidden="true"><path d="M3 27V5h12l4 5h18v17Z"/></svg>';
+function drawMarks(){
+  U.sid=U.sid&&grp(U.sid);if(!SI.has(U.sid))U.sid='';
+  const q=$('q1').value.trim(),all=marks(),size=id=>all.filter(m=>m.sid===id&&!m.blank).length,s=SI.get(U.sid),l=q?find(q):s?all.filter(m=>m.sid===s.id):[];
+  $('mall').hidden=!!s;$('mone').hidden=!s;$('siidas').hidden=!!s||!!q;$('list1').hidden=!s&&!q;$('blankinfo').hidden=!!q||!s?.own||!l.some(m=>!m.name&&!m.photo);
+  if(s){$('mtitle').textContent=sname(s.id);$('mcount').textContent=(s.own&&s.name?'Egen siida, ':'')+many(size(s.id))}
+  fill($('siidas'),[...SI.values()].map(x=>`<button type="button" class="fold" data-s="${esc(x.id)}">${FOLD}<span><b>${esc(sname(x.id))}</b><small>${x.own&&x.name?'Egen siida, ':''}${many(size(x.id))}</small></span></button>`).join('')+(SI.size>1?'':'<p class="dim">Trykk «Ny siida» for å legge inn merkene til en annen siida.</p>'));
+  fill($('list1'),l.map(m=>row(m)).join('')||(q?'<p>Ingen merker passer søket.</p>':'<p>Ingen merker her ennå. Trykk «Nytt merke».</p>'));
 }
 // Søket på startsiden: kalver etter nummer, eier, merke og notat, så merker, så alt som er skrevet i dagboken.
 function drawFind(){
@@ -426,13 +526,13 @@ function drawFind(){
 }
 const calves=()=>Array.from({length:round().max},(_,i)=>calf(i+1)).filter(Boolean);
 function groups(){
-  const by=new Map;
+  const by=new Map,order=[...SI.keys()];
   for(const c of calves())push(by,c.clash?'!':c.own?'%':c.lost?'#':!c.mark?'?':keyOf(mark(c.mark))||c.mark,c);
   return[...by].map(([k,list])=>{const m=mark(list[0].mark);
-    return k==='!'?{o:0,title:'Må sjekkes på nytt',sub:'Sett med ulike merker',list}:k==='%'?{o:0,title:'Eieren må avklares',sub:'Merket er fylt ut ulikt på to telefoner. Åpne Merker og lagre det riktige.',list}:k==='#'?{o:0,title:'Merket er slettet',sub:'Velg merke på nytt for disse kalvene',list}:k==='?'?{o:1,title:'Ukjent merke',sub:'Sett, men merket er ikke lest',list}:{o:2,title:label(m),sub:m?.owner||'Eier ikke fylt ut',list}})
-    .sort((a,b)=>a.o-b.o||b.list.length-a.list.length);
+    return k==='!'?{o:0,title:'Må sjekkes på nytt',sub:'Sett med ulike merker',list}:k==='%'?{o:0,title:'Eieren må avklares',sub:'Merket er fylt ut ulikt på to telefoner. Åpne Merker og lagre det riktige.',list}:k==='#'?{o:0,title:'Merket er slettet',sub:'Velg merke på nytt for disse kalvene',list}:k==='?'?{o:1,title:'Ukjent merke',sub:'Sett, men merket er ikke lest',list}:{o:2,sid:m.sid,title:label(m),sub:[m.owner||'Eier ikke fylt ut',away(m)&&'Siida: '+away(m)].filter(Boolean).join('. '),list}})
+    .sort((a,b)=>a.o-b.o||(a.sid!==b.sid&&a.sid&&b.sid?order.indexOf(a.sid)-order.indexOf(b.sid):0)||b.list.length-a.list.length);
 }
-const says=e=>`${e.mark?label(mark(e.mark)):'Ukjent merke'}, ${e.sure?'sikker':'usikker'}${e.by?', sett av '+e.by:''}${e.note?'. '+e.note:''}`;
+const says=e=>`${e.mark?full(mark(e.mark)):'Ukjent merke'}, ${e.sure?'sikker':'usikker'}${e.by?', sett av '+e.by:''}${e.note?'. '+e.note:''}`;
 function drawCalf(){
   const c=calf(U.calf),k=cur+'|'+U.calf,p=U.pick&&mark(U.pick);
   $('ctitle').textContent='Kalv '+U.calf;
@@ -440,9 +540,12 @@ function drawCalf(){
   $('calt').hidden=!c?.clash&&!c?.own&&!c?.lost;if(c?.lost)fill($('calt'),'<b>Merket er slettet.</b><br>Velg riktig merke og lagre på nytt.');if(c?.own)fill($('calt'),'<b>Merket er fylt ut med ulike eiere.</b><br>Åpne Merker og lagre det riktige, så blir kalven sikker igjen.');if(c?.clash)fill($('calt'),'<b>Sett med ulike merker. Sjekk kalven på nytt.</b>'+c.heads.map(e=>`<br>${esc(says(e))}`).join(''));
   $('cact').hidden=!c;$('cdone').textContent=c?.done?'Angre ferdig merket':'Ferdig merket';$('cdone').disabled=!!c&&!c.done&&!c.sure;
   const rec=[];if(!$('q2').value)for(const e of[...X.obs.values()].flat().sort((a,b)=>b.at-a.at)){const m=e.mark&&mark(e.mark);if(m&&!rec.some(x=>keyOf(x)===keyOf(m)))rec.push(m);if(rec.length===4)break}
-  fill($('recent'),rec.length?'<h3>Sist brukte merker</h3><div class="chips">'+rec.map(m=>`<button type="button" class="rec" data-id="${esc(m.id)}" aria-pressed="${!!p&&keyOf(m)===keyOf(p)}">${photos[m.photo]?`<img src="${photos[m.photo]}" alt="">`:''}<span>${esc(label(m))}${m.owner?'<br><small>'+esc(m.owner)+'</small>':''}</span></button>`).join('')+'</div>':'');
-  fill($('list2'),find($('q2').value).map(m=>row(m,p&&keyOf(m)===keyOf(p))).join('')||'<p>Ingen merker passer søket.</p>');
-  fill($('picked'),p?`<span class="pic">${pic(p)}</span><span><b>${esc(label(p))}</b><br>${esc(p.owner||'Eier ikke fylt ut')}</span>`:'<span class="dim">Velg merke, eller lagre som usikker.</span>');
+  fill($('recent'),rec.length?'<h3>Sist brukte merker</h3><div class="chips">'+rec.map(m=>`<button type="button" class="rec" data-id="${esc(m.id)}" aria-pressed="${!!p&&keyOf(m)===keyOf(p)}">${photos[m.photo]?`<img src="${photos[m.photo]}" alt="">`:''}<span>${esc(label(m))}${m.owner||away(m)?'<br><small>'+esc([m.owner,away(m)].filter(Boolean).join(', '))+'</small>':''}</span></button>`).join('')+'</div>':'');
+  // Tomme siidaer tar ikke plass her.
+  const q=$('q2').value.trim(),sl=[...SI.keys()].filter(i=>i===home()||M.some(m=>m.sid===i));U.calfS=grp(U.calfS);if(!sl.includes(U.calfS))U.calfS=home();$('sid2').hidden=!!q||sl.length<2;
+  fill($('sid2'),sl.map(i=>`<button type="button" data-s="${esc(i)}" aria-pressed="${i===U.calfS}">${esc(sname(i))}</button>`).join(''));
+  fill($('list2'),find(q).filter(m=>q||m.sid===U.calfS).map(m=>row(m,p&&keyOf(m)===keyOf(p))).join('')||(q?'<p>Ingen merker passer søket.</p>':'<p>Ingen merker i denne siidaen ennå.</p>'));
+  fill($('picked'),p?`<span class="pic">${pic(p)}</span><span><b>${esc(label(p))}</b><br>${esc([p.owner||'Eier ikke fylt ut',away(p)].filter(Boolean).join(', '))}</span>`:'<span class="dim">Velg merke, eller lagre som usikker.</span>');
   $('sure').disabled=!p;
   const log=X.log.get(k)||[];$('chist').hidden=!log.length;
   fill($('clog'),log.map(e=>`<p><small>${esc(when(e.at))}</small><br>${esc(e.t==='obs'?says(e):(e.t==='del'?'Registrering fjernet':e.val?'Ferdig merket':'Ikke ferdig merket')+(e.by?' av '+e.by:''))}</p>`).join(''));
@@ -1063,9 +1166,12 @@ function drawTally(){
   $('tname').textContent=t?tlabel(t):'Tell rein';$('ttotal').textContent=sum;
   const who=new Map;for(const e of l){const k=e.by||'Telefon '+e.dev.slice(-3);who.set(k,(who.get(k)||0)+1)}
   $('tby').textContent=who.size>1?[...who].map(([k,n])=>`${k}: ${n}`).join(', '):t?'Dyr telt i alt':'Velg kjønn og alder, og trykk på knappen for hvert dyr';
-  const used=uniq(l.map(e=>e.owner)),all=uniq([...M.map(m=>m.owner),...used,...[...X.rein.values()].flat().map(e=>e.owner),T.owner]).sort((a,b)=>a.localeCompare(b,'nb'));
+  const used=uniq(l.map(e=>e.owner)),az=l=>uniq(l).sort((a,b)=>a.localeCompare(b,'nb')),
+    // Eiere i egen siida står først, så de andre siidaene hver for seg.
+    seen=new Set,part=l=>az(l).filter(o=>!seen.has(o.toLowerCase())&&seen.add(o.toLowerCase())),own1=part(M.filter(m=>m.sid===home()).map(m=>m.owner)),far=[...SI.keys()].filter(i=>i!==home()).map(i=>[i,part(M.filter(m=>m.sid===i).map(m=>m.owner))]).filter(x=>x[1].length),
+    near=az([...own1,...part([...used,...[...X.rein.values()].flat().map(e=>e.owner),T.owner])]),all=[...near,...far.flatMap(x=>x[1])],opt=l=>l.map(o=>`<option value="o${esc(o)}">${esc(o)}</option>`).join('');
   if(T.owner)T.owner=all.find(o=>o.toLowerCase()===T.owner.toLowerCase());
-  fill($('towner'),'<option value="">Ukjent eier</option>'+all.map(o=>`<option value="o${esc(o)}">${esc(o)}</option>`).join('')+'<option value="+">Annen eier …</option>');
+  fill($('towner'),'<option value="">Ukjent eier</option>'+opt(near)+far.map(([i,l])=>`<optgroup label="${esc(sname(i))}">${opt(l)}</optgroup>`).join('')+'<option value="+">Annen eier …</option>');
   $('towner').value=T.other?'+':T.owner?'o'+T.owner:'';$('tother').hidden=!T.other;
   fill($('tquick'),used.slice(0,5).map(o=>`<button type="button" data-o="${esc(o)}" aria-pressed="${!T.other&&o.toLowerCase()===T.owner.toLowerCase()}">${esc(o)}</button>`).join(''));
   // De siste slagene får egne knapper i fast rekkefølge. Knappene lages ikke på nytt når tallet endres, så et raskt trykk ikke går tapt.
@@ -1123,7 +1229,7 @@ $('topts').onsubmit=e=>{e.preventDefault();once(async()=>{const list=i=>[...new 
   if(!sex.length||!age.length)return toast('Skriv minst ett valg i hvert felt');document.activeElement.blur();if(await add({t:'opts',sex,age,sup:X.opts.map(e=>e.id)}))toast('Valgene er lagret')})()};
 $('tcsv').onclick=()=>{const l=[...(X.rein.get(T.id)||[])].reverse();give(`telling-${day()}.csv`,'\ufeff'+[['Telling','Tid','Kjønn','Alder','Eier','Bemerkning','Telt av'],...l.map(e=>[tlabel(X.tally.get(T.id)),new Date(e.at).toLocaleString('nb-NO'),e.sex,e.age,e.owner,e.note,e.by]),['Sum',l.length]].map(x=>x.map(cell).join(';')).join('\r\n'),'text/csv')};
 function openCalf(n){
-  U.calf=n;const c=calf(n);U.base=c?c.heads.map(e=>e.id):[];U.pick=c&&!c.clash&&!c.lost?c.mark:'';$('cnote').value=c?uniq(c.heads.map(e=>e.note)).join('. ').slice(0,200):'';$('cnotel').hidden=!$('cnote').value;$('cnoteb').hidden=!$('cnotel').hidden;$('q2').value='';$('chist').open=false;
+  U.calf=n;U.calfS=home();const c=calf(n);U.base=c?c.heads.map(e=>e.id):[];U.pick=c&&!c.clash&&!c.lost?c.mark:'';$('cnote').value=c?uniq(c.heads.map(e=>e.note)).join('. ').slice(0,200):'';$('cnotel').hidden=!$('cnote').value;$('cnoteb').hidden=!$('cnotel').hidden;$('q2').value='';$('chist').open=false;
   drawCalf();$('calf').showModal();$('calf').scrollTop=0;
 }
 // Et dobbelttrykk skal ikke treffe det som dukker opp under fingeren når et vindu åpnes eller lukkes.
@@ -1143,9 +1249,9 @@ const versions=x=>[...E.values()].filter(e=>e.t==='rein'&&scope(e)===scope(x)&&!
 const chain=h=>{const o=new Set,q=[...h];while(q.length){const i=q.pop();if(!o.has(i)){o.add(i);q.push(...(E.get(i)?.sup||[]))}}return[...o].slice(-5000)};
 const saveCalf=sure=>once(async()=>{
   const n=U.calf,c=calf(n),m=U.pick&&mark(U.pick),evs=[];let id=m?.id||'';
-  if(m?.blank){const e=fresh(m);evs.push(e);id=e.mark}
+  if(m?.blank){const e=fresh(m);evs.push(e,placed(e.mark,m.sid));id=e.mark}
   evs.push({t:'obs',round:cur,n,mark:id,sure:!!id&&sure,note:$('cnote').value.trim(),sup:U.base});
-  const ids=await add(...evs);if(ids){$('calf').close();toast(`Kalv ${n}: ${m?label(mark(id)):'ukjent merke'}, ${sure?'sikker':'usikker'}${c?.done&&!calf(n).done?'. Nytt merke, så den må ferdigmerkes på nytt':''}`,undo(ids.slice(-1)))}
+  const ids=await add(...evs);if(ids){$('calf').close();toast(`Kalv ${n}: ${m?full(mark(id)):'ukjent merke'}, ${sure?'sikker':'usikker'}${c?.done&&!calf(n).done?'. Nytt merke, så den må ferdigmerkes på nytt':''}`,undo(ids.slice(-1)))}
 });
 $('sure').onclick=saveCalf(true);$('unsure').onclick=saveCalf(false);
 $('cdone').onclick=once(async()=>{const n=U.calf,c=calf(n),ids=await add({t:'done',round:cur,n,val:!c.done,mark:c.mark,sup:c.doneHeads});if(ids){$('calf').close();toast(`Kalv ${n} er ${c.done?'ikke lenger ferdig':'ferdig'} merket`,undo(ids))}});
@@ -1153,16 +1259,47 @@ $('cdel').onclick=once(async()=>{const n=U.calf,c=calf(n),ids=await add({t:'del'
 $('cnoteb').onclick=()=>{$('cnotel').hidden=false;$('cnoteb').hidden=true;$('cnote').focus()};
 $('cclose').onclick=()=>$('calf').close();$('calf').onclose=()=>{U.calf=0};
 function openEdit(id){
-  const m=id?(o=>o.blank?o:{...merge([o,...twins(o).filter(x=>x!==o)]),id:o.id,no:o.no,heads:o.heads})(mark(id)):{blank:true,no:Math.max(BLANKS,...M.map(x=>x.no))+1,name:'',owner:'',left:'',right:'',photo:''};
+  const m=id?(o=>o.blank?o:{...merge([o,...twins(o).filter(x=>x!==o)]),id:o.id,no:o.no,heads:o.heads})(mark(id)):{blank:true,fresh:true,no:0,sid:U.sid||home(),name:'',owner:'',left:'',right:'',photo:''};
   U.edit=m;U.photo=m.photo;
   $('etitle').textContent=id?label(m):'Nytt merke';$('epic').innerHTML=pic(m);
   for(const k of['name','owner','left','right'])$('e'+k).value=m[k];
+  fill($('esiida'),siidaOpts());$('esiida').value=m.sid;$('esiidal').hidden=SI.size<2;
   const vary=m.vary||[];$('photo').value='';$('pmsg').textContent=vary.length?`Fylt ut ulikt på to telefoner. ${vary.join('. ')}. Rett opp og lagre.`:'';$('edel').hidden=!!m.blank;$('edit').showModal();
 }
 $('eclose').onclick=()=>$('edit').close();$('edit').onclose=()=>{U.edit=null};
 $('eform').onsubmit=e=>{e.preventDefault();if(U.wait)return toast('Vent til bildet er klart, og lagre igjen');once(async()=>{const m=U.edit,d={photo:U.photo};for(const k of['name','owner','left','right'])d[k]=$('e'+k).value.trim();
-  const ids=await add(...(m.blank?[fresh(m,d)]:twins(m).map(x=>({t:'mark',mark:x.id,no:x.no,...d,sup:chain(x.heads)}))));if(ids){$('edit').close();toast((d.name||'Merke '+m.no)+' er lagret',undo(ids))}})()};
-$('edel').onclick=once(async()=>{const m=U.edit,all=twins(m),n=new Set([...X.obs.values()].flat().filter(e=>all.some(x=>x.id===e.mark)).map(e=>e.round+'|'+e.n)).size;
+  const sid=grp($('esiida').value||m.sid),l=m.blank?[]:twins(m),moved=!m.blank&&sid!==m.sid,evs=[];
+  if(m.fresh)m.no=nextNo(sid);
+  if(m.blank){const e=fresh(m,d);evs.push(e,placed(e.mark,sid))}
+  // Et merke som bare flyttes, får ingen ny utgave. Da går ikke en rettelse på en annen telefon i mellomtiden i mot flyttingen.
+  if(!moved||m.vary?.length||l.some(x=>x.clash)||Object.keys(d).some(k=>d[k]!==m[k]))evs.push(...l.map(x=>({t:'mark',mark:x.id,no:x.no,...d,sup:chain(x.heads)})));
+  const twin=d.name&&d.owner&&M.some(x=>!l.some(y=>y.id===x.id)&&keyOf(x)===keyOf({...d,sid}));if(moved)evs.push(...l.map(x=>placed(x.id,sid)));
+  const ids=await add(...evs);if(ids){$('edit').close();toast((d.name||'Merke '+m.no)+(moved?` er flyttet til ${sname(sid)}`:' er lagret')+(twin&&(moved||m.blank)?' og slått sammen med samme merke der':''),undo(ids))}})()};
+const siidaOpts=skip=>[...SI.keys()].filter(i=>i!==skip).map(i=>`<option value="${esc(i)}">${esc(sname(i))}</option>`).join('');
+const nextNo=sid=>Math.max(sid===home()?BLANKS:0,...M.filter(x=>x.sid===sid).map(x=>x.no))+1;
+const calvesOf=l=>new Set([...X.obs.values()].flat().filter(e=>l.some(x=>x.id===e.mark)).map(e=>e.round+'|'+e.n)).size;
+// Lage, gi navn til, slå sammen og slette siidaer.
+function openSiida(id){
+  const s=SI.get(id),l=M.filter(m=>m.sid===id),k=calvesOf(l);U.sedit=id||'';$('stitle').textContent=!s?'Ny siida':s.own?'Egen siida':sname(id);$('snamel').textContent=s?.own?'Navn på egen siida (valgfritt)':'Navn på siidaen';$('sname').value=s?.name||'';
+  $('shelp').hidden=!s?.own;$('shelp').textContent='Navnet følger med når du sender registreringer, så andre ser hvem merkene er fra.';
+  $('smerge').hidden=!s||SI.size<2;$('smerge').open=false;fill($('sto'),siidaOpts(id));
+  const parts=s?[...GR.keys()].filter(i=>GR.get(i)===id&&i!==id):[],who=i=>X.names.find(e=>e.siida===i&&e.name)?.name||[...E.values()].find(e=>'h:'+e.dev===i&&e.by)?.by||(i.startsWith('s:')?'mappe ':'telefon ')+i.slice(-3);
+  fill($('sparts'),parts.length?'<h3>Slått sammen med</h3>'+parts.map(i=>`<div class="ent"><span>${esc(who(i))}</span><button type="button" data-cut="${esc(i)}">Skill ut</button></div>`).join(''):'');
+  $('sdelbox').hidden=!s||s.own;$('sinfo').textContent=l.length?`Her ligger ${many(uniqueMarks(l))}, ${k?`brukt på ${k} ${k===1?'kalv':'kalver'}`:'ikke brukt på noen kalv'}. Merkene og kalvene blir ikke slettet. Velg hvor merkene skal flyttes.`:'Siidaen er tom.';
+  $('smovel').hidden=!l.length;fill($('smove'),siidaOpts(id));$('sdel').textContent=l.length?'Flytt merkene og slett siidaen':'Slett siida';if(!$('siida').open)$('siida').showModal();
+}
+$('sclose').onclick=()=>$('siida').close();
+$('sform').onsubmit=e=>{e.preventDefault();once(async()=>{const id=U.sedit,s=SI.get(id),name=$('sname').value.trim();if(!name&&!s?.own)return toast('Skriv navnet på siidaen');
+  const x=name&&[...SI.values()].find(y=>y.id!==id&&norm(sname(y.id))===norm(name));
+  if(x){if(id)return toast(`${name} finnes fra før. Bruk «Slå sammen» hvis det er samme siida`);$('siida').close();U.sid=x.id;draw();return toast(name+' finnes fra før')}
+  const to=id||freshSiida(name),ids=await add(named(to,{name}));if(ids){$('siida').close();if(!id){U.sid=to;draw()}toast(name?name+' er lagret':'Navnet er fjernet',undo(ids))}})()};
+$('sjoin').onclick=once(async()=>{const a=U.sedit,b=$('sto').value,t=sname(b),ids=await add({t:'link',a,b,sup:[]});if(ids){$('siida').close();U.sid=b;draw();toast('Slått sammen med '+t,undo(ids))}});
+$('sparts').onclick=once(async e=>{const i=e.target.dataset.cut;if(!i)return;const l=X.link.filter(x=>!x.cut&&(x.a===i||x.b===i)),my=l.filter(x=>x.dev===dev),out=[];
+  if(my.length)out.push({t:'undo',sup:my.map(x=>x.id)});if(l.length>my.length)out.push({t:'link',a:i,b:i,cut:true,sup:[]});
+  const ids=await add(...out);if(ids){$('siida').close();toast('Skilt ut som en annen siida',()=>add(...(l.length>my.length?[{t:'undo',sup:[ids.at(-1)]}]:[]),...my.map(x=>({t:'link',a:x.a,b:x.b,sup:[]}))))}});
+$('sdel').onclick=once(async()=>{const id=U.sedit,l=M.filter(m=>m.sid===id),to=$('smove').value,t=sname(id),into=l.length&&sname(to),ids=await add(...l.map(m=>placed(m.id,to)),named(id,{deleted:true}));
+  if(ids){$('siida').close();U.sid='';draw();toast(t+' er slettet'+(l.length?`. Merkene ligger under ${into}`:''),undo(ids))}});
+$('edel').onclick=once(async()=>{const m=U.edit,all=twins(m),n=calvesOf(all);
   if(n){$('edit').close();return toast(`${label(m)} er i bruk på ${n} ${n===1?'kalv':'kalver'} og kan ikke slettes`)}
   const ids=await add(...all.map(x=>({t:'mark',mark:x.id,no:x.no,name:'',owner:'',left:'',right:'',photo:'',deleted:true,sup:chain(x.heads)})));if(ids){$('edit').close();toast(label(m)+' er slettet',undo(ids))}});
 const IMG=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
@@ -1192,6 +1329,10 @@ function valid(k,e){
   if(e.t==='done')return onCalf()&&isB(e.val)&&(e.mark===undefined||isS(e.mark,120))?Object.assign(b,{val:e.val},e.mark===undefined?{}:{mark:e.mark}):null;
   if(e.t==='obs')return onCalf()&&isB(e.sure)&&isS(e.note,200)&&(e.mark===''?!e.sure:isS(e.mark,120)&&ID.test(e.mark))?Object.assign(b,{mark:e.mark,sure:e.sure,note:e.note}):null;
   if(e.t==='round')return isS(e.round,60)&&isS(e.name,40)&&e.name&&isI(e.max,1,999)?Object.assign(b,{round:e.round,name:e.name,max:e.max}):null;
+  const sid=v=>isS(v,120)&&!!v;
+  if(e.t==='siida')return sid(e.siida)&&isS(e.name,40)&&(e.deleted===undefined||e.deleted===true)?Object.assign(b,{siida:e.siida,name:e.name},e.deleted?{deleted:true}:{}):null;
+  if(e.t==='place')return isS(e.mark,120)&&ID.test(e.mark)&&isS(e.siida,120)?Object.assign(b,{mark:e.mark,siida:e.siida}):null;
+  if(e.t==='link')return sid(e.a)&&sid(e.b)&&(e.cut===undefined?e.a!==e.b:e.cut===true)?Object.assign(b,{a:e.a,b:e.b},e.cut?{cut:true}:{}):null;
   if(e.t==='mark')return isS(e.mark,120)&&ID.test(e.mark)&&isI(e.no,1,99999)&&isS(e.name,60)&&isS(e.owner,60)&&isS(e.left,120)&&isS(e.right,120)&&isS(e.photo,120)&&(e.deleted===undefined||e.deleted===true)
     ?Object.assign(b,{mark:e.mark,no:e.no,name:e.name,owner:e.owner,left:e.left,right:e.right,photo:e.photo},e.deleted?{deleted:true}:{}):null;
   return null;
@@ -1205,12 +1346,68 @@ function stale(){
   for(const h of[...X.mark.values(),...X.rein.values(),...X.memo.values()].flat()){const c=chain([h.id]);if(c.every(i=>i===h.id||h.sup.includes(i)))h.sup.forEach(i=>{const o=E.get(i);if(o&&scope(o)===scope(h))omit.add(i)})}
   return omit;
 }
-function pack(all){
-  const p={},omit=stale(),send=[...E.values()].filter(e=>!omit.has(e.id)&&(all||e.t!=='memo'&&!hush(e)));
-  for(const e of send)for(const f of[e.photo,...(e.photos||[])])if(f&&photos[f])p[f]=photos[f];
-  return JSON.stringify({app:'geahcadit',v:2,events:Object.fromEntries(send.map(e=>[e.id,e])),photos:p});
+// Merkene som følger med fra siidaer som ikke er valgt, fordi de er brukt på kalver. Uten dem ville mottakeren avvist kalven.
+function extra(sids){
+  const used=new Set;for(const e of E.values())if((e.t==='obs'||e.t==='done')&&e.mark&&!X0.gone.has(e.id))used.add(e.mark);
+  const l=M.filter(m=>!sids.has(m.sid)),keys=new Set(l.filter(m=>used.has(m.id)).map(keyOf));return l.filter(m=>keys.has(keyOf(m)));
 }
-const unpack=once(async text=>{
+// Merker som er flyttet ut av en valgt siida. Mottakeren får vite hvor de er flyttet, men ikke merket selv.
+const movedOut=(sids,inc)=>new Set([...E.values()].filter(e=>e.t==='place'&&!X0.gone.has(e.id)&&sids.has(grp(e.siida))&&byId.has(e.mark)&&!inc.has(e.mark)&&!sids.has(byId.get(e.mark).sid)&&mine(e)).map(e=>e.mark));
+const withThem=sids=>new Set([...M.filter(m=>sids.has(m.sid)),...extra(sids)].map(m=>m.id));
+const NEW=['siida','place','link'];
+function pack(all,sids=new Set([home()])){
+  const p={},omit=stale(),more={};let keep=()=>true;
+  if(!all){
+    const inc=withThem(sids),out=movedOut(sids,inc),
+      gs=new Set([home(),...sids,...M.filter(m=>inc.has(m.id)||out.has(m.id)).map(m=>m.sid)]),every=[...SI.keys()].every(i=>sids.has(i)),near=i=>gs.has(grp(i))||every&&!SI.has(grp(i));
+    // Et slettet merke har verken navn eller eier igjen, og sendes alltid, så det blir borte også hos mottakeren.
+    keep=e=>e.t==='mark'?byId.has(e.mark)?inc.has(e.mark):!!e.deleted:e.t==='place'?!X0.sup.has(e.id)&&(inc.has(e.mark)||out.has(e.mark)):e.t==='siida'?near(e.siida)&&(!X0.sup.has(e.id)||!!SI.get(grp(e.siida))?.gone):e.t==='link'?!e.cut&&(near(e.a)||near(e.b)):e.t!=='memo'&&!hush(e);
+  }
+  const send=[...E.values()].filter(e=>!omit.has(e.id)&&keep(e)),events={};
+  for(const e of send){(NEW.includes(e.t)?more:events)[e.id]=e;for(const f of[e.photo,...(e.photos||[])])if(f&&photos[f])p[f]=photos[f]}
+  // Siidaene ligger for seg selv, så forrige versjon leser resten av filen uten å melde om ugyldige rader.
+  return JSON.stringify({app:'geahcadit',v:2,...(all?{all:true}:{}),from:{home:home(),name:SI.get(home()).name,by:me},events,siida:more,photos:p});
+}
+/* Finner hvilken siida filen kommer fra. Gir hendelsene som skal lagres sammen med filen, eller null når brukeren må svare først.
+   Tidene 1 og 2 er med vilje eldst: det er bare antakelser, og alt noen har valgt selv, går foran. */
+function origin(j,ok,empty,ans,again){
+  const real=E,f=j.from,from=f&&isS(f.home,60)&&f.home.startsWith('h:')&&isS(f.name,40)&&isS(f.by,40)?f:null,ids=[...new Set(ok.filter(e=>e.t==='mark').map(e=>e.mark))];
+  E=new Map(E);ok.forEach(e=>E.set(e.id,e));refresh();
+  try{
+    const us=home(),ask=()=>{askFrom(from,again);return null},folder=out=>{const id=ans.to||freshSiida(ans.name);if(!ans.to)out.push(named(id,{name:ans.name}));return id};
+    if(!from){ // laget med forrige versjon
+      const un=ids.filter(i=>!X.place.has(i)),out=[];if(!un.length)return out;
+      // Dagboken er bare med i sikkerhetskopier, så en slik fil på en tom telefon er brukerens egen.
+      if(ans?.same||empty&&ok.some(e=>e.t==='memo')||!un.some(i=>byId.has(i)))return un.map(i=>({t:'place',mark:i,siida:us,at:1,sup:[]}));
+      if(!ans)return ask();
+      const to=folder(out);return[...out,...un.map(i=>({t:'place',mark:i,siida:to,at:2,sup:[]}))];
+    }
+    const g=grp(from.home);if(g===us)return[];
+    // Likt navn er ikke nok, for to siidaer kan hete det samme. Avsenderen må også ha svart at vi er samme siida.
+    const agreed=from.name&&norm(from.name)===norm(SI.get(us).name)&&Object.values(j.siida||{}).some(e=>e?.t==='link'&&!e.cut&&(grp(e.a)===us||grp(e.b)===us));
+    if(ans?.same||empty&&j.all===true||agreed)return[{t:'link',a:us,b:from.home,sup:[]}];
+    const out=[],known=X.siida.some(e=>mine(e)&&grp(e.siida)===g)||X.link.some(e=>mine(e)&&grp(e.a)===g);
+    // Spør selv om merkene er kjent fra før gjennom en annen telefon. Ellers ville svaret avhengt av hvilken fil som kom først.
+    if(!ans&&!known&&Object.values({...j.events,...j.siida}).some(e=>e?.t==='mark'||e?.t==='siida'||e?.t==='place'))return ask();
+    if(ans){if(ans.to&&ans.to!==g)out.push({t:'link',a:ans.to,b:from.home,sup:[]});out.push(named(from.home,{name:!ans.to&&norm(ans.name)!==norm(from.name)?ans.name:''}))}
+    // Merker hentet med forrige versjon ligger i egen siida bare fordi appen antok det (tiden 1). De flyttes når svaret er kjent.
+    for(const i of new Set([...ids,...Object.values(j.events).filter(e=>e?.t==='mark'&&X.mark.has(e.mark)).map(e=>e.mark)])){const l=X.place.get(i)||[],my=l.filter(mine);if(!my.length||maker(i)===g&&my.every(e=>e.at===1))out.push({t:'place',mark:i,siida:l.some(e=>e.siida&&!mine(e))?'':from.home,at:2,sup:[]})}
+    return out;
+  }finally{E=real;refresh()}
+}
+let fdo=null;
+function askFrom(from,again){
+  const o=[...SI.values()].filter(s=>!s.own),same=o.find(s=>from&&s.id===grp(from.home))||o.find(s=>from?.name&&norm(s.name)===norm(from.name));fdo=again;
+  $('ftxt').textContent=(from?`Filen er sendt ${from.by?'av '+from.by:'fra en telefon'}${from.name?` i siidaen «${from.name}»`:''}. Appen husker svaret.`:'Filen er laget med en eldre versjon og sier ikke hvem den er fra.')+' Er det en annen siida, får merkene deres sin egen mappe.';
+  $('fpickl').hidden=!o.length;fill($('fpick'),'<option value="">Ny siida</option>'+o.map(s=>`<option value="${esc(s.id)}">${esc(sname(s.id))}</option>`).join(''));$('fpick').value=same?.id||'';
+  $('fname').value=from?.name||(from?.by?'Siida til '+from.by:'').slice(0,40);$('fnamel').hidden=!!$('fpick').value;$('ferr').hidden=true;$('fra').showModal();
+}
+const answer=a=>{const f=fdo;fdo=null;$('fra').close();setTimeout(()=>f(a))};
+$('fpick').onchange=()=>{$('fnamel').hidden=!!$('fpick').value};
+$('fsame').onclick=()=>answer({same:true});$('fno').onclick=()=>$('fra').close();$('fra').onclose=()=>{if(fdo){fdo=null;toast('Ingenting er hentet')}};
+$('fform').onsubmit=e=>{e.preventDefault();const to=$('fpick').value,name=$('fname').value.trim(),bad=t=>{$('ferr').textContent=t;$('ferr').hidden=false};if(to)return answer({to});if(!name)return bad('Skriv et navn på siidaen.');
+  const s=[...SI.values()].find(s=>norm(sname(s.id))===norm(name));if(s?.own)return bad('Det er navnet på din egen siida. Trykk «Samme siida som meg», eller skriv et annet navn.');answer({to:s?.id||'',name})};
+const unpack=once(async(text,ans)=>{
   let j;try{j=JSON.parse(text)}catch{}
   if(j?.app!=='geahcadit')return toast('Dette er ikke en hel fil fra Marbolon');
   if(j.enc){if(!globalThis.crypto?.subtle)return toast('Denne nettleseren kan ikke åpne låste filer');
@@ -1218,18 +1415,20 @@ const unpack=once(async text=>{
   if(j.v!==2||!j.events||typeof j.events!=='object')return toast(j.v>2?'Filen er fra en nyere versjon. Oppdater appen først':'Filen er fra en eldre versjon. Oppdater appen på den andre telefonen og send på nytt');
   let bad=0;const evs=[],ph=[],empty=!E.size;
   for(const[k,v]of Object.entries(j.photos||{}))if(!ID.test(k)||typeof v!=='string'||!IMG.test(v))bad++;else if(!photos[k])ph.push([k,v]);
-  for(const[k,v]of Object.entries(j.events)){const e=valid(k,v);if(!e)bad++;else if(!E.has(k))evs.push(e)}
+  for(const[k,v]of[...Object.entries(j.events),...Object.entries(j.siida&&typeof j.siida==='object'?j.siida:{})]){const e=valid(k,v);if(!e)bad++;else if(!E.has(k))evs.push(e)}
   const known=new Set([...E.values(),...evs].filter(e=>e.t==='mark'||e.t==='tally').map(e=>e.mark||e.tally)),ok=evs.filter(e=>e.t==='rein'?known.has(e.tally):e.t!=='obs'||!e.mark||known.has(e.mark));bad+=evs.length-ok.length;
   const before=new Set(rounds().map(r=>r.id)),herd=()=>[...X.rein.values()].flat().length,had=herd();
-  if(!await save([...ph.map(([k,v])=>['photos',k,v]),...ok.map(e=>['events',e.id,e])]))return;
-  ph.forEach(([k,v])=>photos[k]=v);ok.forEach(e=>E.set(e.id,e));draw();
+  const mineNow=new Set(M.map(m=>m.id)),plus=origin(j,ok,empty,ans,a=>unpack(text,a));if(!plus)return;const own=signed(plus);
+  if(!await save([...ph.map(([k,v])=>['photos',k,v]),...[...ok,...own].map(e=>['events',e.id,e])]))return;
+  ph.forEach(([k,v])=>photos[k]=v);[...ok,...own].forEach(e=>E.set(e.id,e));draw();
+  const into=new Map;for(const m of M)if(!mineNow.has(m.id)&&away(m))push(into,m.sid,m);
   // Er ingen telling valgt her, åpnes den nyeste i filen.
   if(!X.tally.has(T.id)){const t=ok.filter(e=>e.tally&&X.tally.has(e.tally)).sort((a,b)=>b.at-a.at)[0];if(t)await setTally(t.tally)}
   // En tom telefon eller PC åpner runden som sist ble brukt. Ellers byttes ikke runde.
   if(empty){const l=ok.filter(e=>e.n||e.t==='round').sort((a,b)=>b.at-a.at)[0];if(l)await setRound(l.round)}
-  const animals=herd()-had,into=[...new Set(ok.filter(e=>e.t==='rein').map(e=>e.tally))].map(i=>X.tally.get(i)).filter(Boolean).map(t=>'«'+tlabel(t)+'»').join(' og '),n=new Set(ok.filter(e=>e.n).map(e=>e.round+'|'+e.n)).size,cl=calves().filter(c=>c.clash).length,nr=rounds().filter(r=>!before.has(r.id)).map(r=>r.name);
+  const animals=herd()-had,where=[...new Set(ok.filter(e=>e.t==='rein').map(e=>e.tally))].map(i=>X.tally.get(i)).filter(Boolean).map(t=>'«'+tlabel(t)+'»').join(' og '),n=new Set(ok.filter(e=>e.n).map(e=>e.round+'|'+e.n)).size,cl=calves().filter(c=>c.clash).length,nr=rounds().filter(r=>!before.has(r.id)).map(r=>r.name);
   const nm=new Set(ok.filter(e=>e.t==='memo').map(e=>e.memo)).size;
-  toast([ok.length||ph.length?'Hentet'+(nm?`, ${nm} fra dagboken`:'')+(n?`, ${n} ${n===1?'kalv':'kalver'} oppdatert`:''):'Ingenting nytt i filen',animals>0&&`${animals} telte dyr lagt til i ${into}`,cl&&`${cl} må sjekkes på nytt`,!empty&&nr.length&&`ny runde: ${nr.join(', ')} (velg den under Innstillinger)`,bad&&`${bad} ugyldige rader ble avvist`].filter(Boolean).join('. '));
+  toast([ok.length||ph.length?'Hentet'+(nm?`, ${nm} fra dagboken`:'')+(n?`, ${n} ${n===1?'kalv':'kalver'} oppdatert`:''):'Ingenting nytt i filen',...[...into].map(([i,l])=>`${many(uniqueMarks(l))} lagt under ${sname(i)}`),animals>0&&`${animals} telte dyr lagt til i ${where}`,cl&&`${cl} må sjekkes på nytt`,!empty&&nr.length&&`ny runde: ${nr.join(', ')} (velg den under Innstillinger)`,bad&&`${bad} ugyldige rader ble avvist`].filter(Boolean).join('. '));
 });
 // Låste filer: PBKDF2 og AES-GCM fra telefonen selv. Ingenting lagres før filen er åpnet med riktig passord.
 const KN=600000,te=new TextEncoder,b64=u=>{let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(t)},
@@ -1254,8 +1453,8 @@ $('lform').onsubmit=async e=>{e.preventDefault();const o=ask;if(!o||$('lok').dis
   let bad;try{bad=await o.act($('lpw').value.trim())}catch{bad='Det gikk ikke. Prøv igjen.'}if(ask!==o)return;$('lok').disabled=false;if(bad){$('lok').textContent=was;$('lerr').textContent=bad;$('lerr').hidden=false}};
 $('lplain').onclick=()=>ask?.plain();$('lno').onclick=()=>$('lock').close();$('lock').onclose=()=>{ask=null;$('lpw').value=''};
 // Lager filen først og deler den med et nytt trykk, for telefonen krever et ferskt trykk for å dele.
-async function out(name,all,done){
-  await settled();const t=Date.now(),big='Filen er for stor. Slett noen bilder i dagboken eller merkene, og prøv igjen.';let text;try{text=pack(all);if(text.length>35e7)throw 0}catch{return fail(big)}const send=async x=>{if(await give(name,x,'text/plain')){$('lock').close();done?.(t);return true}};
+async function out(name,all,done,sids){
+  await settled();const t=Date.now(),big='Filen er for stor. Slett noen bilder i dagboken eller merkene, og prøv igjen.';let text;try{text=pack(all,sids);if(text.length>35e7)throw 0}catch{return fail(big)}const send=async x=>{if(await give(name,x,'text/plain')){$('lock').close();done?.(t);return true}};
   if(!globalThis.crypto?.subtle){askLock({title:'Filen kan ikke låses',ok:'',plain:()=>send(text),text:'Denne nettleseren kan ikke låse filer med passord. Alle som får tak i filen, kan lese navn og merker'+(all?' og notatene dine':'')+'.',act:()=>''});$('lpwl').hidden=$('lok').hidden=true;return}
   askLock({title:all?'Sikkerhetskopi':'Send registreringer',pw:secret(),ok:'Lås filen',plain:()=>send(text),
     text:`Skriv ned passordet før du går videre. ${all?'Du':'Den som får filen,'} trenger det for å åpne filen, og den kan ikke åpnes hvis passordet blir borte.${all?'':' Send passordet på en annen måte enn filen, for eksempel på telefon.'}`,
@@ -1270,19 +1469,28 @@ async function give(name,text,type){
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast(PC?'Filen ligger i Nedlastinger':'Filen er lagret på telefonen');return true;
 }
 const day=()=>{const d=new Date;return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-$('send').onclick=()=>out(`marbolon-${day()}.txt`);
+// Bare egen siida er valgt fra start. Finnes det ingen andre, spør ikke appen.
+const chosen=()=>new Set([...$('plist').querySelectorAll('input')].filter(x=>x.checked).map(x=>x.value));
+const pickInfo=()=>{const by=new Map,s=chosen();for(const m of extra(s))push(by,m.sid,m);const n=[...by.values()].reduce((a,l)=>a+uniqueMarks(l),0);
+  const t=[...new Set([...movedOut(s,withThem(s))].map(i=>byId.get(i).sid))].map(sname);
+  $('pinfo').hidden=!n&&!t.length;$('pinfo').textContent=(n?`${many(n)} fra siidaer du ikke har valgt, følger også med, fordi ${n===1?'det':'de'} er brukt på kalver: ${[...by].map(([i,l])=>`${sname(i)} ${uniqueMarks(l)}`).join(', ')}.`:'')+(t.length?`${n?' ':''}Navnet på ${t.join(', ')} følger også med, fordi merker er flyttet dit.`:'')};
+const sendIt=sids=>out(`marbolon-${day()}.txt`,false,undefined,sids);
+$('send').onclick=()=>{if(SI.size<2)return sendIt();
+  fill($('plist'),'');fill($('plist'),[...SI.values()].map(s=>`<label class="sw"><input type="checkbox" value="${esc(s.id)}"${s.own?' checked':''}><span>${esc(sname(s.id))}<br><small>${s.own&&s.name?'Egen siida, ':''}${many(uniqueMarks(M.filter(m=>m.sid===s.id)))}</small></span></label>`).join(''));pickInfo();$('pick').showModal()};
+$('plist').onchange=pickInfo;$('pno').onclick=()=>$('pick').close();$('pform').onsubmit=e=>{e.preventDefault();const s=chosen();$('pick').close();sendIt(s)};
 $('recv').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];if(f)await unpack(await f.text());e.target.value=''};
 const cell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
-$('csv').onclick=()=>give(`geahcadit-${day()}.csv`,'\ufeff'+[['Kalv','Status','Merke','Eier','Ferdig merket','Observasjoner'],...calves().map(c=>{const m=mark(c.mark);
-  return[c.n,c.clash?'Må sjekkes':c.own?'Eier må avklares':c.lost?'Merke slettet':c.sure?'Sikker':'Usikker',c.clash?'':c.mark?label(m):'Ukjent',c.clash||c.own?'':m?.owner||'',c.done?'Ja':'Nei',c.heads.map(says).join(' | ')]})].map(r=>r.map(cell).join(';')).join('\r\n'),'text/csv');
+$('csv').onclick=()=>give(`geahcadit-${day()}.csv`,'\ufeff'+[['Kalv','Status','Merke','Eier','Siida','Ferdig merket','Observasjoner'],...calves().map(c=>{const m=mark(c.mark);
+  return[c.n,c.clash?'Må sjekkes':c.own?'Eier må avklares':c.lost?'Merke slettet':c.sure?'Sikker':'Usikker',c.clash?'':c.mark?label(m):'Ukjent',c.clash||c.own?'':m?.owner||'',c.clash||!m?'':sname(m.sid),c.done?'Ja':'Nei',c.heads.map(says).join(' | ')]})].map(r=>r.map(cell).join(';')).join('\r\n'),'text/csv');
 $('copy').onclick=async()=>{const t=round().name+'\n'+groups().map(g=>`${g.title}${g.o===2?' ('+g.sub+')':''}: ${g.list.map(x=>x.n+(x.sure?'':'?')).join(', ')}`).join('\n');
   try{await navigator.clipboard.writeText(t);toast('Listen er kopiert')}catch{toast('Kunne ikke kopiere listen')}};
 
-const show=v=>{if(LOGS[v]&&(v!==LOG||U.view!==v)){if(dt)keep();openLog(v)}if(v!=='spor')mapOff();U.view=v;draw();document.querySelector('main').scrollTop=0;if(v==='spor')openSpor();S.view=v;S.seen=Date.now();save([['meta','set',S]])};
+const show=v=>{if(LOGS[v]&&(v!==LOG||U.view!==v)){if(dt)keep();openLog(v)}if(v!=='spor')mapOff();U.view=v;U.sid='';if(v!=='merker')$('q1').value='';draw();const m=document.querySelector('main');m.scrollTop=0;m.focus({preventScroll:true});if(v==='spor')openSpor();S.view=v;S.seen=Date.now();save([['meta','set',S]])};
 // Tilbake-knappen på telefonen går til startsiden i stedet for ut av appen.
 const goTo=v=>{if(v!=='hjem'&&!history.state)history.pushState(1,'');show(v)};
-onpopstate=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();if(U.view!=='hjem')history.pushState(1,'');return}if(U.view!=='hjem')show('hjem')};
+onpopstate=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();if(U.view!=='hjem')history.pushState(1,'');return}if(U.view==='merker'&&U.sid){history.pushState(1,'');return toSiida('')}if(U.view!=='hjem')show('hjem')};
+$('heim').innerHTML=ico('heim')+'Hjem';$('heim').onclick=()=>$('nav').querySelector('[data-v=hjem]').click();
 $('nav').onclick=$('hub').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v){if(v==='hjem')$('hq').value='';goTo(v)}};
 $('hq').oninput=drawFind;
 $('hres').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{n,id,log}=b.dataset;if(n)return openCalf(+n);if(id)return openEdit(id);
@@ -1296,6 +1504,10 @@ $('q1').oninput=draw;$('q2').oninput=drawCalf;
 $('list1').onclick=e=>{const b=e.target.closest('.mark');if(b)openEdit(b.dataset.id)};
 $('list2').onclick=e=>{const b=e.target.closest('.mark');if(b){U.pick=U.pick===b.dataset.id?'':b.dataset.id;drawCalf()}};
 $('recent').onclick=e=>{const b=e.target.closest('.rec');if(b){U.pick=U.pick===b.dataset.id?'':b.dataset.id;drawCalf()}};
+$('sid2').onclick=e=>{const i=e.target.dataset.s;if(i){U.calfS=i;drawCalf()}};
+const toSiida=id=>{U.sid=id;$('q1').value='';draw();document.querySelector('main').scrollTop=0};
+$('siidas').onclick=e=>{const i=e.target.closest('[data-s]')?.dataset.s;if(i)toSiida(i)};$('mback').onclick=()=>toSiida('');
+$('newsiida').onclick=()=>openSiida();$('medit').onclick=()=>openSiida(U.sid);
 $('newmark').onclick=()=>openEdit();
 const setRound=async id=>{if(await save([['meta','round',id]])){cur=id;draw()}};
 $('round').onchange=e=>setRound(e.target.value);
@@ -1344,6 +1556,8 @@ let OLD=false;
   try{idb=await open();const[e,p,m,d]=await Promise.all([...STORES,'docs'].map(readAll));E=new Map(Object.entries(e));photos=p;me=m.me||'';dev=m.dev||'';cur=m.round||FIRST;T.id=m.tally||'';S={...S,...(m.set||{})};drafts=m.draft||{};if(Date.now()-S.seen<18e5&&VIEWS.some(([k])=>k===S.view))U.view=S.view;if(LOGS[U.view])openLog(U.view);if(U.view==='spor')openSpor();apply();wake();
     if(!dev){dev='d'+crypto.getRandomValues(new Uint32Array(2)).join('');await save([['meta','dev',dev]])}
     OLD=!!m.v2;if(!m.v2){const g=migrate(d);if(await save([...g.out.map(x=>['events',x.id,x]),['meta','round',g.round],['meta','v2',1]])){g.out.forEach(x=>E.set(x.id,x));cur=g.round}}
+    // Merker fra før siidaene kom, hører til egen siida. Merkene selv røres ikke, det legges bare til hvor de hører hjemme.
+    refresh();const un=[...X.mark.keys()].filter(i=>!X.place.has(i));if(un.length){const l=signed(un.map(i=>({t:'place',mark:i,siida:home(),at:1,sup:[]})));if(await save(l.map(e=>['events',e.id,e])))l.forEach(e=>E.set(e.id,e))}
     navigator.storage?.persist?.().catch(()=>{})}
   catch{idb=null;dev=dev||'d0';fail('Telefonen lar ikke appen lagre. Ikke registrer noe før dette er løst. Er du i privat modus?')}
   draw();if(idb){await purge();if(OLD)await new Promise(ok=>{const t=idb.transaction('docs','readwrite');t.objectStore('docs').clear();t.oncomplete=t.onabort=ok})}if(!PC&&'serviceWorker'in navigator)check();

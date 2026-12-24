@@ -16,7 +16,11 @@ Alt som registreres, ligger bare på telefonen. Kodelageret inneholder ingen mer
 
 ## Lage en ny del
 
-Legg til en linje i `LOGS` (skjemaet) og en i `VIEWS` og `INFO` (startsiden) i `index.html`.
+Legg til en linje i `LOGS` (skjemaet) og en i `VIEWS`, `INFO` (startsiden) og `ICO` (ikonet) i `index.html`.
+
+## Siidaer
+
+Hvor et merke hører til, er en egen hendelse (`place`), ikke et felt på merket. `siida` er navnet på en mappe, og `link` sier at to siidaer er den samme. De tre typene ligger under `siida` i filen, så eldre versjoner leser resten uten feil. Det egen siida har bestemt om et merke, går foran det andre har bestemt.
 
 ## Personvern
 
@@ -33,6 +37,6 @@ Kartutsnittene hentes fra `cache.kartverket.no`, og bare mens Oppholdskart er å
 - [Vilkårene](https://www.kartverket.no/api-og-data/vilkar-for-bruk) er CC BY 4.0, og «© Kartverket» skal vises. Nivå 12–20 har data Kartverket ikke eier alene, og de kan ikke kopieres uten særskilt tillatelse. Derfor lagres bare nivå 11 og grovere for bruk uten dekning, i databasen `geahcadit-kart`.
 - Kartverket [stenger adressen 13. april 2027](https://cache.kartverket.no/). Ny tjeneste kommer 7. januar 2027. Bytt da `FLIS` og sperren i `index.html`, og adressen i `pc-versjon.py`. Uten bytte vises det enkle kartet og det som er lagret.
 
-«Send registreringer» tar bare med kalver, merker og tellinger. Notater, tap, slakt, flytting, helse, utgifter og oppgaver er bare med i sikkerhetskopien.
+«Send registreringer» tar bare med kalver, merker og tellinger. Brukeren velger hvilke siidaer merkene skal være med fra, og bare egen siida er valgt fra start. Merker fra andre siidaer som er brukt på kalver i filen, følger likevel med, og vinduet sier hvor mange. Filen sier også hvilken siida den kommer fra (navn og telefonens id). Notater, tap, slakt, flytting, helse, utgifter og oppgaver er bare med i sikkerhetskopien.
 
 Begge filene kan låses med passord (PBKDF2 og AES-GCM i nettleseren). Eldre versjoner av merker og notater, og det som er angret, slettes fra databasen neste gang appen åpnes.
