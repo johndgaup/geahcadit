@@ -29,7 +29,7 @@ header .in{display:flex;justify-content:space-between;align-items:end;gap:12px}
 header p{font-size:14px;text-align:right}
 main{flex:1;overflow-y:auto}main>section{padding-block:16px 32px;display:grid;gap:16px}
 nav{display:flex;padding-bottom:env(safe-area-inset-bottom);border-top:2px solid var(--soft);background:var(--bg)}
-nav button{flex:1;border-radius:0;background:none;min-height:58px;color:var(--dim);padding:4px}
+nav button{flex:1 1 auto;font-size:15px;border-radius:0;background:none;min-height:58px;color:var(--dim);padding:4px}
 nav button[aria-current=page]{color:var(--ink);box-shadow:inset 0 4px var(--yes)}
 #go{display:flex;gap:10px}#go input{font-size:28px;font-weight:800;height:60px;flex:1}#go button{min-width:104px}
 .bar{height:12px;border-radius:6px;background:var(--soft);display:flex;overflow:hidden;margin-top:8px}
@@ -68,20 +68,44 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0;margin-bot
 #v-telling>.row{flex-wrap:nowrap}#tname{font-size:22px}.scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:8px 6px;text-align:right;border-bottom:2px solid var(--soft)}th:first-child{text-align:left}
 .ent .chips{flex:none;flex-wrap:nowrap}.ent{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:2px solid var(--soft);padding-top:8px;overflow-wrap:anywhere}
+#hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}#hub button{min-height:92px;padding:12px;display:grid;align-content:center;gap:4px;text-align:left}#hub b{font-size:18px}#hub span{font-size:14px;font-weight:400}
+#nfields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}#nfields:empty{display:none}#nfields .wide{grid-column:1/-1}.late{font-weight:700;color:inherit}
+#ntext{font-size:18px;resize:vertical}.file{position:relative;display:grid;place-items:center;min-height:56px;align-self:end;background:var(--soft);border-radius:10px}.file input{position:absolute;inset:0;opacity:0;margin:0;height:100%;cursor:pointer}.file:focus-within{outline:3px solid var(--maybe)}
+.two>*{min-width:0}.memo{border-top:2px solid var(--soft);padding-top:10px;display:grid;gap:8px}.memo p{white-space:pre-wrap;overflow-wrap:anywhere}
+.thumb{padding:0;width:84px;height:84px;overflow:hidden;position:relative}.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+#zoom{max-width:100%;margin:auto}#zimg{max-width:100%;max-height:78vh;margin:auto;display:block}
+.sw{display:flex;align-items:center;gap:12px;min-height:48px}.sw input{width:28px;min-height:28px;height:28px;margin:0;flex:none}
+.nums{display:flex;flex-wrap:wrap;gap:8px}.nums button{min-width:52px;padding:6px 10px}
+#grid button{position:relative}#grid .yes::after,#grid .maybe::after,#grid .done::after{position:absolute;right:4px;top:0;font-size:13px;content:"✓"}#grid .maybe::after{content:"?"}#grid .done::after{content:"✓✓"}
+.rec{display:flex;align-items:center;gap:8px;text-align:left}.rec img{width:44px;height:36px;object-fit:contain}.rec[aria-pressed=true] small{color:inherit}
+.pop{animation:pop .25s}@keyframes pop{40%{transform:scale(1.25)}}@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+.big #grid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:10px}.big #grid button{min-height:62px;font-size:23px}.big button{min-height:60px;font-size:19px}.big .chips{gap:12px}.big input,.big select{min-height:60px;font-size:19px}.big .sw input{min-height:34px;height:34px;width:34px}.big nav button{font-size:15px}.big #tadd{min-height:96px;font-size:24px}
 .warn{background:var(--maybe);color:#11182b;border-radius:10px;padding:10px 12px}
 </style></head><body>
 <header><div class="in"><h1>Geahcadit</h1><p><b id="rname"></b><br><span id="sync" role="status">Åpner …</span></p></div></header>
 <div id="fail" role="alert" hidden></div>
 <main>
 <p id="install" class="warn in" hidden></p>
-<section id="v-kalver" class="in">
+<section id="v-hjem" class="in"><div id="hub"></div></section>
+<section id="v-logg" class="in" hidden>
+ <h2 id="ltitle"></h2>
+ <form id="nform" class="marks"><small id="ncl"></small><div class="chips" id="ncat"></div>
+  <textarea id="ntext" rows="4" maxlength="5000" aria-label="Notat"></textarea>
+  <div id="nfields"></div><div class="chips" id="npics"></div>
+  <div class="two"><label><span id="dlabel">Dato</span><input id="ndate" type="date"></label><label class="file">Legg til bilde<input id="nphoto" type="file" accept="image/*" multiple></label></div><small id="nmsg" role="status"></small>
+  <button class="main">Lagre</button><button type="button" id="nstop" hidden>Avbryt endringen</button></form>
+ <input id="nq" type="search" placeholder="Søk" aria-label="Søk i listen">
+ <div class="two" id="nfs"><select id="nf" aria-label="Vis kategori"></select><select id="ny" aria-label="Vis reindriftsår"></select></div>
+ <p id="nsum"></p><div id="nlist" class="marks"></div><button type="button" id="nmore">Vis eldre</button><button type="button" id="ncsv">Excel-fil av det som vises</button>
+</section>
+<section id="v-kalver" class="in" hidden>
  <form id="go"><input id="num" inputmode="numeric" autocomplete="off" aria-label="Kalvens nummer" placeholder="Kalv nr."><button class="main">Åpne</button></form>
  <div><p id="count"></p><div class="bar"><i id="b1"></i><i id="b2"></i></div></div>
  <div class="chips" id="filter"></div>
  <div id="grid"></div><p id="none" class="dim" hidden>Ingen numre her.</p>
 </section>
 <section id="v-telling" class="in" hidden>
- <div class="row"><div><h2 id="tname"></h2><small id="tby"></small></div><strong id="ttotal" aria-live="polite">0</strong></div>
+ <div class="row"><div><h2 id="tname"></h2><small id="tby"></small><small id="twait" role="status"></small></div><strong id="ttotal" aria-live="polite">0</strong></div>
  <fieldset><legend>Kjønn</legend><div class="chips" id="tsex"></div></fieldset>
  <fieldset><legend>Alder</legend><div class="chips" id="tage"></div></fieldset>
  <div class="marks"><label>Hvem sitt dyr<select id="towner"></select></label><input id="tother" maxlength="60" placeholder="Skriv navnet på eieren" aria-label="Annen eier" autocomplete="off" hidden><div class="chips" id="tquick"></div></div>
@@ -106,11 +130,23 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <section id="v-oversikt" class="in" hidden>
  <div class="row"><h2>Oversikt</h2><span class="chips"><button id="copy">Kopier listen</button><button id="csv">Excel-fil</button></span></div>
  <div id="sum" class="marks"></div>
+</section>
+<section id="v-deling" class="in" hidden>
  <h2>Del mellom telefoner</h2>
- <p class="dim">Send alt du har registrert til en annen telefon. Den som får filen, åpner den her, og listene slås sammen. Alle observasjoner blir med, og har dere sett ulikt merke på samme kalv, må kalven sjekkes.</p>
+ <p class="dim">Send kalver, merker og tellinger til en annen telefon. Notater, tap, slakt, utgifter og oppgaver følger ikke med. Den som får filen, åpner den her, og listene slås sammen. Alle observasjoner blir med, og har dere sett ulikt merke på samme kalv, må kalven sjekkes.</p>
  <p class="dim"><b>Før dere starter:</b> La én person fylle ut merkene og starte runden, og send filen til de andre.</p>
  <p class="warn">Filene inneholder merker og navn. Send dem bare direkte til folk som skal ha dem, ikke i åpne grupper.</p>
  <div class="row"><button class="main" id="send">Send registreringer</button><button type="button" id="recv">Hent fra fil</button><input id="file" type="file" hidden aria-label="Velg fil med registreringer"></div>
+ <h2>Sikkerhetskopi</h2>
+ <p id="binfo"></p><p class="dim">Kopien inneholder alt, også notater, tap, slakt, utgifter og oppgaver. Den er til deg selv, ikke til deling. Hent den inn igjen med «Hent fra fil».</p>
+ <button id="backup">Lagre sikkerhetskopi</button>
+</section>
+<section id="v-valg" class="in" hidden>
+ <h2>Innstillinger</h2>
+ <label class="sw"><input type="checkbox" id="sbig">Store knapper for hansker</label>
+ <label class="sw" id="swrow"><input type="checkbox" id="swake">Hold skjermen på (bruker mer batteri)</label>
+ <label>Skjerm<select id="stheme"><option value="">Følg telefonen</option><option value="light">Lys, best i sol</option><option value="dark">Mørk</option></select></label>
+ <label>Kategorier i Daglig drift, med komma mellom<input id="scats" maxlength="300" autocomplete="off"></label>
  <h2>Runde</h2>
  <label>Vis runde<select id="round"></select></label>
  <label>Høyeste halsnummer i bruk<input id="max" inputmode="numeric"></label>
@@ -124,7 +160,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
  <div class="row"><h2 id="ctitle"></h2><button id="cclose">Lukk</button></div>
  <p id="cnow"></p><div id="calt" class="warn" hidden></div>
  <div class="row" id="cact"><button id="cdone"></button><button id="cdel" class="bad">Fjern registrering</button></div>
- <h3>Hvilket merke har simla?</h3>
+ <div id="recent" class="marks"></div><h3>Hvilket merke har simla?</h3>
  <input id="q2" type="search" placeholder="Søk navn, eier eller snitt" aria-label="Søk merke til kalven">
  <div class="marks" id="list2"></div>
  <details id="chist"><summary>Historikk</summary><div id="clog"></div></details>
@@ -140,6 +176,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
  <label>Snitt, venstre øre<input id="eleft" maxlength="120" autocomplete="off"></label>
  <label>Snitt, høyre øre<input id="eright" maxlength="120" autocomplete="off"></label>
  <button class="main">Lagre merke</button><button type="button" class="bad" id="edel">Slett merke</button></form></dialog>
+<dialog id="zoom" aria-label="Bilde"><div><button id="zclose">Lukk</button><img id="zimg" alt="Bilde i stor størrelse"></div></dialog>
 <div id="toast" role="status" hidden><span></span><button>Angre</button></div>
 <script>
 'use strict';
@@ -183,20 +220,22 @@ const undo=ids=>()=>add({t:'undo',sup:ids});
 
 // Regner ut dagens tilstand fra hendelsene.
 const push=(m,k,v)=>m.has(k)?m.get(k).push(v):m.set(k,[v]);
-const scope=e=>e.n?'c|'+e.round+'|'+e.n:e.t==='mark'?'m|'+e.mark:e.t==='round'?'r|'+e.round:e.t;
+const scope=e=>e.n?'c|'+e.round+'|'+e.n:e.t==='mark'?'m|'+e.mark:e.t==='round'?'r|'+e.round:e.t==='rein'?'d|'+e.tally+'|'+(e.a||e.id):e.t==='memo'?'n|'+e.memo:e.t;
 function index(){
-  const gone=new Set,sup=new Set,live=[];
+  const gone=new Set,sup=new Set,animal=new Set,live=[];
   for(const e of E.values())if(e.t==='undo')e.sup.forEach(i=>gone.add(i));
   for(const e of E.values())if(e.t!=='undo'&&!gone.has(e.id)){live.push(e);for(const i of e.sup){const o=E.get(i);if(o&&scope(o)===scope(e))sup.add(i)}}
   X0={gone,sup};
   live.sort((a,b)=>b.at-a.at||(a.id<b.id?1:-1));
-  X={rein:new Map,tally:new Map,opts:[],obs:new Map,done:new Map,mark:new Map,round:new Map,log:new Map};
+  X={memo:new Map,rein:new Map,tally:new Map,opts:[],obs:new Map,done:new Map,mark:new Map,round:new Map,log:new Map};
   for(const e of live){
     if(e.n)push(X.log,e.round+'|'+e.n,e);
     if(sup.has(e.id))continue;
     if(e.t==='obs')push(X.obs,e.round+'|'+e.n,e);else if(e.t==='done')push(X.done,e.round+'|'+e.n,e);
     else if(e.t==='mark')push(X.mark,e.mark,e);else if(e.t==='round')push(X.round,e.round,e);
-    else if(e.t==='rein')push(X.rein,e.tally,e);else if(e.t==='tally')X.tally.set(e.tally,e);else if(e.t==='opts')X.opts.push(e);
+    else if(e.t==='memo')push(X.memo,e.memo,e);
+    // Er samme dyr rettet på to telefoner, telles det likevel bare én gang.
+    else if(e.t==='rein'){const k=scope(e);if(!animal.has(k)){animal.add(k);push(X.rein,e.tally,e)}}else if(e.t==='tally')X.tally.set(e.tally,e);else if(e.t==='opts')X.opts.push(e);
   }
 }
 const same=(a,b)=>['name','owner'].every(k=>a[k].toLowerCase()===b[k].toLowerCase());
@@ -229,8 +268,8 @@ const rid=name=>{const k=name.normalize('NFC').trim().toLowerCase().replace(/\s+
 function calf(n){
   const k=cur+'|'+n,h=X.obs.get(k),d=X.done.get(k)||[];if(!h)return null;
   const known=h.filter(e=>e.mark),keys=new Set(known.map(e=>keyOf(mark(e.mark))||e.mark)),best=known.find(e=>e.sure)||known[0]||h[0];
-  const clash=keys.size>1,bm=mark(best.mark),own=!clash&&!!bm?.clash;
-  return{n,heads:h,mark:best.mark,clash,own,sure:!clash&&!own&&!!best.mark&&known.some(e=>e.sure),done:d.some(e=>e.val&&(e.mark===undefined||keyOf(mark(e.mark))===keyOf(bm))),doneHeads:d.map(e=>e.id),notes:h.filter(e=>e.note)};
+  const clash=keys.size>1,bm=mark(best.mark),own=!clash&&!!bm?.clash,lost=!clash&&!!best.mark&&!bm;
+  return{n,heads:h,mark:best.mark,clash,own,lost,sure:!clash&&!own&&!lost&&!!best.mark&&known.some(e=>e.sure),done:d.some(e=>e.val&&(e.mark===undefined||keyOf(mark(e.mark))===keyOf(bm))),doneHeads:d.map(e=>e.id),notes:h.filter(e=>e.note)};
 }
 const EARS='<svg viewBox="0 0 140 100" aria-hidden="true"><path d="M50 92C18 76 8 34 22 8c26 14 42 48 28 84ZM90 92c32-16 42-58 28-84-26 14-42 48-28 84Z"/></svg>';
 const pic=m=>EARS+(photos[m?.photo]?`<img src="${photos[m.photo]}" alt="">`:'');
@@ -239,17 +278,33 @@ const find=q=>{q=q.trim().toLowerCase();return marks().filter(m=>[label(m),m.own
 const fill=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 const when=t=>new Date(t).toLocaleString('nb-NO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 
-const U={view:'kalver',filter:'alle',calf:0,pick:'',edit:null,photo:'',busy:false};
-const VIEWS=[['kalver','Kalver'],['telling','Telling'],['merker','Merker'],['oversikt','Oversikt']];
+const U={view:'hjem',filter:'alle',calf:0,pick:'',edit:null,photo:'',busy:false};
+// Alle deler av appen: [id, navn på startsiden, kort navn i menyen nederst (tomt = bare på startsiden)].
+const VIEWS=[['hjem','Hjem','Hjem'],['notater','Daglig drift','Drift'],['kalver','Geahcadit','Geahcadit'],['telling','Telling','Telling'],['merker','Merker','Merker'],['oppgaver','Oppgaver',''],['tap','Tap og rovdyr',''],['slakt','Slakt og salg',''],
+  ['flytting','Flytting og beite',''],['helse','Fôring og helse',''],['utgifter','Utstyr og utgifter',''],['oversikt','Kalver per merke',''],['deling','Del og sikkerhetskopi',''],['valg','Innstillinger','']];
+const year=(l,k)=>{const y=season(day());return`${nb(memos(l).filter(m=>season(m.date)===y).reduce((a,m)=>a+(num(m.f[k])||0),0))} ${k==='belop'?'kr':'dyr'} i ${y}`};
+const latest=(l,none)=>{const m=memos(l)[0];return m?'Sist '+short(m.date):none};
+// Linjen under hvert navn på startsiden.
+const INFO={
+  notater:()=>{const n=memos('notater').filter(m=>m.date===day()).length;return n?`${n} notat${n>1?'er':''} i dag`:'Skriv dagens notat'},
+  kalver:()=>{const c=calves(),x=c.filter(k=>k.clash||k.own||k.lost).length;return`${c.length} av ${round().max} registrert${x?`, ${x} må sjekkes`:''}`},
+  telling:()=>{const t=X.tally.get(T.id);return t?`${tlabel(t)}: ${(X.rein.get(T.id)||[]).length} dyr`:'Tell rein i gjerdet'},
+  merker:()=>{const n=marks().filter(m=>m.name||m.photo).length;return n?`${n} fylt ut`:'Ingen fylt ut ennå'},
+  oppgaver:()=>{const l=memos('oppgaver').filter(m=>!m.f.ferdig),o=l.filter(m=>m.date&&m.date<day()).length;return l.length?`${l.length} igjen${o?`, ${o} over fristen`:''}`:'Ingen oppgaver igjen'},
+  tap:()=>year('tap','antall'),slakt:()=>year('slakt','antall'),utgifter:()=>year('utgifter','belop'),
+  flytting:()=>latest('flytting','Hvor flokken er, og beitet'),helse:()=>latest('helse','Fôr, sykdom og medisin'),
+  oversikt:()=>'Liste og Excel-fil',valg:()=>'Hansker, skjerm og runder',deling:()=>S.backup?'Sikkerhetskopi: '+when(S.backup):'Ingen sikkerhetskopi ennå'};
 const FIL=[['alle','Alle'],['igjen','Gjenstår'],['usikre','Usikre'],['registrert','Registrert']];
 const PC=location.protocol==='file:';
-function status(){$('sync').textContent=PC?'PC-versjon':ready?'Klar til bruk uten nett':'Ikke klar uten nett ennå'}
+function status(){$('sync').textContent=(lock&&!lock.released?'Skjermen holdes på. ':'')+(PC?'PC-versjon':ready?'Klar til bruk uten nett':'Ikke klar uten nett ennå')}
 function draw(){
   index();M=allMarks();byId=new Map(M.map(m=>[m.id,m]));
-  const r=round(),max=r.max;status();
+  const r=round(),max=r.max,nn=fresh2(),due=nn>0&&(nn>=100||Date.now()-(S.backup||[...E.values()].reduce((a,e)=>e.dev===dev?Math.min(a,e.at):a,1/0))>6048e5);status();
   $('rname').textContent=r.name;
-  fill($('nav'),VIEWS.map(([k,t])=>`<button data-v="${k}"${k===U.view?' aria-current="page"':''}>${t}</button>`).join(''));
-  VIEWS.forEach(([k])=>$('v-'+k).hidden=k!==U.view);
+  const on=VIEWS.find(v=>v[0]===U.view)[2]?U.view:'hjem';
+  fill($('nav'),VIEWS.filter(v=>v[2]).map(([k,,t])=>`<button data-v="${k}"${k===on?' aria-current="page"':''}>${t}</button>`).join(''));
+  if(U.view==='hjem')fill($('hub'),VIEWS.slice(1).map(([k,t])=>`<button data-v="${k}"><b>${t}${k==='deling'&&due?' •':''}</b><span>${esc(INFO[k]())}</span></button>`).join(''));
+  const sec='v-'+(LOGS[U.view]?'logg':U.view);document.querySelectorAll('main>section').forEach(x=>x.hidden=x.id!==sec);
   fill($('filter'),FIL.map(([k,t])=>`<button data-f="${k}" aria-pressed="${k===U.filter}">${t}</button>`).join(''));
   const g=$('grid');
   if(g.children.length!==max)g.innerHTML=Array.from({length:max},(_,i)=>`<button data-n="${i+1}">${i+1}</button>`).join('');
@@ -266,19 +321,20 @@ function draw(){
   fill($('list1'),find($('q1').value).map(m=>row(m)).join('')||'<p>Ingen merker passer søket.</p>');
   $('blankinfo').hidden=!marks().some(m=>!m.name&&!m.photo);
   const gr=groups();
-  fill($('sum'),gr.map(g=>`<div class="own"><div class="row"><div><h3>${esc(g.title)}</h3><small>${esc(g.sub)}</small></div><strong>${g.list.length}</strong></div><p>${g.list.map(x=>x.n+(x.sure?'':'?')+(x.done?' ✓':'')).join(', ')}</p></div>`).join('')+(gr.length?'<small>? betyr usikker, ✓ betyr ferdig merket.</small>':'<p>Ingen kalver er registrert i denne runden ennå. Åpne Kalver og velg et nummer.</p>'));
+  fill($('sum'),gr.map(g=>`<div class="own"><div class="row"><div><h3>${esc(g.title)}</h3><small>${esc(g.sub)}</small></div><strong>${g.list.length}</strong></div><div class="nums">${g.list.map(x=>`<button type="button" data-n="${x.n}" aria-label="Åpne kalv ${x.n}">${x.n}${x.sure?'':'?'}${x.done?' ✓':''}</button>`).join('')}</div></div>`).join('')+(gr.length?'<small>? betyr usikker, ✓ betyr ferdig merket.</small>':'<p>Ingen kalver er registrert i denne runden ennå. Åpne Geahcadit og velg et nummer.</p>'));
   $('copy').hidden=$('csv').hidden=!gr.length;
   fill($('round'),rounds().map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(''));$('round').value=cur;
   if(document.activeElement!==$('max'))$('max').value=max;
   if(document.activeElement!==$('me'))$('me').value=me;
-  drawTally();if(U.calf)drawCalf();
+  $('binfo').textContent=(S.backup?'Siste sikkerhetskopi: '+when(S.backup):'Ingen sikkerhetskopi er lagret ennå')+(nn?`. ${nn} nye registreringer siden da.`:'.');
+  if(LOGS[U.view])drawLog();drawTally();if(U.calf)drawCalf();
 }
 const calves=()=>Array.from({length:round().max},(_,i)=>calf(i+1)).filter(Boolean);
 function groups(){
   const by=new Map;
-  for(const c of calves())push(by,c.clash?'!':c.own?'%':!c.mark?'?':keyOf(mark(c.mark))||c.mark,c);
+  for(const c of calves())push(by,c.clash?'!':c.own?'%':c.lost?'#':!c.mark?'?':keyOf(mark(c.mark))||c.mark,c);
   return[...by].map(([k,list])=>{const m=mark(list[0].mark);
-    return k==='!'?{o:0,title:'Må sjekkes på nytt',sub:'Sett med ulike merker',list}:k==='%'?{o:0,title:'Eieren må avklares',sub:'Merket er fylt ut ulikt på to telefoner. Åpne Merker og lagre det riktige.',list}:k==='?'?{o:1,title:'Ukjent merke',sub:'Sett, men merket er ikke lest',list}:{o:2,title:label(m),sub:m?.owner||'Eier ikke fylt ut',list}})
+    return k==='!'?{o:0,title:'Må sjekkes på nytt',sub:'Sett med ulike merker',list}:k==='%'?{o:0,title:'Eieren må avklares',sub:'Merket er fylt ut ulikt på to telefoner. Åpne Merker og lagre det riktige.',list}:k==='#'?{o:0,title:'Merket er slettet',sub:'Velg merke på nytt for disse kalvene',list}:k==='?'?{o:1,title:'Ukjent merke',sub:'Sett, men merket er ikke lest',list}:{o:2,title:label(m),sub:m?.owner||'Eier ikke fylt ut',list}})
     .sort((a,b)=>a.o-b.o||b.list.length-a.list.length);
 }
 const says=e=>`${e.mark?label(mark(e.mark)):'Ukjent merke'}, ${e.sure?'sikker':'usikker'}${e.by?', sett av '+e.by:''}${e.note?'. '+e.note:''}`;
@@ -286,14 +342,118 @@ function drawCalf(){
   const c=calf(U.calf),k=cur+'|'+U.calf,p=U.pick&&mark(U.pick);
   $('ctitle').textContent='Kalv '+U.calf;
   $('cnow').textContent=!c?'Ikke registrert ennå.':c.clash?'':c.heads.map(says).join(' · ')+(c.done?'. Ferdig merket.':'');
-  $('calt').hidden=!c?.clash&&!c?.own;if(c?.own)fill($('calt'),'<b>Merket er fylt ut med ulike eiere.</b><br>Åpne Merker og lagre det riktige, så blir kalven sikker igjen.');if(c?.clash)fill($('calt'),'<b>Sett med ulike merker. Sjekk kalven på nytt.</b>'+c.heads.map(e=>`<br>${esc(says(e))}`).join(''));
+  $('calt').hidden=!c?.clash&&!c?.own&&!c?.lost;if(c?.lost)fill($('calt'),'<b>Merket er slettet.</b><br>Velg riktig merke og lagre på nytt.');if(c?.own)fill($('calt'),'<b>Merket er fylt ut med ulike eiere.</b><br>Åpne Merker og lagre det riktige, så blir kalven sikker igjen.');if(c?.clash)fill($('calt'),'<b>Sett med ulike merker. Sjekk kalven på nytt.</b>'+c.heads.map(e=>`<br>${esc(says(e))}`).join(''));
   $('cact').hidden=!c;$('cdone').textContent=c?.done?'Angre ferdig merket':'Ferdig merket';$('cdone').disabled=!!c&&!c.done&&!c.sure;
+  const rec=[];if(!$('q2').value)for(const e of[...X.obs.values()].flat().sort((a,b)=>b.at-a.at)){const m=e.mark&&mark(e.mark);if(m&&!rec.some(x=>keyOf(x)===keyOf(m)))rec.push(m);if(rec.length===4)break}
+  fill($('recent'),rec.length?'<h3>Sist brukte merker</h3><div class="chips">'+rec.map(m=>`<button type="button" class="rec" data-id="${esc(m.id)}" aria-pressed="${!!p&&keyOf(m)===keyOf(p)}">${photos[m.photo]?`<img src="${photos[m.photo]}" alt="">`:''}<span>${esc(label(m))}${m.owner?'<br><small>'+esc(m.owner)+'</small>':''}</span></button>`).join('')+'</div>':'');
   fill($('list2'),find($('q2').value).map(m=>row(m,p&&keyOf(m)===keyOf(p))).join('')||'<p>Ingen merker passer søket.</p>');
   fill($('picked'),p?`<span class="pic">${pic(p)}</span><span><b>${esc(label(p))}</b><br>${esc(p.owner||'Eier ikke fylt ut')}</span>`:'<span class="dim">Ingen merke valgt. Du kan lagre kalven som usikker uten merke.</span>');
   $('sure').disabled=!p;
   const log=X.log.get(k)||[];$('chist').hidden=!log.length;
   fill($('clog'),log.map(e=>`<p><small>${esc(when(e.at))}</small><br>${esc(e.t==='obs'?says(e):(e.t==='del'?'Registrering fjernet':e.val?'Ferdig merket':'Ikke ferdig merket')+(e.by?' av '+e.by:''))}</p>`).join(''));
 }
+// Dagboken: alle deler som er lister med dato (notater, tap, slakt osv.) bruker samme skjema og samme hendelse, 'memo'.
+// En ny del trenger bare en linje i LOGS og en i VIEWS. Feltene er [nøkkel, navn, type, valg], der type er t=tekst, n=tall, s=valgliste, d=dato, p=posisjon.
+const DYR=['Kalv','Simle','Okse','Annet'];
+const LOGS={
+  notater:{ph:'Skriv notat …',f:[['timer','Arbeidstimer','n',{sum:'timer',only:'Arbeidstimer'}]]},
+  tap:{ph:'Hva fant du? Spor, skader og annet …',cats:['Jerv','Gaupe','Bjørn','Ulv','Kongeørn','Påkjørsel','Sykdom','Ukjent'],cat:'Antatt årsak',f:[['dyr','Dyr','s',DYR],['antall','Antall','n',{sum:'dyr',def:'1'}],['merke','Merke eller nummer','t'],['sted','Sted','t'],['meldt','Meldt','s',['Ikke meldt','Meldt','Kontrollert på stedet']],['pos','Posisjon','p']]},
+  slakt:{ph:'Bemerkning …',cats:['Slakt','Salg av livdyr','Eget bruk'],cat:'Type',f:[['dyr','Dyr','s',DYR],['antall','Antall','n',{sum:'dyr',def:'1'}],['vekt','Vekt i alt, kg','n',{sum:'kg'}],['pris','Pris i alt, kr','n',{sum:'kr'}],['kjoper','Kjøper','t']]},
+  flytting:{ph:'Bemerkning, vær og føre …',cats:['Godt beite','Middels beite','Dårlig beite','Låst beite'],cat:'Beiteforhold',f:[['fra','Fra','t'],['til','Til','t'],['antall','Antall dyr','n',{}],['sno','Snø og is','t'],['pos','Posisjon','p']]},
+  helse:{ph:'Bemerkning …',cats:['Fôring','Sykdom','Behandling'],cat:'Type',f:[['dyr','Hvilke dyr','t'],['antall','Antall dyr','n',{}],['mengde','Fôr, kg','n',{sum:'kg fôr'}],['medisin','Medisin og mengde','t'],['frist','Tilbakeholdelse til','d']]},
+  utgifter:{ph:'Hva ble gjort eller kjøpt? Ta gjerne bilde av kvitteringen.',cats:['Drivstoff','Service','Gjerde','Utstyr','Annet'],cat:'Type',f:[['gjelder','Gjelder','s',['Snøscooter','ATV','Bil','Båt','Gjerde','Annet']],['belop','Beløp, kr','n',{sum:'kr'}],['stand','Timer eller km på måleren','t']]},
+  oppgaver:{ph:'Hva skal gjøres?',cats:[],task:true,f:[]}};
+const CATS=['Tilsyn','Fôring','Flytting','Vær og beite','Tap og rovdyr','Utstyr','Arbeidstimer','Annet'];
+const D0=l=>({text:'',cat:'',photos:[],date:'',edit:'',f:Object.fromEntries(LOGS[l].f.filter(x=>x[3]?.def).map(x=>[x[0],x[3].def]))});
+let S={view:'hjem',seen:0,big:false,wake:false,theme:'',cats:CATS,backup:0},LOG='notater',drafts={},N=D0(LOG),nshow=20,dt;
+const num=v=>{const x=String(v||'').replace(/\s/g,'').replace(',','.');return/^\d+(\.\d+)?$/.test(x)?+x:NaN},nb=x=>(Math.round(x*100)/100).toLocaleString('nb-NO');
+const cats=l=>l==='notater'?S.cats:LOGS[l].cats,fields=(l,cat)=>LOGS[l].f.filter(x=>!x[3]?.only||x[3].only===cat);
+const nice=d=>{if(!d)return'Uten dato';const[y,m,k]=d.split('-').map(Number);return new Date(y,m-1,k).toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+const short=d=>d.split('-').reverse().join('.');
+// Reindriftsåret går fra 1. april til 31. mars.
+const season=d=>{if(!d)return'';const y=+d.slice(0,4)-(+d.slice(5,7)<4);return`${y}/${String(y+1).slice(2)}`};
+const facts=(l,f)=>LOGS[l].f.filter(x=>f[x[0]]).map(([k,t,ty])=>`${t}: ${ty==='d'?short(f[k]):ty==='n'?nb(num(f[k])||0):f[k]}`);
+const memos=l=>[...X.memo.values()].map(h=>h.filter(e=>!e.deleted)).filter(h=>h.length&&h[0].log===l).map(h=>({id:h[0].memo,heads:h,date:h[0].date,cat:h[0].cat,f:h[0].f,by:h[0].by,at:Math.max(...h.map(e=>e.at)),
+  text:h.map(e=>[e.text,...(e===h[0]?[]:facts(l,e.f))].join('\n')).join('\n— Også skrevet på en annen enhet: —\n'),photos:uniq(h.flatMap(e=>e.photos))}))
+  .sort((a,b)=>{const d=(a.date||'9').localeCompare(b.date||'9');return LOGS[l].task?!!a.f.ferdig-!!b.f.ferdig||d||a.at-b.at:-d||b.at-a.at});
+const thumb=(id,x)=>photos[id]?`<button type="button" class="thumb" data-${x}="${esc(id)}" aria-label="${x==='drop'?'Fjern bildet':'Vis bildet stort'}"><img src="${photos[id]}" alt=""></button>`:'';
+const hits=()=>{const q=$('nq').value.trim().toLowerCase(),c=$('nf').value,y=$('ny').value;return memos(LOG).filter(m=>(!c||m.cat===c)&&(!y||season(m.date)===y)&&(!q||[m.text,m.cat,nice(m.date),...facts(LOG,m.f)].join(' ').toLowerCase().includes(q)))};
+const opt=(id,first,l)=>{const v=$(id).value;fill($(id),`<option value="">${first}</option>`+l.map(c=>`<option>${esc(c)}</option>`).join(''));$(id).value=l.includes(v)?v:''};
+function drawLog(){
+  const L=LOGS[LOG],t=day();$('ltitle').textContent=VIEWS.find(v=>v[0]===LOG)[1];$('ntext').placeholder=L.ph;$('dlabel').textContent=L.task?'Frist (kan stå tom)':'Dato';
+  const cl=uniq([...cats(LOG),N.cat]);$('ncl').hidden=!L.cat;$('ncl').textContent=L.cat||'';
+  fill($('ncat'),cl.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===N.cat}">${esc(c)}</button>`).join(''));
+  fill($('nfields'),fields(LOG,N.cat).map(([k,n,ty,o])=>ty==='s'?`<label>${n}<select data-k="${k}"><option value=""></option>${uniq([...o,N.f[k]]).map(v=>`<option>${esc(v)}</option>`).join('')}</select></label>`
+    :`<label${ty==='p'?' class="wide"':''}>${n}<input data-k="${k}" maxlength="200" autocomplete="off"${ty==='n'?' inputmode="decimal"':ty==='d'?' type="date"':''}></label>${ty==='p'?'<button type="button" class="wide" id="here">Bruk posisjonen min</button>':''}`).join(''));
+  $('nfields').querySelectorAll('[data-k]').forEach(i=>{if(i!==document.activeElement)i.value=N.f[i.dataset.k]||''});
+  fill($('npics'),N.photos.map(p=>thumb(p,'drop')).join('')+(N.photos.length?'<small>Trykk på et bilde for å ta det bort.</small>':''));
+  if(document.activeElement!==$('ndate'))$('ndate').value=N.date||(L.task?'':t);$('nstop').hidden=!N.edit;
+  const all=memos(LOG);opt('nf','Alle kategorier',uniq([...cats(LOG),...all.map(m=>m.cat)]));opt('ny','Alle år',uniq(all.map(m=>season(m.date))).sort().reverse());$('nfs').hidden=!!L.task;
+  const hit=hits(),sums=L.f.filter(x=>x[3]?.sum).map(([k,,,o])=>[hit.reduce((a,m)=>a+(num(m.f[k])||0),0),o.sum]).filter(x=>x[0]);let last='';
+  $('nsum').textContent=sums.length?'Sum: '+sums.map(([a,b])=>nb(a)+' '+b).join(', '):'';
+  fill($('nlist'),hit.slice(0,nshow).map(m=>{
+    const late=L.task&&!m.f.ferdig&&m.date&&m.date<t,head=!L.task?nice(m.date):m.f.ferdig?'Ferdig':late?'Over fristen':m.date===t?'I dag':m.date?'Kommende':'Uten frist',h=head===last?'':`<h3>${esc(head)}</h3>`;last=head;
+    const fl=facts(LOG,m.f);if(L.task&&m.date)fl.unshift('Frist: '+short(m.date));
+    return`${h}<div class="memo">${m.cat?`<small>${esc(m.cat)}</small>`:''}${m.text?`<p>${esc(m.text)}</p>`:''}${fl.length?`<small${late?' class="late"':''}>${fl.map(esc).join('<br>')}</small>`:''}${m.photos.length?`<div class="chips">${m.photos.map(p=>thumb(p,'zoom')).join('')}</div>`:''}<div class="chips">${L.task?`<button type="button" data-tick="${esc(m.id)}">${m.f.ferdig?'Ikke ferdig':'✓ Ferdig'}</button>`:''}<button type="button" data-edit="${esc(m.id)}">Endre</button><button type="button" class="bad" data-rm="${esc(m.id)}">Slett</button></div></div>`}).join('')
+    ||`<p class="dim">${all.length?'Ingenting passer søket.':'Ingenting er skrevet her ennå. Det du skriver, ligger bare på denne enheten.'}</p>`);
+  $('nmore').hidden=hit.length<=nshow;$('ncsv').hidden=!hit.length;
+}
+// Et påbegynt skjema lagres fortløpende, så det ikke forsvinner om telefonen ringer.
+const keep=()=>{clearTimeout(dt);drafts[LOG]=N;return save([['meta','draft',drafts]])},draft=()=>{clearTimeout(dt);drafts[LOG]=N;dt=setTimeout(keep,400)};
+const openLog=l=>{LOG=l;N=drafts[l]||D0(l);nshow=20;$('ntext').value=N.text;$('nq').value=$('nf').value=$('ny').value='';$('nmsg').textContent=''};
+const setNote=d=>{N=d;$('ntext').value=d.text;drawLog();return keep()};
+const dirty=()=>{const z=D0(LOG).f;return!!(N.text.trim()||N.photos.length||fields(LOG,N.cat).some(([k])=>(N.f[k]||'').trim()&&N.f[k]!==z[k])||LOGS[LOG].cat&&N.cat)};
+$('ntext').oninput=e=>{N.text=e.target.value;draft()};
+$('ndate').onchange=e=>{N.date=e.target.value;draft()};
+$('nfields').oninput=e=>{const k=e.target.dataset.k;if(k){N.f[k]=e.target.value;draft()}};
+$('nfields').onclick=e=>{
+  if(e.target.id!=='here')return;const n=N,say=t=>{if(n===N)$('nmsg').textContent=t};
+  if(!navigator.geolocation)return say('Telefonen gir ikke posisjon her.');
+  say('Finner posisjonen …');navigator.geolocation.getCurrentPosition(({coords:c})=>{n.f.pos=`${c.latitude.toFixed(5)}, ${c.longitude.toFixed(5)} (± ${Math.round(c.accuracy)} m)`;say('Posisjonen er lagt inn.');if(n===N){drawLog();draft()}},
+    ()=>say('Fant ikke posisjonen. Skriv stedet selv.'),{enableHighAccuracy:true,timeout:30000,maximumAge:0});
+};
+$('ncat').onclick=e=>{const c=e.target.dataset.c;if(c){N.cat=N.cat===c?'':c;drawLog();draft()}};
+$('npics').onclick=e=>{const p=e.target.closest('[data-drop]')?.dataset.drop;if(p){N.photos=N.photos.filter(x=>x!==p);drawLog();draft()}};
+$('nphoto').onchange=async e=>{
+  const fs=[...e.target.files],n=N;let bad=0;$('nmsg').textContent='Gjør klar bildet …';
+  for(const f of fs){if(n.photos.length>=10)break;try{const id=await photo(f);n.photos=[...n.photos,id]}catch{bad++}}
+  e.target.value='';if(n===N){$('nmsg').textContent=bad?'Et bilde kunne ikke brukes. Prøv JPG eller PNG.':fs.length&&n.photos.length>=10?'Det er plass til 10 bilder.':'';drawLog();draft()}else save([['meta','draft',drafts]]);
+};
+$('nform').onsubmit=e=>{e.preventDefault();once(async()=>{
+  const n=N,l=LOG,L=LOGS[l],text=n.text.trim(),f={};
+  if(L.task&&!text)return toast('Skriv hva som skal gjøres først');if(!dirty())return toast('Fyll ut noe først');
+  for(const[k,t,ty]of fields(l,n.cat)){const v=(n.f[k]||'').trim();if(!v)continue;if(ty==='n'&&isNaN(num(v)))return toast(`«${t}» må være et tall`);f[k]=v}
+  if(n.f.ferdig)f.ferdig=n.f.ferdig;
+  const ids=await add({t:'memo',log:l,memo:n.edit||'n'+uid(),date:n.date||(L.task?'':day()),text,cat:n.cat,f,photos:n.photos,sup:n.edit?chain(n.base):[]});
+  if(!ids)return;document.activeElement?.blur();await setNote(D0(l));toast('Lagret',undo(ids))})()};
+$('nstop').onclick=()=>setNote(D0(LOG));
+$('nlist').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const{edit,rm,zoom,tick}=b.dataset;
+  if(zoom){$('zimg').src=photos[zoom];$('zoom').showModal();return}
+  const l=LOG,m=memos(l).find(x=>x.id===(edit||rm||tick));if(!m)return;const heads=m.heads.map(h=>h.id),base={t:'memo',log:l,memo:m.id,date:m.date,sup:chain(heads)};
+  if(edit){if(N.edit===edit)return document.querySelector('main').scrollTo(0,0);if(dirty())return toast('Lagre det du holder på med øverst først');
+    setNote({text:m.text,cat:m.cat,photos:[...m.photos],date:m.date,f:{...m.f},edit:m.id,base:heads});document.querySelector('main').scrollTop=0;return}
+  once(async()=>{
+    const f={...m.f};if(tick){if(f.ferdig)delete f.ferdig;else f.ferdig=day()}
+    const ids=await add(tick?{...base,text:m.text,cat:m.cat,f,photos:m.photos}:{...base,text:'',cat:'',f:{},photos:[],deleted:true});if(!ids)return;
+    if(N.edit===m.id)await setNote(D0(l));toast(!tick?'Slettet':f.ferdig?'Oppgaven er ferdig':'Oppgaven er åpnet igjen',undo(ids))})();
+};
+$('ncsv').onclick=()=>{const L=LOGS[LOG];give(`${LOG}-${day()}.csv`,'\ufeff'+[['Dato','Reindriftsår','Kategori',...L.f.map(x=>x[1]),...(L.task?['Ferdig']:[]),'Notat','Skrevet av'],
+  ...hits().map(m=>[m.date,season(m.date),m.cat,...L.f.map(([k,,ty])=>ty==='n'&&m.f[k]?String(num(m.f[k])).replace('.',','):m.f[k]||''),...(L.task?[m.f.ferdig||'']:[]),m.text,m.by])].map(x=>x.map(cell).join(';')).join('\r\n'),'text/csv')};
+$('zclose').onclick=()=>$('zoom').close();
+$('nq').oninput=$('nf').onchange=$('ny').onchange=()=>{nshow=20;drawLog()};$('nmore').onclick=()=>{nshow+=30;drawLog()};
+
+// Innstillinger på denne telefonen.
+let lock=null;
+async function wake(){try{if(S.wake&&!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen');else if(!S.wake){await lock?.release();lock=null}}catch{lock=null}status()}
+function apply(){document.body.classList.toggle('big',S.big);if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme;
+  $('sbig').checked=S.big;$('swake').checked=S.wake;$('stheme').value=S.theme;$('scats').value=S.cats.join(', ');$('swrow').hidden=!('wakeLock'in navigator)}
+const set=async o=>{S={...S,...o};apply();draw();await save([['meta','set',S]])};
+$('sbig').onchange=e=>set({big:e.target.checked});$('swake').onchange=e=>{set({wake:e.target.checked});wake()};$('stheme').onchange=e=>set({theme:e.target.value});
+$('scats').onchange=e=>{const c=uniq(e.target.value.split(',').map(v=>v.trim().slice(0,40))).slice(0,20);set({cats:c.length?c:CATS})};
+const fresh2=()=>[...E.values()].filter(e=>e.dev===dev&&e.at>(S.backup||0)).length;
+$('backup').onclick=async()=>{const t=Date.now();if(await give(`geahcadit-sikkerhetskopi-${day()}.txt`,pack(true),'text/plain'))set({backup:t})};
+
 // Telling av flokken i gjerdet.
 const T={id:'',sex:'',age:'',owner:'',other:false,show:8,fix:''},OPT={sex:['Simle','Okse','Kastrat','Ukjent'],age:['Kalv','1 år','2 år','3 år eller eldre','Ukjent']};
 const opts=()=>X.opts[0]||OPT;
@@ -333,23 +493,25 @@ $('towner').onchange=e=>{const v=e.target.value;T.other=v==='+';T.owner=v[0]==='
 $('tother').oninput=drawTally;
 $('tquick').onclick=e=>{const o=e.target.dataset.o;if(o){T.other=false;T.owner=T.owner===o?'':o;drawTally()}};
 // Hvert trykk legges i kø med valgene slik de var da det ble trykket, så raske trykk ikke går tapt.
-let queue=Promise.resolve();
+let queue=Promise.resolve(),wait=0;
+const waiting=d=>{wait+=d;$('twait').textContent=wait?` ${wait} venter på lagring`:''};
 $('tadd').onclick=()=>{
   const x={sex:T.sex||'Ukjent',age:T.age||'Ukjent',owner:owner(),note:$('tnote').value.trim()},fix=T.fix,had=T.id;$('tnote').value='';T.fix='';
-  if(T.other){T.owner=x.owner;T.other=false;$('tother').value=''}drawTally();navigator.vibrate?.(30);
+  if(T.other){T.owner=x.owner;T.other=false;$('tother').value=''}drawTally();navigator.vibrate?.(30);waiting(1);
   queue=queue.then(async()=>{
     const evs=[];let id=had||T.id;if(!X.tally.has(id)){const t=newTally('Telling '+new Date().toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'}));evs.push(t);id=t.tally}
-    if(fix)evs.push({t:'undo',sup:[fix]});const e={t:'rein',tally:id,...x,sup:[]};evs.push(e);
+    const old=fix&&E.get(fix),e={t:'rein',tally:old?old.tally:id,...x,sup:old?chain([fix]):[]};if(old)e.a=old.a||old.id;evs.push(e);
     const ids=await add(...evs);if(!ids){if(x.note&&!$('tnote').value)$('tnote').value=x.note;return}
     if(!X.tally.has(T.id))await setTally(id);
-    const n=X.rein.get(id).length;fix?toast('Rettet til '+kind(e)):toast(`${kind(e)}. Totalt ${n}`,undo(ids.slice(-1)));
-  }).catch(()=>fail('Noe gikk galt under tellingen. Kontroller summen.'));
+    const n=X.rein.get(id).length;fix?toast('Rettet til '+kind(e),undo(ids)):toast(`${kind(e)}. Totalt ${n}`,undo(ids.slice(-1)));
+  const p=$('ttotal');p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop');
+  }).catch(()=>fail('Noe gikk galt under tellingen. Kontroller summen.')).finally(()=>waiting(-1));
 };
 $('tstop').onclick=()=>{T.fix='';$('tnote').value='';drawTally()};
 $('tmore').onclick=()=>{T.show+=50;drawTally()};
 $('tlog').onclick=once(async e=>{const f=E.get(e.target.dataset.fix);
   if(f){T.fix=f.id;T.sex=f.sex;T.age=f.age;T.owner=f.owner;T.other=false;$('tnote').value=f.note;drawTally();document.querySelector('main').scrollTop=0;return}
-  const id=e.target.dataset.id;if(!id)return;const x=E.get(id),ids=await add({t:'undo',sup:[id]});
+  const id=e.target.dataset.id;if(!id)return;const x=E.get(id),ids=await add({t:'undo',sup:chain([id])});
   if(ids)toast(`Fjernet ${kind(x)}`,()=>add({t:'rein',tally:x.tally,sex:x.sex,age:x.age,owner:x.owner,note:x.note,sup:[]}))});
 $('tpick').onchange=e=>{if(e.target.value)setTally(e.target.value)};
 $('tnew').onsubmit=e=>{e.preventDefault();once(async()=>{const name=$('tnewname').value.trim();if(!name)return toast('Gi tellingen et navn først');
@@ -358,7 +520,7 @@ $('topts').onsubmit=e=>{e.preventDefault();once(async()=>{const list=i=>[...new 
   if(!sex.length||!age.length)return toast('Skriv minst ett valg i hvert felt');document.activeElement.blur();if(await add({t:'opts',sex,age,sup:X.opts.map(e=>e.id)}))toast('Valgene er lagret')})()};
 $('tcsv').onclick=()=>{const l=[...(X.rein.get(T.id)||[])].reverse();give(`telling-${day()}.csv`,'\ufeff'+[['Telling','Tid','Kjønn','Alder','Eier','Bemerkning','Telt av'],...l.map(e=>[tlabel(X.tally.get(T.id)),new Date(e.at).toLocaleString('nb-NO'),e.sex,e.age,e.owner,e.note,e.by]),['Sum',l.length]].map(x=>x.map(cell).join(';')).join('\r\n'),'text/csv')};
 function openCalf(n){
-  U.calf=n;const c=calf(n);U.base=c?c.heads.map(e=>e.id):[];U.pick=c&&!c.clash?c.mark:'';$('cnote').value=c&&c.heads.length===1?c.heads[0].note:'';$('q2').value='';$('chist').open=false;
+  U.calf=n;const c=calf(n);U.base=c?c.heads.map(e=>e.id):[];U.pick=c&&!c.clash&&!c.lost?c.mark:'';$('cnote').value=c&&c.heads.length===1?c.heads[0].note:'';$('q2').value='';$('chist').open=false;
   drawCalf();$('calf').showModal();$('calf').scrollTop=0;
 }
 let tt;
@@ -368,7 +530,8 @@ function toast(t,undoFn){
 }
 // Et blankt merke får egen id idet det tas i bruk, så «Merke 1» på to telefoner aldri blandes.
 const fresh=(m,d={})=>({t:'mark',mark:'k'+uid(),no:m.no,name:'',owner:'',left:'',right:'',photo:'',...d,sup:[]});
-const chain=h=>[...new Set(h.flatMap(i=>[i,...(E.get(i)?.sup||[])]))].slice(0,900);
+// Hele rekken av eldre versjoner, så en slettet eller endret versjon aldri kan dukke opp igjen.
+const chain=h=>{const o=new Set,q=[...h];while(q.length){const i=q.pop();if(!o.has(i)){o.add(i);q.push(...(E.get(i)?.sup||[]))}}return[...o].slice(-5000)};
 const saveCalf=sure=>once(async()=>{
   const n=U.calf,c=calf(n),m=U.pick&&mark(U.pick),evs=[];let id=m?.id||'';
   if(m?.blank){const e=fresh(m);evs.push(e);id=e.mark}
@@ -393,24 +556,28 @@ $('edel').onclick=once(async()=>{const m=U.edit,n=new Set([...X.obs.values()].fl
   if(n){$('edit').close();return toast(`${label(m)} er i bruk på ${n} kalver og kan ikke slettes`)}
   const ids=await add({t:'mark',mark:m.id,no:m.no,name:'',owner:'',left:'',right:'',photo:'',deleted:true,sup:chain(m.heads)});if(ids){$('edit').close();toast(label(m)+' er slettet',undo(ids))}});
 const IMG=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+async function photo(f){
+  const im=await createImageBitmap(f),k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const v=c.toDataURL('image/jpeg',.8);if(!IMG.test(v))throw 0;const id='p'+uid();if(!await save([['photos',id,v]]))throw 0;photos[id]=v;return id;
+}
 $('photo').onchange=async e=>{
   const f=e.target.files[0],m=U.edit;if(!f)return;$('pmsg').textContent='Gjør klar bildet …';
-  try{const im=await createImageBitmap(f),k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');
-    c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    const v=c.toDataURL('image/jpeg',.8);if(!IMG.test(v))throw 0;const id='p'+uid();if(!await save([['photos',id,v]]))throw 0;photos[id]=v;
-    if(U.edit===m){U.photo=id;$('epic').innerHTML=pic({photo:id});$('pmsg').textContent='Bildet er klart. Trykk Lagre merke.'}
-  }catch{if(U.edit===m)$('pmsg').textContent='Bildet kunne ikke brukes. Prøv et JPG- eller PNG-bilde.'}
+  try{const id=await photo(f);if(U.edit===m){U.photo=id;$('epic').innerHTML=pic({photo:id});$('pmsg').textContent='Bildet er klart. Trykk Lagre merke.'}}
+  catch{if(U.edit===m)$('pmsg').textContent='Bildet kunne ikke brukes. Prøv et JPG- eller PNG-bilde.'}
 };
 
 // Kontroll av rader fra en annen telefon. Alt som ikke har nøyaktig riktig form, avvises og telles.
 const isS=(v,n)=>typeof v==='string'&&v.length<=n,isB=v=>typeof v==='boolean',ID=/^[\w.~-]{1,120}$/;
 function valid(k,e){
-  if(!e||typeof e!=='object'||e.id!==k||!ID.test(k)||!isI(e.at,1,8e15)||!isS(e.dev,40)||!isS(e.by,40)||!Array.isArray(e.sup)||e.sup.length>999||!e.sup.every(x=>isS(x,120)))return null;
+  if(!e||typeof e!=='object'||e.id!==k||!ID.test(k)||!isI(e.at,1,8e15)||!isS(e.dev,40)||!isS(e.by,40)||!Array.isArray(e.sup)||e.sup.length>5000||!e.sup.every(x=>isS(x,120)))return null;
   const b={id:e.id,t:e.t,at:e.at,dev:e.dev,by:e.by,sup:e.sup},onCalf=()=>isS(e.round,60)&&isI(e.n,1,999)&&Object.assign(b,{round:e.round,n:e.n});
   if(e.t==='undo')return b;
   if(e.t==='del')return onCalf()?b:null;
   if(e.t==='tally')return isS(e.tally,120)&&ID.test(e.tally)&&isS(e.name,60)&&e.name?Object.assign(b,{tally:e.tally,name:e.name}):null;
-  if(e.t==='rein')return isS(e.tally,120)&&ID.test(e.tally)&&isS(e.sex,30)&&isS(e.age,30)&&isS(e.owner,60)&&isS(e.note,200)?Object.assign(b,{tally:e.tally,sex:e.sex,age:e.age,owner:e.owner,note:e.note}):null;
+  if(e.t==='rein')return isS(e.tally,120)&&ID.test(e.tally)&&isS(e.sex,30)&&isS(e.age,30)&&isS(e.owner,60)&&isS(e.note,200)&&(e.a===undefined||isS(e.a,120))?Object.assign(b,{tally:e.tally,sex:e.sex,age:e.age,owner:e.owner,note:e.note},e.a?{a:e.a}:{}):null;
+  if(e.t==='memo')return isS(e.memo,120)&&ID.test(e.memo)&&isS(e.date,10)&&/^(\d{4}-\d\d-\d\d)?$/.test(e.date)&&isS(e.text,20000)&&isS(e.cat,40)&&Array.isArray(e.photos)&&e.photos.length<=40&&e.photos.every(x=>isS(x,120))&&LOGS[e.log]&&e.f&&typeof e.f==='object'&&!Array.isArray(e.f)&&Object.keys(e.f).length<=20&&Object.entries(e.f).every(([k,v])=>/^[a-z]{1,20}$/.test(k)&&isS(v,300))&&(e.deleted===undefined||e.deleted===true)
+    ?Object.assign(b,{memo:e.memo,log:e.log,f:{...e.f},date:e.date,text:e.text,cat:e.cat,photos:e.photos},e.deleted?{deleted:true}:{}):null;
   if(e.t==='opts')return[e.sex,e.age].every(l=>Array.isArray(l)&&l.length>0&&l.length<=12&&l.every(v=>isS(v,30)&&v))?Object.assign(b,{sex:e.sex,age:e.age}):null;
   if(e.t==='done')return onCalf()&&isB(e.val)&&(e.mark===undefined||isS(e.mark,120))?Object.assign(b,{val:e.val},e.mark===undefined?{}:{mark:e.mark}):null;
   if(e.t==='obs')return onCalf()&&isB(e.sure)&&isS(e.note,200)&&(e.mark===''?!e.sure:isS(e.mark,120)&&ID.test(e.mark))?Object.assign(b,{mark:e.mark,sure:e.sure,note:e.note}):null;
@@ -419,8 +586,14 @@ function valid(k,e){
     ?Object.assign(b,{mark:e.mark,no:e.no,name:e.name,owner:e.owner,left:e.left,right:e.right,photo:e.photo},e.deleted?{deleted:true}:{}):null;
   return null;
 }
-const pack=()=>{const p={},heads=new Set([...X.mark.values()].flat().flatMap(e=>e.sup));
-  const send=[...E.values()].filter(e=>!X0.gone.has(e.id)&&!(e.t==='mark'&&X0.sup.has(e.id)&&heads.has(e.id)));for(const e of send)if(e.photo&&photos[e.photo])p[e.photo]=photos[e.photo];return JSON.stringify({app:'geahcadit',v:2,events:Object.fromEntries(send.map(e=>[e.id,e])),photos:p})};
+// Slettede og angrede opplysninger følger ikke med. Notater er bare med i sikkerhetskopien.
+function pack(all){
+  const p={},omit=new Set;
+  for(const h of[...X.mark.values(),...X.rein.values(),...X.memo.values()].flat()){const c=chain([h.id]);if(c.every(i=>i===h.id||h.sup.includes(i)))h.sup.forEach(i=>{const o=E.get(i);if(o&&scope(o)===scope(h))omit.add(i)})}
+  const send=[...E.values()].filter(e=>!X0.gone.has(e.id)&&!omit.has(e.id)&&(all||e.t!=='memo'));
+  for(const e of send)for(const f of[e.photo,...(e.photos||[])])if(f&&photos[f])p[f]=photos[f];
+  return JSON.stringify({app:'geahcadit',v:2,events:Object.fromEntries(send.map(e=>[e.id,e])),photos:p});
+}
 const unpack=once(async text=>{
   let j;try{j=JSON.parse(text)}catch{}
   if(j?.app!=='geahcadit')return toast('Dette er ikke en hel fil fra Geahcadit');
@@ -435,12 +608,13 @@ const unpack=once(async text=>{
   // En tom telefon eller PC åpner det siste som ble brukt. Ellers byttes ikke runde.
   if(empty){const l=ok.filter(e=>e.n||e.t==='round').sort((a,b)=>b.at-a.at)[0],t=ok.filter(e=>e.tally).sort((a,b)=>b.at-a.at)[0];if(l)await setRound(l.round);if(t)await setTally(t.tally)}
   const animals=herd()-had,into=[...new Set(ok.filter(e=>e.t==='rein').map(e=>e.tally))].map(i=>X.tally.get(i)).filter(Boolean).map(t=>'«'+tlabel(t)+'»').join(' og '),n=new Set(ok.filter(e=>e.n).map(e=>e.round+'|'+e.n)).size,cl=calves().filter(c=>c.clash).length,nr=rounds().filter(r=>!before.has(r.id)).map(r=>r.name);
-  toast([ok.length||ph.length?'Hentet'+(n?`, ${n} kalver oppdatert`:''):'Ingenting nytt i filen',animals>0&&`${animals} telte dyr lagt til i ${into}`,cl&&`${cl} må sjekkes på nytt`,!empty&&nr.length&&`ny runde: ${nr.join(', ')} (velg den under Runde)`,bad&&`${bad} ugyldige rader ble avvist`].filter(Boolean).join('. '));
+  const nm=new Set(ok.filter(e=>e.t==='memo').map(e=>e.memo)).size;
+  toast([ok.length||ph.length?'Hentet'+(nm?`, ${nm} fra dagboken`:'')+(n?`, ${n} kalver oppdatert`:''):'Ingenting nytt i filen',animals>0&&`${animals} telte dyr lagt til i ${into}`,cl&&`${cl} må sjekkes på nytt`,!empty&&nr.length&&`ny runde: ${nr.join(', ')} (velg den under Runde)`,bad&&`${bad} ugyldige rader ble avvist`].filter(Boolean).join('. '));
 });
 async function give(name,text,type){
   const f=new File([text],name,{type});
-  if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast(PC?'Filen ligger i Nedlastinger':'Filen er lagret på telefonen');
+  if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return true}catch(e){if(e.name==='AbortError')return false}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast(PC?'Filen ligger i Nedlastinger':'Filen er lagret på telefonen');return true;
 }
 const day=()=>{const d=new Date;return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 $('send').onclick=()=>give(`geahcadit-${day()}.txt`,pack(),'text/plain');
@@ -448,17 +622,23 @@ $('recv').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];if(f)await unpack(await f.text());e.target.value=''};
 const cell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
 $('csv').onclick=()=>give(`geahcadit-${day()}.csv`,'\ufeff'+[['Kalv','Status','Merke','Eier','Ferdig merket','Observasjoner'],...calves().map(c=>{const m=mark(c.mark);
-  return[c.n,c.clash?'Må sjekkes':c.own?'Eier må avklares':c.sure?'Sikker':'Usikker',c.clash?'':c.mark?label(m):'Ukjent',c.clash||c.own?'':m?.owner||'',c.done?'Ja':'Nei',c.heads.map(says).join(' | ')]})].map(r=>r.map(cell).join(';')).join('\r\n'),'text/csv');
+  return[c.n,c.clash?'Må sjekkes':c.own?'Eier må avklares':c.lost?'Merke slettet':c.sure?'Sikker':'Usikker',c.clash?'':c.mark?label(m):'Ukjent',c.clash||c.own?'':m?.owner||'',c.done?'Ja':'Nei',c.heads.map(says).join(' | ')]})].map(r=>r.map(cell).join(';')).join('\r\n'),'text/csv');
 $('copy').onclick=async()=>{const t=round().name+'\n'+groups().map(g=>`${g.title}${g.o===2?' ('+g.sub+')':''}: ${g.list.map(x=>x.n+(x.sure?'':'?')).join(', ')}`).join('\n');
   try{await navigator.clipboard.writeText(t);toast('Listen er kopiert')}catch{toast('Kunne ikke kopiere listen')}};
 
-$('nav').onclick=e=>{const v=e.target.dataset.v;if(v){U.view=v;draw();document.querySelector('main').scrollTop=0}};
+const show=v=>{if(LOGS[v]&&(v!==LOG||U.view!==v)){if(dt)keep();openLog(v)}U.view=v;draw();document.querySelector('main').scrollTop=0;S.view=v;S.seen=Date.now();save([['meta','set',S]])};
+// Tilbake-knappen på telefonen går til startsiden i stedet for ut av appen.
+const goTo=v=>{if(v!=='hjem'&&!history.state)history.pushState(1,'');show(v)};
+onpopstate=()=>{const d=document.querySelector('dialog[open]');if(d)d.close();if(U.view!=='hjem')show('hjem')};
+$('nav').onclick=$('hub').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v)goTo(v)};
 $('filter').onclick=e=>{if(e.target.dataset.f){U.filter=e.target.dataset.f;draw()}};
 $('grid').onclick=e=>{if(e.target.dataset.n)openCalf(+e.target.dataset.n)};
+$('sum').onclick=e=>{if(e.target.dataset.n)openCalf(+e.target.dataset.n)};
 $('go').onsubmit=e=>{e.preventDefault();const n=+$('num').value.trim();if(Number.isInteger(n)&&n>=1&&n<=round().max){$('num').value='';openCalf(n)}else toast('Skriv et nummer fra 1 til '+round().max)};
 $('q1').oninput=draw;$('q2').oninput=drawCalf;
 $('list1').onclick=e=>{const b=e.target.closest('.mark');if(b)openEdit(b.dataset.id)};
 $('list2').onclick=e=>{const b=e.target.closest('.mark');if(b){U.pick=U.pick===b.dataset.id?'':b.dataset.id;drawCalf()}};
+$('recent').onclick=e=>{const b=e.target.closest('.rec');if(b){U.pick=U.pick===b.dataset.id?'':b.dataset.id;drawCalf()}};
 $('newmark').onclick=()=>openEdit();
 const setRound=async id=>{if(await save([['meta','round',id]])){cur=id;draw()}};
 $('round').onchange=e=>setRound(e.target.value);
@@ -469,7 +649,7 @@ $('newround').onsubmit=e=>{e.preventDefault();once(async()=>{const name=$('round
 $('me').onchange=async e=>{const v=e.target.value.trim();if(await save([['meta','me',v]]))me=v};
 
 const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-if(PC){$('install').hidden=false;$('install').textContent='PC-versjonen virker uten nett. Åpne Oversikt og velg Hent fra fil for å hente siste fil fra telefonen. Ta vare på filen, for den er sikkerhetskopien.'}
+if(PC){$('install').hidden=false;$('install').textContent='PC-versjonen virker uten nett. Åpne Oversikt og velg Hent fra fil for å hente siste sikkerhetskopi fra telefonen. Ta vare på filen, for den er sikkerhetskopien.'}
 else if(!app){$('install').hidden=false;$('install').textContent=/iPhone|iPad/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)
   ?'Ikke registrer noe her. Trykk Del i Safari og velg Legg til på Hjem-skjerm, og åpne appen fra ikonet mens du har nett. Det du skriver i nettleseren, følger ikke med.'
   :'Installer appen før du skal ut: Åpne menyen i Chrome og velg Installer app eller Legg til på startsiden.'}
@@ -498,9 +678,9 @@ async function check(){
   status();
 }
 if(!PC)addEventListener('online',check);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&idb){reload();if(!PC)check()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&idb){reload();wake();if(!PC)check()}});
 (async()=>{
-  try{idb=await open();const[e,p,m,d]=await Promise.all([...STORES,'docs'].map(readAll));E=new Map(Object.entries(e));photos=p;me=m.me||'';dev=m.dev||'';cur=m.round||FIRST;T.id=m.tally||'';
+  try{idb=await open();const[e,p,m,d]=await Promise.all([...STORES,'docs'].map(readAll));E=new Map(Object.entries(e));photos=p;me=m.me||'';dev=m.dev||'';cur=m.round||FIRST;T.id=m.tally||'';S={...S,...(m.set||{})};drafts=m.draft||{};if(Date.now()-S.seen<18e5&&VIEWS.some(([k])=>k===S.view))U.view=S.view;if(LOGS[U.view])openLog(U.view);apply();wake();
     if(!dev){dev='d'+crypto.getRandomValues(new Uint32Array(2)).join('');await save([['meta','dev',dev]])}
     if(!m.v2){const g=migrate(d);if(await save([...g.out.map(x=>['events',x.id,x]),['meta','round',g.round],['meta','v2',1]])){g.out.forEach(x=>E.set(x.id,x));cur=g.round}}
     navigator.storage?.persist?.().catch(()=>{})}

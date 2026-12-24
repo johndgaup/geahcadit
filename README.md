@@ -1,6 +1,6 @@
 # Geahcadit
 
-Mobilapp for reinmerker og geahcadit. Den installeres fra nettleseren og virker uten nett.
+Mobilapp for daglig drift i reindriften: notater, geahcadit, telling, reinmerker, tap, slakt, flytting, fôring, utgifter og oppgaver. Den installeres fra nettleseren og virker uten nett.
 
 Alt som registreres, ligger bare på telefonen. Kodelageret inneholder ingen merker, navn eller kalver, og slike data skal ikke legges inn her.
 
@@ -11,6 +11,12 @@ Alt som registreres, ligger bare på telefonen. Kodelageret inneholder ingen mer
 - Grenen `gh-pages` er den som ligger ute. Den skal være lik `main`.
 - `font*.woff2`: Schibsted Grotesk, lisens i `font-license.txt`
 
+## Lage en ny del
+
+Legg til en linje i `LOGS` (skjemaet) og en i `VIEWS` og `INFO` (startsiden) i `index.html`.
+
 ## Personvern
 
 Reinmerker og eiernavn skal aldri legges inn i kodelageret, i testdata eller i skjermbilder. Appen sender ingenting ut av telefonen. Data forlater den bare når brukeren selv deler en fil eller kopierer en liste.
+
+«Send registreringer» tar bare med kalver, merker og tellinger. Notater, tap, slakt, flytting, helse, utgifter og oppgaver er bare med i sikkerhetskopien.
