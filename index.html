@@ -1390,18 +1390,14 @@ async function give(name,text,type){
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast(PC?'Filen ligger i Nedlastinger':'Filen er lagret på telefonen');return true;
 }
 const day=()=>{const d=new Date;return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-<<<<<<< HEAD
 // Bare egen siida er valgt fra start. Finnes det ingen andre, spør ikke appen.
 const chosen=()=>new Set([...$('plist').querySelectorAll('input')].filter(x=>x.checked).map(x=>x.value));
 const pickInfo=()=>{const by=new Map,s=chosen();for(const m of extra(s))push(by,m.sid,m);const n=[...by.values()].reduce((a,l)=>a+uniqueMarks(l),0);
   $('pinfo').hidden=!n;$('pinfo').textContent=`${many(n)} fra siidaer du ikke har valgt, følger også med, fordi ${n===1?'det':'de'} er brukt på kalver: ${[...by].map(([i,l])=>`${sname(i)} ${uniqueMarks(l)}`).join(', ')}.`};
-const sendIt=sids=>out(`geahcadit-${day()}.txt`,false,undefined,sids);
+const sendIt=sids=>out(`marbolon-${day()}.txt`,false,undefined,sids);
 $('send').onclick=()=>{if(SI.size<2)return sendIt();
   fill($('plist'),'');fill($('plist'),[...SI.values()].map(s=>`<label class="sw"><input type="checkbox" value="${esc(s.id)}"${s.own?' checked':''}><span>${esc(sname(s.id))}<br><small>${s.own&&s.name?'Egen siida, ':''}${many(uniqueMarks(M.filter(m=>m.sid===s.id)))}</small></span></label>`).join(''));pickInfo();$('pick').showModal()};
 $('plist').onchange=pickInfo;$('pno').onclick=()=>$('pick').close();$('pform').onsubmit=e=>{e.preventDefault();const s=chosen();$('pick').close();sendIt(s)};
-=======
-$('send').onclick=()=>out(`marbolon-${day()}.txt`);
->>>>>>> main
 $('recv').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];if(f)await unpack(await f.text());e.target.value=''};
 const cell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
