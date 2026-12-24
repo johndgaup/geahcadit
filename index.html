@@ -145,12 +145,13 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 </section>
 <section id="v-spor" class="in" hidden>
  <h2>Oppholdskart</h2>
- <p id="kempty">Hent en CSV-fil med posisjoner fra bjellene. Den må ha dato, breddegrad og lengdegrad, og helst bjellenummer. Kartet hentes fra Kartverket, som da kan se omtrent hvilket område du ser på, men ikke posisjonene.</p>
+ <p id="kempty">Hent en CSV-fil med posisjoner fra bjellene. Den må ha dato, breddegrad og lengdegrad, og helst bjellenummer. Egne stedsnavn kan hentes fra en GPX-fil, for eksempel fra Topo GPS. Kartet hentes fra Kartverket, som da kan se omtrent hvilket område du ser på, men ikke posisjonene.</p>
  <div id="kfil" class="nfields" hidden><label>År<select id="kyr"></select></label><label>Tid på året<select id="ktid"></select></label></div>
  <div id="kvalg" class="chips" role="group" aria-label="Velg kart" hidden><button type="button" data-kart="">Norgeskart</button><button type="button" data-kart="enkel">Enkelt kart</button></div>
  <div id="kbox" hidden><canvas id="kart" tabindex="0" role="img" aria-label="Kart over hvor dyrene har oppholdt seg. Tallene per måned står i tabellen under."></canvas><div id="kbtn"><button type="button" id="kin" aria-label="Større">+</button><button type="button" id="kout" aria-label="Mindre">−</button></div><a id="kkilde" href="https://www.kartverket.no/" target="_blank" rel="noopener noreferrer">© Kartverket</a></div>
  <div class="two" id="kgo" hidden><button type="button" id="kfit">Der flokken var mest</button><button type="button" id="kall">Vis alle posisjoner</button></div>
  <p id="kmsg" class="dim" role="status" hidden></p>
+ <label class="sw" id="knavl" hidden><input type="checkbox" id="knav"><span>Vis stedsnavnene mine</span></label>
  <label id="kstyrl" hidden>Fargestyrke<input id="kstyr" type="range" min="10" max="100" step="5"></label>
  <div id="kleg" hidden></div><p id="khere" role="status" hidden></p><p id="kinfo"></p>
  <p class="dim">Kartet viser hvor dyrene med GPS-bjelle har holdt til. Det betyr ikke sikkert at de beitet der, og dyr uten bjelle er ikke med.</p>
@@ -161,9 +162,9 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
   <div class="row"><button type="button" id="ksave">Lagre kartet for bruk uten dekning</button></div>
   <div id="kjobb" hidden><p id="kframt"></p><progress id="kpro" aria-labelledby="kframt"></progress><button type="button" id="kstopp">Avbryt</button></div>
   <div class="row" id="kharr" hidden><span id="khar"></span><button type="button" class="bad" id="kslett">Slett lagret kart</button></div></div>
- <label class="file">Hent CSV-fil<input id="kfile" type="file" accept=".csv,.txt,text/csv,text/plain,text/comma-separated-values,application/vnd.ms-excel"></label>
+ <label class="file">Hent posisjoner (CSV) eller stedsnavn (GPX)<input id="kfile" type="file"></label>
  <div id="kfiler" class="marks" hidden></div>
- <p class="dim">Posisjonene ligger bare på denne enheten. De følger ikke med når du sender registreringer, og heller ikke i sikkerhetskopien, så ta vare på CSV-filen.</p>
+ <p class="dim">Posisjonene og stedsnavnene ligger bare på denne enheten. De følger ikke med når du sender registreringer, og heller ikke i sikkerhetskopien, så ta vare på filene.</p>
  <button type="button" class="bad" id="kdel" hidden>Slett alle posisjonene</button><small id="ksrc"></small>
 </section>
 <section id="v-oversikt" class="in" hidden>
@@ -470,7 +471,7 @@ for(const L of Object.values(LOGS))L.f=L.f.map(([k,n,ty,a,b])=>ty==='s'?[k,n,ty,
 const DATE=/^\d{4}-\d\d-\d\d$/;
 const CATS=['Tilsyn','Fôring','Flytting','Vær og beite','Tap og rovdyr','Utstyr','Arbeidstimer','Annet'];
 const D0=l=>({text:'',cat:'',photos:[],date:'',edit:'',f:Object.fromEntries(LOGS[l].f.filter(x=>x[3].def).map(x=>[x[0],x[3].def]))});
-let S={view:'hjem',seen:0,big:false,wake:false,theme:'',heat:45,cats:CATS,backup:0},LOG='notater',drafts={},N=D0(LOG),nshow=20,dt;
+let S={view:'hjem',seen:0,big:false,wake:false,theme:'',heat:45,nav:true,cats:CATS,backup:0},LOG='notater',drafts={},N=D0(LOG),nshow=20,dt;
 const num=v=>{const x=String(v||'').replace(/\s/g,'').replace(',','.');return/^\d+(\.\d+)?$/.test(x)?+x:NaN},nb=x=>(Math.round(x*100)/100).toLocaleString('nb-NO');
 const cats=l=>l==='notater'?S.cats:LOGS[l].cats,fields=(l,cat,f={})=>LOGS[l].f.filter(([k,,,o])=>f[k]||!o.old&&(!o.only||o.only.includes(cat)));
 const nice=d=>{if(!d)return'Uten dato';const[y,m,k]=d.split('-').map(Number);return new Date(y,m-1,k).toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
@@ -729,11 +730,11 @@ $('gform').onsubmit=e=>{e.preventDefault();once(async()=>{
   finally{$('gok').disabled=false;$('gok').textContent='Hent posisjonene'}
 })()};
 // Filene som er hentet, de eldste først.
-const stored=()=>spor('readonly',(st,o)=>{o.v=[];st.openCursor().onsuccess=e=>{const c=e.target.result;if(!c)return void o.v.sort((a,b)=>(a.at||0)-(b.at||0));if(c.key==='o')K.area=c.value;else if(c.value?.t)o.v.push({...c.value,key:c.key});c.continue()}});
+const stored=()=>spor('readonly',(st,o)=>{o.v=[];K.names=[];st.openCursor().onsuccess=e=>{const c=e.target.result;if(!c)return void o.v.sort((a,b)=>(a.at||0)-(b.at||0));if(c.key==='o')K.area=c.value;else if(c.value?.t)o.v.push({...c.value,key:c.key});else if(Array.isArray(c.value?.pts))K.names.push({...c.value,key:c.key});c.continue()}});
 const mark1=f=>[f.t.length,f.b.map(b=>b.length+':'+b).join(),f.i.reduce((a,v,j)=>(a*31+v+j)%1e9,0),f.t.reduce((a,v)=>a+v,0),f.x.reduce((a,v)=>a+v,0),f.y.reduce((a,v)=>a+v,0)].join();
 function drawFiles(){
-  $('kfiler').hidden=!K.files.length;const d=t=>short(iso(t*1000));
-  fill($('kfiler'),'<h3>Filer som er hentet</h3>'+K.files.map(f=>`<div class="ent"><span><b>${esc(f.name)}</b><br><small>${d(f.lo)} til ${d(f.hi)}, ${nb(f.n)} ${f.n===1?'posisjon':'posisjoner'}, ${f.nb} ${f.nb===1?'bjelle':'bjeller'}</small>${f.odd?'<br><small class="late">Hver måling er regnet som en egen bjelle. Fjern filen og hent den på nytt.</small>':''}</span><button type="button" class="bad" data-fil="${esc(f.key)}" aria-label="Fjern ${esc(f.name)}">Fjern</button></div>`).join(''));
+  $('kfiler').hidden=!K.files.length&&!K.names?.length;const d=t=>short(iso(t*1000));
+  fill($('kfiler'),'<h3>Filer som er hentet</h3>'+K.files.map(f=>`<div class="ent"><span><b>${esc(f.name)}</b><br><small>${d(f.lo)} til ${d(f.hi)}, ${nb(f.n)} ${f.n===1?'posisjon':'posisjoner'}, ${f.nb} ${f.nb===1?'bjelle':'bjeller'}</small>${f.odd?'<br><small class="late">Hver måling er regnet som en egen bjelle. Fjern filen og hent den på nytt.</small>':''}</span><button type="button" class="bad" data-fil="${esc(f.key)}" aria-label="Fjern ${esc(f.name)}">Fjern</button></div>`).join('')+(K.names||[]).map(f=>`<div class="ent"><span><b>${esc(f.name)}</b><br><small>${nb(f.pts.length)} stedsnavn</small></span><button type="button" class="bad" data-fil="${esc(f.key)}" aria-label="Fjern ${esc(f.name)}">Fjern</button></div>`).join(''));
 }
 const again=async()=>{K.load=null;K.tap=null;await loadSpor();K.sig='';K.k=0;drawSpor();chan?.postMessage('spor')};
 $('kfiler').onclick=e=>{const k=e.target.dataset.fil;if(k)once(async()=>{
@@ -742,8 +743,37 @@ $('kfiler').onclick=e=>{const k=e.target.dataset.fil;if(k)once(async()=>{
 $('kean').onclick=()=>once(async()=>{const c=$('kart'),w=c.clientWidth/2/K.k,h=c.clientHeight/2/K.k,a=K.area?null:[K.cx-w,K.cy-h,K.cx+w,K.cy+h];
   try{await spor('readwrite',st=>a?st.put(a,'o'):st.delete('o'));K.area=a;K.sig='';if(!a)K.k=0;drawSpor();chan?.postMessage('spor')}catch{toast('Valget ble ikke lagret. Prøv på nytt')}})();
 $('kro').onchange=()=>{K.sig='';drawSpor()};
-$('kfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{await openCsv(f)}catch{toast('Filen kunne ikke leses')}};
-$('kdel').onclick=()=>{askLock({title:'Slett posisjonene',text:'Alle posisjoner fra bjellene blir borte fra denne enheten. Du kan hente dem inn igjen fra CSV-filen.',ok:'Slett posisjonene',async act(){try{await spor('readwrite',st=>st.clear())}catch{return'Ikke slettet. Prøv på nytt.'}K.P=null;K.files=[];K.area=null;K.sig='';K.tap=null;$('lock').close();drawSpor();chan?.postMessage('spor');return''}});$('lpwl').hidden=true};
+/* Stedsnavn brukeren har lagt inn i en kartapp. Fra Topo GPS følger også farge og tegn med. Alt blir liggende på enheten, som posisjonene. */
+async function openGpx(f){
+  if(f.size>2e7)return toast('Filen er for stor');
+  const d=new DOMParser().parseFromString(await f.text(),'text/xml'),el=(e,n)=>[...e.getElementsByTagNameNS('*',n)],one=(e,n)=>el(e,n)[0]?.textContent.trim()||'',col=v=>/^#[0-9a-f]{8}$/i.test(v)&&!/^#00/.test(v)?'#'+v.slice(3):'',num=v=>v?.trim()?+v:NaN;
+  if(d.getElementsByTagName('parsererror').length)return toast('Filen er skadet og kunne ikke leses');
+  const look=new Map(el(d,'wptStyle').map(e=>[e.getAttribute('id'),{kind:one(e,'type').slice(0,20),ic:one(e,'inscription').slice(0,20),f:col(one(e,'fillColor')),s:col(one(e,'strokeColor'))}])),pts=[];
+  for(const w of el(d,'wpt')){const y=num(w.getAttribute('lat')),x=num(w.getAttribute('lon'));if(!(Math.abs(y)<=85&&Math.abs(x)<=180))continue;pts.push({n:[...w.children].find(e=>e.localName==='name')?.textContent.trim().slice(0,80)||'',x:mx(x),y:my(y),...look.get(one(w,'wptStyleID'))})}
+  if(!pts.length)return toast('Fant ingen punkter med stedsnavn i filen');if(pts.length>5000)return toast('Filen har for mange punkter. Høyst 5 000 kan vises');
+  // Samme fil hentet på nytt erstatter den forrige, så rettelser fra kartappen kommer med.
+  await loadSpor();const name=f.name.slice(0,80),old=K.names.filter(x=>x.name===name).map(x=>x.key),first=!K.P;
+  try{await spor('readwrite',st=>{old.forEach(k=>st.delete(k));st.put({name,at:Date.now(),pts},'n'+uid())})}catch{return fail('Stedsnavnene ble ikke lagret. Er telefonen full?')}
+  if(!S.nav)await set({nav:true});K.load=null;await loadSpor();if(first)K.k=0;drawSpor();chan?.postMessage('spor');toast(`${nb(pts.length)} stedsnavn er ${old.length?'oppdatert':'lagt i kartet'}`);
+}
+$('knav').onchange=e=>set({nav:e.target.checked});
+// Punktene tegnes øverst. Navn som ville dekket hverandre, vises først når man zoomer inn.
+function places(g,W,H,sx,sy){
+  if(!S.nav||!K.names?.length)return;const box=[],see=[];g.save();g.lineJoin='round';g.textAlign='center';g.textBaseline='middle';
+  for(const f of K.names)for(const p of f.pts){const u=sx(p.x),v=sy(p.y);if(u<0||v<0||u>W||v>H)continue;const tight=see.some(o=>Math.abs(o[1]-u)<11&&Math.abs(o[2]-v)<11);see.push([p,u,v]);box.push([u-6,v-6,u+6,v+6]);
+    // Ligger punktene tett, blir de neste små prikker til man zoomer inn.
+    if(tight){g.beginPath();g.arc(u,v,2.5,0,7);g.fillStyle='#6b0f4b';g.fill();g.strokeStyle='#fff';g.lineWidth=1;g.stroke()}
+    else if(p.kind==='character'&&p.ic){g.font='15px sans-serif';g.fillStyle='#11182b';g.fillText([...p.ic].length===1?p.ic+'\ufe0f':p.ic,u,v)}
+    else{const q=6;g.beginPath();if(p.kind==='triangle'){g.moveTo(u,v-q);g.lineTo(u+q,v+q*.8);g.lineTo(u-q,v+q*.8);g.closePath()}else if(/^(kite|rhombus|pentagon|milestone)/.test(p.kind||'')){g.moveTo(u,v-q);g.lineTo(u+q,v);g.lineTo(u,v+q);g.lineTo(u-q,v);g.closePath()}else g.arc(u,v,q-1,0,7);
+      g.strokeStyle='#fff';g.lineWidth=4.5;g.stroke();g.fillStyle=p.f||'#fff';g.fill();g.strokeStyle=p.s||'#11182b';g.lineWidth=2;g.stroke()}}
+  g.textAlign='left';g.font='700 13px "Schibsted Grotesk",sans-serif';
+  for(const[p,u,v]of see){if(!p.n)continue;const l=g.measureText(p.n).width;
+    for(const[x,y]of[[u+10,v],[u-10-l,v],[u-l/2,v-16],[u-l/2,v+16],[u+6,v-14],[u+6,v+14],[u-6-l,v-14],[u-6-l,v+14]]){const r=[x-2,y-8,x+l+2,y+8];if(r[0]<0||r[1]<0||r[2]>W||r[3]>H||box.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]&&!(o[0]===u-6&&o[1]===v-6)))continue;
+      box.push(r);g.strokeStyle='#fff';g.lineWidth=4;g.strokeText(p.n,x,y);g.fillStyle='#6b0f4b';g.fillText(p.n,x,y);break}}
+  g.restore();
+}
+$('kfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{/^\s*(<\?xml[^>]*>\s*)?(<!--[^]*?-->\s*)?<gpx[\s>]/i.test((await f.slice(0,2e3).text()).replace(/^\ufeff/,''))?await openGpx(f):/\.gpx$/i.test(f.name)?toast('Dette er ikke en gyldig GPX-fil'):await openCsv(f)}catch{toast('Filen kunne ikke leses')}};
+$('kdel').onclick=()=>{askLock({title:'Slett posisjonene',text:'Alle posisjoner fra bjellene blir borte fra denne enheten. Du kan hente dem inn igjen fra CSV-filen.',ok:'Slett posisjonene',async act(){try{await spor('readwrite',st=>{st.getAllKeys().onsuccess=e=>e.target.result.forEach(k=>String(k)[0]==='n'||st.delete(k))})}catch{return'Ikke slettet. Prøv på nytt.'}K.area=null;$('lock').close();await again();return''}});$('lpwl').hidden=true};
 
 // Det enkle kartet ligger i kart.js og følger med appen. Det er reserve når Norgeskart mangler.
 let base=null,baseWait=null;
@@ -756,11 +786,11 @@ const loadMap=()=>baseWait||=(async()=>{
 })();
 function loadSpor(){return K.load||=(async()=>{try{K.area=null;const l=await stored(),P=join(l);
   K.files=l.map(f=>{let lo=1/0,hi=0;for(const t of f.t){if(t<lo)lo=t;if(t>hi)hi=t}return{key:f.key,name:f.name||'Hentet før denne oppdateringen',n:f.t.length,nb:f.b.length,lo,hi,odd:f.t.length>300&&f.b.length>f.t.length*.9}});
-  K.P=P&&P.t.length?weigh(P):null}catch{fail('Posisjonene kunne ikke leses. Lukk appen, åpne den igjen og prøv på nytt.')}})()}
+  K.P=P?.t.length||K.names.length?weigh(P||{b:[],i:[],t:[],x:[],y:[]}):null}catch{fail('Posisjonene kunne ikke leses. Lukk appen, åpne den igjen og prøv på nytt.')}})()}
 async function openSpor(){await Promise.all([loadSpor(),loadMap(),F.have||loadHave()]);if(U.view==='spor')drawSpor()}
 const kyear=y=>`${y}/${String(y+1).slice(2)}`,dd=h=>{const d=h/24;return h>0&&d<.1?'under 0,1':d>=10?nb(Math.round(d)):nb(Math.round(d*10)/10)};
 function drawSpor(){
-  const P=K.P;$('kbox').hidden=$('kstyrl').hidden=$('kgo').hidden=$('kfil').hidden=$('kleg').hidden=$('khere').hidden=$('kmore').hidden=$('kdel').hidden=$('kvalg').hidden=$('kegen').hidden=!P;drawFiles();$('kempty').hidden=!!P;mapUi();if(!P){mapOff();$('krow').hidden=true;$('kinfo').textContent='';return}
+  const P=K.P;$('kbox').hidden=$('kstyrl').hidden=$('kgo').hidden=$('kfil').hidden=$('kleg').hidden=$('khere').hidden=$('kmore').hidden=$('kdel').hidden=$('kvalg').hidden=$('kegen').hidden=!P;drawFiles();const has=P?.t.length>0;$('kempty').hidden=has;$('knavl').hidden=!K.names?.length;$('knav').checked=S.nav;if(P&&!has)for(const i of['kstyrl','kfit','kfil','kleg','kmore','kdel','kegen'])$(i).hidden=true;else $('kfit').hidden=false;mapUi();if(!P){mapOff();$('krow').hidden=true;$('kinfo').textContent='';return}
   if(!K.sig){const ys=[...new Set(P.yr)].sort().reverse();fill($('kyr'),`<option value="">Alle år</option>`+ys.map(y=>`<option value="${y}">Reindriftsåret ${kyear(y)}</option>`).join(''));$('kyr').parentNode.hidden=ys.length<2}
   const sig=[$('kyr').value,$('ktid').value].join();
   if(sig!==K.sig){K.sig=sig;K.fld=new Map;K.ref=null;K.tap=null;const[y,t]=sig.split(','),ms=TIDER.find(x=>x[0]===t).slice(2),s=[],A=K.area,ro=$('kro').checked;
@@ -771,7 +801,7 @@ function drawSpor(){
     $('krow').hidden=!rest.size;$('krot').textContent=`Ta med ${rest.size} ${rest.size===1?'bjelle':'bjeller'} som har ligget helt i ro i fem døgn eller mer`;
     $('kean').textContent=A?'Fjern avgrensningen':'Bruk bare området som vises';$('ketxt').textContent=A?`Kartet er avgrenset til området du valgte. ${nb(out)} ${out===1?'posisjon':'posisjoner'} utenfor er ikke med.`:'Vil du ha med bare ett område, flytter du kartet dit og trykker på knappen. Valget lagres bare på denne enheten.';
     K.sel=Uint32Array.from(s);K.cell=cells(P,s);let h=0,n=0,a=1/0,z=0;const bs=new Set;for(const j of s){n+=num(j);h+=w[j];bs.add(P.i[j]);if(P.t[j]<a)a=Math.max(from,P.t[j]);if(P.t[j]>z)z=P.t[j]}
-    K.sum=h;K.from=from;if(s.length)K.k=0;const dt=x=>short(iso(x*1000)),half=h&&field(1e3)?.half;$('kinfo').textContent=s.length?`${nb(n)} ${n===1?'posisjon':'posisjoner'} fra ${bs.size} ${bs.size===1?'bjelle':'bjeller'}, ${dt(a)} til ${dt(z)}. Til sammen ${dd(h)} dyredøgn.${h?'':' Det trengs minst to posisjoner fra samme bjelle for å regne ut opphold.'}${half?` Halve tiden var dyrene innenfor omtrent ${half<1?'1':nb(+half.toPrecision(2))} km².`:''}`:rest.size?'Alle bjellene i dette utvalget har ligget i ro. Kryss av under for å ta dem med.':'Ingen posisjoner i dette utvalget.';
+    K.sum=h;K.from=from;if(s.length)K.k=0;const dt=x=>short(iso(x*1000)),half=h&&field(1e3)?.half;$('kinfo').textContent=s.length?`${nb(n)} ${n===1?'posisjon':'posisjoner'} fra ${bs.size} ${bs.size===1?'bjelle':'bjeller'}, ${dt(a)} til ${dt(z)}. Til sammen ${dd(h)} dyredøgn.${h?'':' Det trengs minst to posisjoner fra samme bjelle for å regne ut opphold.'}${half?` Halve tiden var dyrene innenfor omtrent ${half<1?'1':nb(+half.toPrecision(2))} km².`:''}`:rest.size?'Alle bjellene i dette utvalget har ligget i ro. Kryss av under for å ta dem med.':has?'Ingen posisjoner i dette utvalget.':'';
     const by=new Map;for(const j of s){const m=P.mo[j],q=by.get(m)||by.set(m,{h:0,b:new Set,n:0}).get(m);q.h+=w[j];q.b.add(P.i[j]);q.n+=num(j)}
     fill($('ktab'),`<table><thead><tr><th>Måned</th><th>Dyredøgn</th><th>Bjeller</th><th>Posisjoner</th></tr></thead><tbody>${[4,5,6,7,8,9,10,11,12,1,2,3].filter(m=>by.has(m)).map(m=>{const q=by.get(m);return`<tr><th>${TIDER.find(x=>x[0]===String(m))[1]}</th><td>${dd(q.h)}</td><td>${q.b.size}</td><td>${nb(q.n)}</td></tr>`}).join('')}</tbody></table>`)}
   if(!K.k)fit();paint();
@@ -780,7 +810,8 @@ function drawSpor(){
    'tett' går nær der dyrene var det meste av tiden, og 'alt' tar med alle posisjonene. */
 function fit(how){
   let C=K.cell.w.length?K.cell:{X:K.P.X,Y:K.P.Y,w:K.P.w};const r=$('kart').getBoundingClientRect(),W=r.width||340,H=r.height||340;
-  if(!K.cell.w.length&&K.area){const A=K.area;K.cx=(A[0]+A[2])/2;K.cy=(A[1]+A[3])/2;K.k=lim(W/(A[2]-A[0]));return}
+  if(!K.P.t.length){const l=K.names.flatMap(f=>f.pts);C={X:l.map(p=>p.x),Y:l.map(p=>p.y),w:l.map(()=>1)}}
+  else if(!K.cell.w.length&&K.area){const A=K.area;K.cx=(A[0]+A[2])/2;K.cy=(A[1]+A[3])/2;K.k=lim(W/(A[2]-A[0]));return}
   const D=how==='tett'&&K.sum&&field(1e3);if(D){const i=C.w.map((w,j)=>taste(D,C.X[j],C.Y[j])>=D.th[1]?w:0);if(i.some(w=>w>0))C={X:C.X,Y:C.Y,w:i}}
   const e=how==='alt'?0:how?.05:.02,[a,b]=range(C.X,C.w,e),[c,d]=range(C.Y,C.w,e);K.cx=(a+b)/2;K.cy=(c+d)/2;K.k=lim(Math.min(W/Math.max((b-a)*1.25,28),H/Math.max((d-c)*1.25,28)));
 }
@@ -964,6 +995,7 @@ function render(){
   if(base&&(!N||N.free.length)){g.save();if(N){g.beginPath();N.free.forEach(a=>g.rect(...a));g.clip()}trace(base.grense);g.setLineDash([5,4]);g.strokeStyle=col.b;g.lineWidth=1.2;g.stroke();g.restore();
     const box=[];g.textBaseline='middle';g.lineWidth=3;g.strokeStyle=col.halo;let n=0;for(const s of base.sted){const u=sx(s.x),v=sy(s.y);if(u<0||v<0||u>W||v>H||n>40)continue;if(s.r===90&&k<1.5||s.r>90&&k<.8||s.r>6&&s.r<90&&k<1.2)continue;const f=s.r<7?14:12;g.font=`600 ${f}px "Schibsted Grotesk",sans-serif`;const l=g.measureText(s.n).width,left=u+l+8>W,r=[left?u-l-8:u-3,v-f/2-2,left?u+3:u+l+8,v+f/2+2];if(r[0]<0||N&&![[r[0],r[1]],[r[2],r[1]],[r[0],r[3]],[r[2],r[3]]].every(([a,b])=>N.free.some(f=>a>=f[0]&&a<=f[0]+f[2]&&b>=f[1]&&b<=f[1]+f[3]))||box.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]))continue;box.push(r);n++;
       const tx=left?u-l-6:u+6;if(s.r<90){g.beginPath();g.arc(u,v,2.5,0,7);g.fillStyle=col.ink;g.fill()}g.strokeText(s.n,tx,v);g.fillStyle=s.r===90?col.wet:col.ink;g.fillText(s.n,tx,v)}}
+  places(g,W,H,sx,sy);
   const real=1/Math.cos(lat(cy)*RAD),goal=W/4/k/real,p10=10**Math.floor(Math.log10(goal)),len=[5,2,1].map(x=>x*p10).find(x=>x<=goal)||p10,px=len*real*k;
   g.lineWidth=5;g.strokeStyle=col.halo;for(let r=0;r<2;r++){g.beginPath();g.moveTo(12,H-18);g.lineTo(12,H-12);g.lineTo(12+px,H-12);g.lineTo(12+px,H-18);g.stroke();g.lineWidth=2;g.strokeStyle=col.ink}
   g.font='600 13px "Schibsted Grotesk",sans-serif';g.textBaseline='alphabetic';g.lineWidth=3;g.strokeStyle=col.halo;const lt=len<1?nb(len*1000)+' m':nb(len)+' km';g.strokeText(lt,18,H-20);g.fillStyle=col.ink;g.fillText(lt,18,H-20);
@@ -975,10 +1007,11 @@ function render(){
 }
 const TAP=20;
 function here(){
-  const e=$('khere');if(!K.P)return;if(!K.tap)return void(e.textContent='Trykk på kartet for å se hvor lenge dyrene var der.');
+  const e=$('khere');if(!K.P)return;const has=K.P.t.length>0;if(!K.tap)return void(e.textContent=has?'Trykk på kartet for å se hvor lenge dyrene var der.':'Trykk på et punkt for å se navnet.');
   const P=K.P,r=TAP/K.k,bs=new Set,ms={};let h=0,a=1/0,z=0;for(const j of K.sel)if((P.X[j]-K.tap.x)**2+(P.Y[j]-K.tap.y)**2<=r*r){h+=K.w[j];bs.add(P.i[j]);ms[P.mo[j]]=(ms[P.mo[j]]||0)+K.w[j];if(P.t[j]<a)a=Math.max(K.from,P.t[j]);if(P.t[j]>z)z=P.t[j]}
   const km=r*Math.cos(lat(K.tap.y)*RAD),d=km<1?nb(Math.round(km*100)*10)+' m':nb(Math.round(km*10)/10)+' km',best=Object.entries(ms).sort((x,y)=>y[1]-x[1])[0];
-  e.textContent=bs.size?`I ringen (${d} ut fra midten): ${K.sum?(v=>v<1?'under 1':Math.round(v))(h/K.sum*100):0} % av tiden, ${bs.size} ${bs.size===1?'bjelle':'bjeller'}, mest i ${MON[best[0]-1]}. Første gang ${short(iso(a*1000))}, siste gang ${short(iso(z*1000))}.`:`Ingen posisjoner i ringen (${d} ut fra midten).`;
+  const near=S.nav?K.names.flatMap(f=>f.pts).filter(p=>p.n&&(p.x-K.tap.x)**2+(p.y-K.tap.y)**2<=r*r).slice(0,8).map(p=>p.n+(p.kind!=='character'&&p.ic?` (${p.ic})`:'')).join(', '):'';
+  e.textContent=(near?`Steder: ${near}. `:'')+(!has?near?'':'Ingen stedsnavn her.':bs.size?`I ringen (${d} ut fra midten): ${K.sum?(v=>v<1?'under 1':Math.round(v))(h/K.sum*100):0} % av tiden, ${bs.size} ${bs.size===1?'bjelle':'bjeller'}, mest i ${MON[best[0]-1]}. Første gang ${short(iso(a*1000))}, siste gang ${short(iso(z*1000))}.`:`Ingen posisjoner i ringen (${d} ut fra midten).`);
 }
 {
   const c=$('kart'),pt=new Map;let moved=0,last=null;
