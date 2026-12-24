@@ -58,7 +58,7 @@ dialog form,dialog>div{padding:18px 16px calc(28px + env(safe-area-inset-bottom)
 #install{margin-top:16px;width:calc(100% - 32px);max-width:728px}
 #save{position:sticky;bottom:0;margin:0 -16px -28px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--soft);display:grid;gap:10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two button{min-height:56px;padding-inline:6px}#unsure{background:var(--maybe);color:#11182b}button:disabled{opacity:.4}
-#picked{display:flex;gap:12px;align-items:center}#picked .pic{width:150px;height:96px;flex:none;background:var(--soft)}
+#picked{display:flex;gap:12px;align-items:center}#picked>:last-child{flex:1;overflow-wrap:anywhere}#picked .pic{width:96px;height:60px;flex:none;background:var(--soft)}
 summary{min-height:44px;font-weight:600;cursor:pointer;padding-block:10px}#clog p{border-top:2px solid var(--soft);padding-block:8px}
 #fail{background:var(--red);color:var(--bg);padding:12px 16px;font-weight:600}
 fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0;margin-bottom:6px}
@@ -166,7 +166,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
  <input id="q2" type="search" placeholder="Søk navn, eier eller snitt" aria-label="Søk merke til kalven">
  <div class="marks" id="list2"></div>
  <details id="chist"><summary>Historikk</summary><div id="clog"></div></details>
- <div id="save"><div id="picked"></div><label>Notat<input id="cnote" maxlength="200" autocomplete="off"></label>
+ <div id="save"><div class="row" style="flex-wrap:nowrap"><div id="picked" style="flex:1"></div><button type="button" id="cnoteb">+ Notat</button></div><label id="cnotel">Notat<input id="cnote" maxlength="200" autocomplete="off"></label>
  <div class="two"><button id="unsure">Lagre som usikker</button><button id="sure" class="main">Lagre som sikker</button></div></div>
 </div></dialog>
 <dialog id="edit" aria-labelledby="etitle"><form id="eform">
@@ -353,7 +353,7 @@ function drawCalf(){
   const rec=[];if(!$('q2').value)for(const e of[...X.obs.values()].flat().sort((a,b)=>b.at-a.at)){const m=e.mark&&mark(e.mark);if(m&&!rec.some(x=>keyOf(x)===keyOf(m)))rec.push(m);if(rec.length===4)break}
   fill($('recent'),rec.length?'<h3>Sist brukte merker</h3><div class="chips">'+rec.map(m=>`<button type="button" class="rec" data-id="${esc(m.id)}" aria-pressed="${!!p&&keyOf(m)===keyOf(p)}">${photos[m.photo]?`<img src="${photos[m.photo]}" alt="">`:''}<span>${esc(label(m))}${m.owner?'<br><small>'+esc(m.owner)+'</small>':''}</span></button>`).join('')+'</div>':'');
   fill($('list2'),find($('q2').value).map(m=>row(m,p&&keyOf(m)===keyOf(p))).join('')||'<p>Ingen merker passer søket.</p>');
-  fill($('picked'),p?`<span class="pic">${pic(p)}</span><span><b>${esc(label(p))}</b><br>${esc(p.owner||'Eier ikke fylt ut')}</span>`:'<span class="dim">Ingen merke valgt. Du kan lagre kalven som usikker uten merke.</span>');
+  fill($('picked'),p?`<span class="pic">${pic(p)}</span><span><b>${esc(label(p))}</b><br>${esc(p.owner||'Eier ikke fylt ut')}</span>`:'<span class="dim">Velg merke, eller lagre som usikker.</span>');
   $('sure').disabled=!p;
   const log=X.log.get(k)||[];$('chist').hidden=!log.length;
   fill($('clog'),log.map(e=>`<p><small>${esc(when(e.at))}</small><br>${esc(e.t==='obs'?says(e):(e.t==='del'?'Registrering fjernet':e.val?'Ferdig merket':'Ikke ferdig merket')+(e.by?' av '+e.by:''))}</p>`).join(''));
@@ -538,9 +538,13 @@ $('topts').onsubmit=e=>{e.preventDefault();once(async()=>{const list=i=>[...new 
   if(!sex.length||!age.length)return toast('Skriv minst ett valg i hvert felt');document.activeElement.blur();if(await add({t:'opts',sex,age,sup:X.opts.map(e=>e.id)}))toast('Valgene er lagret')})()};
 $('tcsv').onclick=()=>{const l=[...(X.rein.get(T.id)||[])].reverse();give(`telling-${day()}.csv`,'\ufeff'+[['Telling','Tid','Kjønn','Alder','Eier','Bemerkning','Telt av'],...l.map(e=>[tlabel(X.tally.get(T.id)),new Date(e.at).toLocaleString('nb-NO'),e.sex,e.age,e.owner,e.note,e.by]),['Sum',l.length]].map(x=>x.map(cell).join(';')).join('\r\n'),'text/csv')};
 function openCalf(n){
-  U.calf=n;const c=calf(n);U.base=c?c.heads.map(e=>e.id):[];U.pick=c&&!c.clash&&!c.lost?c.mark:'';$('cnote').value=c&&c.heads.length===1?c.heads[0].note:'';$('q2').value='';$('chist').open=false;
+  U.calf=n;const c=calf(n);U.base=c?c.heads.map(e=>e.id):[];U.pick=c&&!c.clash&&!c.lost?c.mark:'';$('cnote').value=c&&c.heads.length===1?c.heads[0].note:'';$('cnotel').hidden=!$('cnote').value;$('cnoteb').hidden=!$('cnotel').hidden;$('q2').value='';$('chist').open=false;
   drawCalf();$('calf').showModal();$('calf').scrollTop=0;
 }
+// Et dobbelttrykk skal ikke treffe det som dukker opp under fingeren når et vindu åpnes eller lukkes.
+let turned=-1e3;
+const turn=new MutationObserver(()=>{turned=performance.now()});document.querySelectorAll('dialog').forEach(d=>turn.observe(d,{attributes:true,attributeFilter:['open']}));
+document.addEventListener('click',e=>{if(e.detail&&performance.now()-turned<350){e.stopPropagation();e.preventDefault()}},true);
 let tt;
 function toast(t,undoFn){
   const e=$('toast');e.hidden=false;e.firstChild.textContent=t;e.lastChild.hidden=!undoFn;
@@ -561,6 +565,7 @@ const saveCalf=sure=>once(async()=>{
 $('sure').onclick=saveCalf(true);$('unsure').onclick=saveCalf(false);
 $('cdone').onclick=once(async()=>{const n=U.calf,c=calf(n),ids=await add({t:'done',round:cur,n,val:!c.done,mark:c.mark,sup:c.doneHeads});if(ids){$('calf').close();toast(`Kalv ${n} er ${c.done?'ikke lenger ferdig':'ferdig'} merket`,undo(ids))}});
 $('cdel').onclick=once(async()=>{const n=U.calf,c=calf(n),ids=await add({t:'del',round:cur,n,sup:[...c.heads.map(e=>e.id),...c.doneHeads]});if(ids){$('calf').close();toast(`Kalv ${n} er fjernet`,undo(ids))}});
+$('cnoteb').onclick=()=>{$('cnotel').hidden=false;$('cnoteb').hidden=true;$('cnote').focus()};
 $('cclose').onclick=()=>$('calf').close();$('calf').onclose=()=>{U.calf=0};
 function openEdit(id){
   const m=id?mark(id):{blank:true,no:Math.max(BLANKS,...M.map(x=>x.no))+1,name:'',owner:'',left:'',right:'',photo:''};
