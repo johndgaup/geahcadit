@@ -26,7 +26,7 @@ small,.dim{color:var(--dim);font-size:14px}
 [hidden]{display:none!important}
 .in{width:100%;max-width:760px;margin:auto;padding-inline:16px}
 header{background:var(--blue);color:#fff;padding-block:calc(14px + env(safe-area-inset-top)) 14px}
-header .in{display:flex;justify-content:space-between;align-items:end;gap:12px}
+header .in{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px}
 header p{font-size:14px;text-align:right}
 main{flex:1;overflow-y:auto}main>section{padding-block:16px 32px;display:grid;gap:16px}
 nav{display:flex;padding-bottom:env(safe-area-inset-bottom);border-top:2px solid var(--soft);background:var(--bg)}
@@ -69,7 +69,10 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0;margin-bot
 #v-telling>.row{flex-wrap:nowrap}#tname{font-size:22px}.scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:8px 6px;text-align:right;border-bottom:2px solid var(--soft)}th:first-child{text-align:left}
 .ent .chips{flex:none;flex-wrap:nowrap}.ent{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:2px solid var(--soft);padding-top:8px;overflow-wrap:anywhere}
-#hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}#hub button{min-height:92px;padding:12px;display:grid;align-content:center;gap:4px;text-align:left}#hub b{font-size:18px;overflow-wrap:anywhere}#hub span{font-size:14px;font-weight:400}
+.ico{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#hub,#hub>div{display:grid;gap:10px}#hub h2{font-size:20px;margin-top:10px}#hub>div{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}#hub>.felt{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+#hub button{min-height:68px;padding:10px 14px;display:flex;align-items:center;gap:14px;text-align:left;line-height:1.3}#hub button>span{flex:1}#hub b{display:block;font-size:18px;overflow-wrap:anywhere}#hub small{display:block;color:inherit;font-weight:400}#hub b+small+small{font-weight:600}#hub .ico{color:var(--yes)}
+#hub .felt button{min-height:136px;padding:14px 12px;flex-direction:column;align-items:stretch;gap:8px}#hub .felt b{font-size:20px}#hub .felt .ico{width:40px;height:40px}#hub .main{min-height:84px}#hub .main .ico{width:40px;height:40px;color:inherit}#hub .main b{font-size:22px}
+nav .ico{display:block;margin:0 auto 2px;width:24px;height:24px}#heim{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 16px 6px 10px;background:none;box-shadow:inset 0 0 0 2px #fff}main:focus{outline:none}
 .nfields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}.nfields:empty{display:none}.nfields .wide{grid-column:1/-1}.late{font-weight:700;color:inherit}
 #ntext{font-size:18px;resize:vertical}.file{position:relative;display:grid;place-items:center;min-height:56px;align-self:end;background:var(--soft);border-radius:10px}.file input{position:absolute;inset:0;opacity:0;margin:0;height:100%;cursor:pointer}.file:focus-within{outline:3px solid var(--maybe)}
 .two>*{min-width:0}.memo{border-top:2px solid var(--soft);padding-top:10px;display:grid;gap:8px}.memo p{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -89,17 +92,17 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 #nmorebox:not([hidden]){display:grid;gap:10px}.scroll{overflow-x:auto}#lpw{font-size:20px;letter-spacing:.04em}
 ::placeholder{color:var(--dim);opacity:1}
 :root[data-theme=light]{--dim:#353f58}:where(:root[data-theme=light]) button:where(:not(.main,.bad,nav *,#toast *)){box-shadow:inset 0 0 0 2px var(--dim)}
-@media(max-width:360px){h1{font-size:26px}header{padding-block:calc(8px + env(safe-area-inset-top)) 8px}#hub{grid-template-columns:repeat(2,minmax(0,1fr))}#hub b{font-size:16px}#filter{gap:6px}#filter button{flex:1 1 auto;padding-inline:6px;font-size:14px}}
 #kbox{position:relative}#kart{display:block;width:100%;height:min(58vh,520px);border-radius:12px;touch-action:none;cursor:grab;background:var(--soft)}@media(min-width:700px) and (min-height:700px){#kart{height:66vh}}@media(min-width:900px){#kbox{width:min(1200px,100vw - 60px);margin-left:calc(50% - min(1200px,100vw - 60px)/2)}}@media(max-height:480px){#kart{height:48vh}}#kbtn{position:absolute;right:8px;top:8px;display:grid;gap:8px}#kbtn button{min-width:48px;padding:6px 10px;background:var(--bg);box-shadow:0 0 0 2px var(--dim)}
+@media(max-width:360px){h1{font-size:26px}header{padding-block:calc(8px + env(safe-area-inset-top)) 8px}#hub .felt b{font-size:18px}#filter{gap:6px}#filter button{flex:1 1 auto;padding-inline:6px;font-size:14px}}
 #kkilde{position:absolute;right:0;bottom:0;padding:5px 9px;font-size:12px;font-weight:600;color:var(--ink);background:var(--bg);border-radius:12px 0 12px 0}#kjobb{display:grid;gap:8px}#kjobb progress{width:100%;height:12px;accent-color:var(--yes)}
 #siidas{display:grid;gap:8px}.fold{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;text-align:left;min-height:68px;font-weight:400;overflow-wrap:anywhere}.fold svg{width:40px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round}.fold b{display:block;font-size:18px}.fold small{color:inherit}
 #sid2{flex-wrap:nowrap;overflow-x:auto;padding-block:3px;margin-block:-3px}#sid2 button{flex:none;max-width:75%;overflow-wrap:anywhere}.sii{font-weight:600}#sparts,#sdelbox,#fother,#plist{display:grid;gap:10px}#sparts:empty{display:none}#sdelbox,#fother{border-top:2px solid var(--soft);padding-top:14px}
 #kstyr{width:100%;min-height:48px;margin:0;padding:0;accent-color:var(--yes)}#kleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-variant-numeric:tabular-nums}#kleg:empty{display:none}#kleg i{display:inline-block;width:18px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}#kleg span:first-child{flex-basis:100%;font-weight:600}
 .ent>button{flex:none}.big #kbtn button{min-width:60px}
 </style></head><body>
-<header><div class="in"><h1>Marbolon</h1><p><b id="rname"></b><br><span id="sync" role="status">Åpner …</span></p></div></header>
+<header><div class="in"><h1>Marbolon</h1><button type="button" id="heim" aria-label="Tilbake til Hjem" hidden></button><p><b id="rname"></b><br><span id="sync" role="status">Åpner …</span></p></div></header>
 <div id="fail" role="alert" hidden></div>
-<main>
+<main tabindex="-1">
 <p id="install" class="warn in" hidden></p>
 <section id="v-hjem" class="in"><input id="hq" type="search" autocomplete="off" placeholder="Finn kalv, merke eller notat" aria-label="Søk i alt"><div id="hres" class="marks" hidden></div><div id="hub"></div></section>
 <section id="v-logg" class="in" hidden>
@@ -438,17 +441,32 @@ const U={view:'hjem',filter:'alle',calf:0,pick:'',edit:null,photo:'',busy:false,
 const VIEWS=[['hjem','Hjem','Hjem'],['notater','Daglig drift','Drift'],['kalver','Geahcadit','Geahcadit'],['telling','Telling','Telling'],['merker','Merker','Merker'],['oppgaver','Oppgaver',''],['tap','Tap og rovdyr',''],['slakt','Slakt og salg',''],
   ['flytting','Flytting og beite',''],['helse','Fôring og helse',''],['utgifter','Utstyr og utgifter',''],['spor','Oppholds\u00adkart',''],['oversikt','Kalver per merke',''],['aar','Årsopp\u00adsummering',''],['deling','Del og sikkerhets\u00adkopi',''],['valg','Innstillinger','']];
 const year=(l,k)=>{const y=season(day());return`${nb(memos(l).filter(m=>season(m.date)===y).filter(m=>!LOGS[l].apart?.includes(m.cat)&&m.f.tilstand!=='Skadet').reduce((a,m)=>a+(num(m.f[k])||0),0))} ${k==='belop'?'kr':'dyr'} i ${y}`};
-const latest=(l,none)=>{const m=memos(l)[0];return m?'Sist '+short(m.date):none};
-// Linjen under hvert navn på startsiden.
+const latest=l=>{const m=memos(l)[0];return m?'Sist '+short(m.date):''};
+// Startsiden: [gruppe, forklaring, status]. Rekkefølgen her er rekkefølgen på siden, og gruppe 0 har de store flisene.
+const GROUPS=['Ute i felt','Flokken','Økonomi og planer','Telefonen'];
 const INFO={
-  aar:()=>'Tall til Melding om reindrift',notater:()=>{const n=memos('notater').filter(m=>m.date===day()).length;return n?`${n} notat${n>1?'er':''} i dag`:'Skriv dagens notat'},
-  kalver:()=>{const c=calves(),x=c.filter(k=>k.clash||k.own||k.lost).length;return`${c.length} av ${round().max} registrert${x?`, ${x} må sjekkes`:''}`},
-  telling:()=>{const t=X.tally.get(T.id);return t?`${tlabel(t)}: ${(X.rein.get(T.id)||[]).length} dyr`:'Tell rein i gjerdet'},
-  merker:()=>{const n=marks().filter(m=>m.name||m.photo).length;return n?`${n} fylt ut${SI.size>1?` i ${SI.size} siidaer`:''}`:'Ingen fylt ut ennå'},
-  oppgaver:()=>{const l=memos('oppgaver').filter(m=>!m.f.ferdig),o=l.filter(m=>m.date&&m.date<day()).length;return l.length?`${l.length} igjen${o?`, ${o} over fristen`:''}`:'Ingen oppgaver igjen'},
-  tap:()=>year('tap','antall'),slakt:()=>year('slakt','antall'),utgifter:()=>year('utgifter','belop'),
-  flytting:()=>latest('flytting','Hvor flokken er, og beitet'),helse:()=>latest('helse','Fôr, sykdom og medisin'),
-  spor:()=>'Hvor dyr med bjelle har vært',oversikt:()=>'Liste og Excel-fil',valg:()=>'Hansker, skjerm og runder',deling:()=>S.backup?'Sikkerhetskopi: '+when(S.backup):'Ingen sikkerhetskopi ennå'};
+  kalver:[0,'Hvem eier kalven?',()=>{const c=calves(),x=c.filter(k=>k.clash||k.own||k.lost).length;return`${c.length} av ${round().max} registrert${x?`, ${x} må sjekkes`:''}`}],
+  telling:[0,'Tell rein i gjerdet',()=>{const t=X.tally.get(T.id);return t?`${tlabel(t)}: ${(X.rein.get(T.id)||[]).length} dyr`:''}],
+  merker:[0,'Øremerker og siidaer',()=>{const n=marks().filter(m=>m.name||m.photo).length;return n?`${n} fylt ut${SI.size>1?` i ${SI.size} siidaer`:''}`:'Ingen fylt ut ennå'}],
+  notater:[0,'Notater, timer og bilder',()=>{const n=memos('notater').filter(m=>m.date===day()).length;return n?`${n} notat${n>1?'er':''} i dag`:''}],
+  oversikt:[1,'Liste over hvem som eier kalvene, og Excel-fil'],spor:[1,'Hvor dyr med bjelle har vært'],
+  flytting:[1,'Hvor flokken er, og beitet',()=>latest('flytting')],helse:[1,'Fôr, sykdom og medisin',()=>latest('helse')],
+  tap:[1,'Døde, skadde og savnede dyr',()=>year('tap','antall')],slakt:[1,'Slakt, livdyr og salg',()=>year('slakt','antall')],
+  oppgaver:[2,'Det som skal gjøres, og frister',()=>{const l=memos('oppgaver').filter(m=>!m.f.ferdig),o=l.filter(m=>m.date&&m.date<day()).length;return l.length?`${l.length} igjen${o?`, ${o} over fristen`:''}`:'Ingen oppgaver igjen'}],
+  utgifter:[2,'Kjøp, service og kvitteringer',()=>year('utgifter','belop')],aar:[2,'Tall til Melding om reindrift'],
+  deling:[3,'Send til andre, og ta vare på alt',()=>S.backup?'Sikkerhetskopi: '+when(S.backup):'Ingen sikkerhetskopi ennå'],valg:[3,'Hansker, skjerm og runder']};
+const ICO={hjem:'M4 11l8-7 8 7v9h-5v-6H9v6H4Z',kalver:'M4 4h8l9 9-8 8-9-9ZM8.5 8.5h.01',telling:'M6 5v14M10 5v14M14 5v14M18 5v14M3 16 21 8',merker:'M10 21C3 17 2 9 5 3c5 3 8 11 5 18ZM14 21c7-4 8-12 5-18-5 3-8 11-5 18Z',notater:'M5 3h14v18H5ZM9 8h6M9 12h6M9 16h3',
+  oversikt:'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',spor:'M12 21c-5-6-7-8-7-11a7 7 0 0 1 14 0c0 3-2 5-7 11ZM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',flytting:'M3 12h17M14 6l6 6-6 6',helse:'M9 4h6v5h5v6h-5v5H9v-5H4V9h5Z',tap:'M12 4 2.5 20h19ZM12 10v4M12 17h.01',
+  slakt:'M2 6h12v11H2ZM14 10h4l4 4v3h-8M6 17v3M18 17v3',oppgaver:'M4 4h16v16H4ZM8 12l3 3 5-6',utgifter:'M3 8h18v12H3ZM3 8l13-4v4M16 14h1',aar:'M3 20h18M7 20v-7M12 20V5M17 20V10',deling:'M12 15V3M8 7l4-4 4 4M5 12v9h14v-9',valg:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
+  fram:'M7 4l13 8-13 8Z',heim:'M15 5l-7 7 7 7'};
+const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>`;
+const flis=(k,i,t,a,b,c='')=>`<button data-v="${k}"${c}>${ico(i)}<span><b>${t}</b><small>${esc(a)}</small>${b?`<small>${esc(b)}</small>`:''}</span></button>`;
+// Det som er i gang: siste runde eller telling med noe nytt den siste uken. En runde der alle numre er registrert, er ferdig.
+function going(){
+  const c=calves(),t=X.tally.get(T.id),at=l=>Math.max(0,...l.map(e=>e.at)),k=c.length<round().max?at(c.flatMap(x=>x.heads)):0,n=t?at([t,...(X.rein.get(T.id)||[])]):0;
+  if(Math.max(k,n)<Date.now()-6048e5)return'';
+  return n>k?flis('telling','fram','Fortsett tellingen',INFO.telling[2](),'',' class="main"'):flis('kalver','fram','Fortsett Geahcadit',round().name+': '+INFO.kalver[2](),'',' class="main"');
+}
 const FIL=[['alle','Alle'],['igjen','Gjenstår'],['usikre','Usikre'],['registrert','Registrert']];
 const PC=location.protocol==='file:';
 function status(){$('sync').textContent=(lock&&!lock.released?'Skjermen holdes på. ':'')+(PC?'PC-versjon':ready?noMap?'Klar uten nett, men kartet mangler':'Klar uten nett':'Ikke klar uten nett')}
@@ -456,10 +474,9 @@ function draw(){
   refresh();
   const r=round(),max=r.max,nn=fresh2(),due=nn>0&&(nn>=100||Date.now()-(S.backup||[...E.values()].reduce((a,e)=>e.dev===dev&&e.at>9?Math.min(a,e.at):a,1/0))>6048e5);status();
   $('rname').textContent=r.name;
-  const on=VIEWS.find(v=>v[0]===U.view)[2]?U.view:'hjem';
-  fill($('nav'),VIEWS.filter(v=>v[2]).map(([k,,t])=>`<button data-v="${k}"${k===on?' aria-current="page"':''}>${t}</button>`).join(''));
-  if(U.view==='hjem')drawFind();
-  if(U.view==='hjem')fill($('hub'),VIEWS.slice(1).map(([k,t])=>`<button data-v="${k}"><b>${t}${k==='deling'&&due?' •':''}</b><span>${esc(INFO[k]())}</span></button>`).join(''));
+  const start=U.view==='hjem';document.querySelector('h1').hidden=!start;$('heim').hidden=start;document.querySelector('main').setAttribute('aria-label',VIEWS.find(v=>v[0]===U.view)[1]);
+  fill($('nav'),VIEWS.filter(v=>v[2]).map(([k,,t])=>`<button data-v="${k}"${k===U.view?' aria-current="page"':''}>${ico(k)}${t}</button>`).join(''));
+  if(start){drawFind();fill($('hub'),going()+GROUPS.map((g,i)=>`<h2 id="hg${i}">${g}</h2><div role="group" aria-labelledby="hg${i}"${i?'':' class="felt"'}>${Object.keys(INFO).filter(k=>INFO[k][0]===i).map(k=>flis(k,k,VIEWS.find(v=>v[0]===k)[1]+(k==='deling'&&due?' •':''),INFO[k][1],INFO[k][2]?.())).join('')}</div>`).join(''))}
   const sec='v-'+(LOGS[U.view]?'logg':U.view);document.querySelectorAll('main>section').forEach(x=>x.hidden=x.id!==sec);
   fill($('filter'),FIL.map(([k,t])=>`<button data-f="${k}" aria-pressed="${k===U.filter}">${t}</button>`).join(''));
   const g=$('grid');
@@ -1469,10 +1486,11 @@ $('csv').onclick=()=>give(`geahcadit-${day()}.csv`,'\ufeff'+[['Kalv','Status','M
 $('copy').onclick=async()=>{const t=round().name+'\n'+groups().map(g=>`${g.title}${g.o===2?' ('+g.sub+')':''}: ${g.list.map(x=>x.n+(x.sure?'':'?')).join(', ')}`).join('\n');
   try{await navigator.clipboard.writeText(t);toast('Listen er kopiert')}catch{toast('Kunne ikke kopiere listen')}};
 
-const show=v=>{if(LOGS[v]&&(v!==LOG||U.view!==v)){if(dt)keep();openLog(v)}if(v!=='spor')mapOff();U.view=v;U.sid='';if(v!=='merker')$('q1').value='';draw();document.querySelector('main').scrollTop=0;if(v==='spor')openSpor();S.view=v;S.seen=Date.now();save([['meta','set',S]])};
+const show=v=>{if(LOGS[v]&&(v!==LOG||U.view!==v)){if(dt)keep();openLog(v)}if(v!=='spor')mapOff();U.view=v;U.sid='';if(v!=='merker')$('q1').value='';draw();const m=document.querySelector('main');m.scrollTop=0;m.focus({preventScroll:true});if(v==='spor')openSpor();S.view=v;S.seen=Date.now();save([['meta','set',S]])};
 // Tilbake-knappen på telefonen går til startsiden i stedet for ut av appen.
 const goTo=v=>{if(v!=='hjem'&&!history.state)history.pushState(1,'');show(v)};
 onpopstate=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();if(U.view!=='hjem')history.pushState(1,'');return}if(U.view==='merker'&&U.sid){history.pushState(1,'');return toSiida('')}if(U.view!=='hjem')show('hjem')};
+$('heim').innerHTML=ico('heim')+'Hjem';$('heim').onclick=()=>$('nav').querySelector('[data-v=hjem]').click();
 $('nav').onclick=$('hub').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v){if(v==='hjem')$('hq').value='';goTo(v)}};
 $('hq').oninput=drawFind;
 $('hres').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{n,id,log}=b.dataset;if(n)return openCalf(+n);if(id)return openEdit(id);
