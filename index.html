@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="nb"><head><meta charset="utf-8"><title>Geahcadit</title>
+<html lang="nb"><head><meta charset="utf-8"><!-- Nettleseren stopper alle forsøk på å sende data til andre nettsteder. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Geahcadit</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#173f94"><meta name="apple-mobile-web-app-title" content="Geahcadit">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -106,6 +108,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
  <h2>Del mellom telefoner</h2>
  <p class="dim">Send alt du har registrert til en annen telefon. Den som får filen, åpner den her, og listene slås sammen. Alle observasjoner blir med, og har dere sett ulikt merke på samme kalv, må kalven sjekkes.</p>
  <p class="dim"><b>Før dere starter:</b> La én person fylle ut merkene og starte runden, og send filen til de andre.</p>
+ <p class="warn">Filene inneholder merker og navn. Send dem bare direkte til folk som skal ha dem, ikke i åpne grupper.</p>
  <div class="row"><button class="main" id="send">Send registreringer</button><button type="button" id="recv">Hent fra fil</button><input id="file" type="file" hidden aria-label="Velg fil med registreringer"></div>
  <h2>Runde</h2>
  <label>Vis runde<select id="round"></select></label>

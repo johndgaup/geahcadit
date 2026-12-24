@@ -1,0 +1,6 @@
+# Filer eksportert fra appen kan inneholde merker og navn
+geahcadit-*.txt
+*.csv
+*.jpg
+*.jpeg
+*.heic
