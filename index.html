@@ -67,7 +67,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0;margin-bot
 #tadd{min-height:76px;font-size:22px;position:sticky;bottom:12px;overflow-wrap:anywhere;box-shadow:0 0 0 12px var(--bg)}
 #v-telling>.row{flex-wrap:nowrap}#tname{font-size:22px}.scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:8px 6px;text-align:right;border-bottom:2px solid var(--soft)}th:first-child{text-align:left}
-.ent{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:2px solid var(--soft);padding-top:8px;overflow-wrap:anywhere}
+.ent .chips{flex:none;flex-wrap:nowrap}.ent{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:2px solid var(--soft);padding-top:8px;overflow-wrap:anywhere}
 .warn{background:var(--maybe);color:#11182b;border-radius:10px;padding:10px 12px}
 </style></head><body>
 <header><div class="in"><h1>Geahcadit</h1><p><b id="rname"></b><br><span id="sync" role="status">Åpner …</span></p></div></header>
@@ -86,10 +86,11 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
  <fieldset><legend>Alder</legend><div class="chips" id="tage"></div></fieldset>
  <div class="marks"><label>Hvem sitt dyr<select id="towner"></select></label><input id="tother" maxlength="60" placeholder="Skriv navnet på eieren" aria-label="Annen eier" autocomplete="off" hidden><div class="chips" id="tquick"></div></div>
  <label>Bemerkning<input id="tnote" maxlength="200" autocomplete="off"></label>
+ <button type="button" id="tstop" hidden>Avbryt rettelsen</button>
  <button class="main" id="tadd"></button>
  <div id="tsum" class="scroll"></div>
  <div id="town" class="scroll"></div>
- <h3 id="tlogh">Sist telt</h3><div id="tlog" class="marks"></div>
+ <h3 id="tlogh">Sist telt</h3><div id="tlog" class="marks"></div><button type="button" id="tmore">Vis flere</button>
  <h3>Tellinger</h3>
  <label id="tpickrow">Vis telling<select id="tpick"></select></label>
  <form id="tnew" class="marks"><label>Start ny telling<input id="tnewname" maxlength="60" placeholder="F.eks. gjerde og dato"></label><button>Start ny telling</button></form>
@@ -149,7 +150,7 @@ const BLANKS=12,FIRST='prove',FIRSTNAME='Prøverunde',STORES=['events','photos',
    hvilke eldre den erstatter. Å slå sammen to telefoner er derfor bare å samle alle hendelsene.
    Typer: obs (kalv sett), del (registrering fjernet), done (ferdig merket), mark, round, undo.
    Telling i gjerdet: tally (en telling), rein (ett dyr telt), opts (valg for kjønn og alder). */
-let E=new Map,photos={},me='',dev='',cur=FIRST,idb=null,ready=false,X;
+let E=new Map,photos={},me='',dev='',cur=FIRST,idb=null,ready=false,X,X0;
 
 const open=()=>new Promise((ok,no)=>{const q=indexedDB.open('geahcadit',2);
   q.onupgradeneeded=()=>{const d=q.result;[...STORES,'docs'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n)})};
@@ -182,10 +183,12 @@ const undo=ids=>()=>add({t:'undo',sup:ids});
 
 // Regner ut dagens tilstand fra hendelsene.
 const push=(m,k,v)=>m.has(k)?m.get(k).push(v):m.set(k,[v]);
+const scope=e=>e.n?'c|'+e.round+'|'+e.n:e.t==='mark'?'m|'+e.mark:e.t==='round'?'r|'+e.round:e.t;
 function index(){
   const gone=new Set,sup=new Set,live=[];
   for(const e of E.values())if(e.t==='undo')e.sup.forEach(i=>gone.add(i));
-  for(const e of E.values())if(e.t!=='undo'&&!gone.has(e.id)){live.push(e);e.sup.forEach(i=>sup.add(i))}
+  for(const e of E.values())if(e.t!=='undo'&&!gone.has(e.id)){live.push(e);for(const i of e.sup){const o=E.get(i);if(o&&scope(o)===scope(e))sup.add(i)}}
+  X0={gone,sup};
   live.sort((a,b)=>b.at-a.at||(a.id<b.id?1:-1));
   X={rein:new Map,tally:new Map,opts:[],obs:new Map,done:new Map,mark:new Map,round:new Map,log:new Map};
   for(const e of live){
@@ -226,8 +229,8 @@ const rid=name=>{const k=name.normalize('NFC').trim().toLowerCase().replace(/\s+
 function calf(n){
   const k=cur+'|'+n,h=X.obs.get(k),d=X.done.get(k)||[];if(!h)return null;
   const known=h.filter(e=>e.mark),keys=new Set(known.map(e=>keyOf(mark(e.mark))||e.mark)),best=known.find(e=>e.sure)||known[0]||h[0];
-  const clash=keys.size>1;
-  return{n,heads:h,mark:best.mark,clash,sure:!clash&&!!best.mark&&known.some(e=>e.sure),done:d.some(e=>e.val),doneHeads:d.map(e=>e.id),notes:h.filter(e=>e.note)};
+  const clash=keys.size>1,bm=mark(best.mark),own=!clash&&!!bm?.clash;
+  return{n,heads:h,mark:best.mark,clash,own,sure:!clash&&!own&&!!best.mark&&known.some(e=>e.sure),done:d.some(e=>e.val&&(e.mark===undefined||keyOf(mark(e.mark))===keyOf(bm))),doneHeads:d.map(e=>e.id),notes:h.filter(e=>e.note)};
 }
 const EARS='<svg viewBox="0 0 140 100" aria-hidden="true"><path d="M50 92C18 76 8 34 22 8c26 14 42 48 28 84ZM90 92c32-16 42-58 28-84-26 14-42 48-28 84Z"/></svg>';
 const pic=m=>EARS+(photos[m?.photo]?`<img src="${photos[m.photo]}" alt="">`:'');
@@ -273,9 +276,9 @@ function draw(){
 const calves=()=>Array.from({length:round().max},(_,i)=>calf(i+1)).filter(Boolean);
 function groups(){
   const by=new Map;
-  for(const c of calves())push(by,c.clash?'!':!c.mark?'?':keyOf(mark(c.mark))||c.mark,c);
+  for(const c of calves())push(by,c.clash?'!':c.own?'%':!c.mark?'?':keyOf(mark(c.mark))||c.mark,c);
   return[...by].map(([k,list])=>{const m=mark(list[0].mark);
-    return k==='!'?{o:0,title:'Må sjekkes på nytt',sub:'Sett med ulike merker',list}:k==='?'?{o:1,title:'Ukjent merke',sub:'Sett, men merket er ikke lest',list}:{o:2,title:label(m),sub:m?.owner||'Eier ikke fylt ut',list}})
+    return k==='!'?{o:0,title:'Må sjekkes på nytt',sub:'Sett med ulike merker',list}:k==='%'?{o:0,title:'Eieren må avklares',sub:'Merket er fylt ut ulikt på to telefoner. Åpne Merker og lagre det riktige.',list}:k==='?'?{o:1,title:'Ukjent merke',sub:'Sett, men merket er ikke lest',list}:{o:2,title:label(m),sub:m?.owner||'Eier ikke fylt ut',list}})
     .sort((a,b)=>a.o-b.o||b.list.length-a.list.length);
 }
 const says=e=>`${e.mark?label(mark(e.mark)):'Ukjent merke'}, ${e.sure?'sikker':'usikker'}${e.by?', sett av '+e.by:''}${e.note?'. '+e.note:''}`;
@@ -283,7 +286,7 @@ function drawCalf(){
   const c=calf(U.calf),k=cur+'|'+U.calf,p=U.pick&&mark(U.pick);
   $('ctitle').textContent='Kalv '+U.calf;
   $('cnow').textContent=!c?'Ikke registrert ennå.':c.clash?'':c.heads.map(says).join(' · ')+(c.done?'. Ferdig merket.':'');
-  $('calt').hidden=!c?.clash;if(c?.clash)fill($('calt'),'<b>Sett med ulike merker. Sjekk kalven på nytt.</b>'+c.heads.map(e=>`<br>${esc(says(e))}`).join(''));
+  $('calt').hidden=!c?.clash&&!c?.own;if(c?.own)fill($('calt'),'<b>Merket er fylt ut med ulike eiere.</b><br>Åpne Merker og lagre det riktige, så blir kalven sikker igjen.');if(c?.clash)fill($('calt'),'<b>Sett med ulike merker. Sjekk kalven på nytt.</b>'+c.heads.map(e=>`<br>${esc(says(e))}`).join(''));
   $('cact').hidden=!c;$('cdone').textContent=c?.done?'Angre ferdig merket':'Ferdig merket';$('cdone').disabled=!!c&&!c.done&&!c.sure;
   fill($('list2'),find($('q2').value).map(m=>row(m,p&&keyOf(m)===keyOf(p))).join('')||'<p>Ingen merker passer søket.</p>');
   fill($('picked'),p?`<span class="pic">${pic(p)}</span><span><b>${esc(label(p))}</b><br>${esc(p.owner||'Eier ikke fylt ut')}</span>`:'<span class="dim">Ingen merke valgt. Du kan lagre kalven som usikker uten merke.</span>');
@@ -292,7 +295,7 @@ function drawCalf(){
   fill($('clog'),log.map(e=>`<p><small>${esc(when(e.at))}</small><br>${esc(e.t==='obs'?says(e):(e.t==='del'?'Registrering fjernet':e.val?'Ferdig merket':'Ikke ferdig merket')+(e.by?' av '+e.by:''))}</p>`).join(''));
 }
 // Telling av flokken i gjerdet.
-const T={id:'',sex:'',age:'',owner:'',other:false},OPT={sex:['Simle','Okse','Kastrat','Ukjent'],age:['Kalv','1 år','2 år','3 år eller eldre','Ukjent']};
+const T={id:'',sex:'',age:'',owner:'',other:false,show:8,fix:''},OPT={sex:['Simle','Okse','Kastrat','Ukjent'],age:['Kalv','1 år','2 år','3 år eller eldre','Ukjent']};
 const opts=()=>X.opts[0]||OPT;
 const tallies=()=>[...X.tally.values()].sort((a,b)=>b.at-a.at);
 const tlabel=t=>t.name+(tallies().some(x=>x!==t&&x.name===t.name)?` (${t.by||'telefon '+t.dev.slice(-3)})`:'');
@@ -305,8 +308,8 @@ function drawTally(){
   $('tname').textContent=t?tlabel(t):'Tell rein';$('ttotal').textContent=sum;
   const who=new Map;for(const e of l){const k=e.by||'Telefon '+e.dev.slice(-3);who.set(k,(who.get(k)||0)+1)}
   $('tby').textContent=who.size>1?[...who].map(([k,n])=>`${k}: ${n}`).join(', '):t?'Dyr telt i alt':'Velg kjønn og alder, og trykk på knappen for hvert dyr';
-  const used=uniq(l.map(e=>e.owner)),all=uniq([...M.map(m=>m.owner),...used,...[...X.rein.values()].flat().map(e=>e.owner)]).sort((a,b)=>a.localeCompare(b,'nb'));
-  if(T.owner&&!all.includes(T.owner))T.owner=all.find(o=>o.toLowerCase()===T.owner.toLowerCase())||'';
+  const used=uniq(l.map(e=>e.owner)),all=uniq([...M.map(m=>m.owner),...used,...[...X.rein.values()].flat().map(e=>e.owner),T.owner]).sort((a,b)=>a.localeCompare(b,'nb'));
+  if(T.owner)T.owner=all.find(o=>o.toLowerCase()===T.owner.toLowerCase());
   fill($('towner'),'<option value="">Ukjent eier</option>'+all.map(o=>`<option value="o${esc(o)}">${esc(o)}</option>`).join('')+'<option value="+">Annen eier …</option>');
   $('towner').value=T.other?'+':T.owner?'o'+T.owner:'';$('tother').hidden=!T.other;
   fill($('tquick'),used.slice(0,5).map(o=>`<button type="button" data-o="${esc(o)}" aria-pressed="${!T.other&&o.toLowerCase()===T.owner.toLowerCase()}">${esc(o)}</button>`).join(''));
@@ -315,35 +318,47 @@ function drawTally(){
   fill($('tsum'),!l.length?'':`<table><thead><tr><th>Alder</th>${sexes.map(x=>`<th>${esc(x)}</th>`).join('')}<th>Sum</th></tr></thead><tbody>${ages.map(a=>`<tr><th>${esc(a)}</th>${sexes.map(x=>`<td>${l.filter(e=>e.age===a&&e.sex===x).length||'–'}</td>`).join('')}<td><b>${l.filter(e=>e.age===a).length}</b></td></tr>`).join('')}<tr><th>Sum</th>${sexes.map(x=>`<td><b>${l.filter(e=>e.sex===x).length}</b></td>`).join('')}<td><b>${sum}</b></td></tr></tbody></table>`);
   const own=[...used,...(l.some(e=>!e.owner)?['']:[])].map(o=>[o,l.filter(e=>e.owner.toLowerCase()===o.toLowerCase()).length]).sort((a,b)=>!a[0]-!b[0]||b[1]-a[1]);
   fill($('town'),used.length?`<table><thead><tr><th>Eier</th><th>Dyr</th></tr></thead><tbody>${own.map(([o,n])=>`<tr><th>${esc(o||'Ukjent eier')}</th><td><b>${n}</b></td></tr>`).join('')}</tbody></table>`:'');
-  const last=l.slice(0,8),noted=l.slice(8).filter(e=>e.note);
+  if(T.fix&&!l.some(e=>e.id===T.fix))T.fix='';$('tstop').hidden=!T.fix;if(T.fix)$('tadd').textContent=$('tadd').textContent.replace('Tell ','Lagre rettelse: ');
+  $('tmore').hidden=l.length<=T.show;
   $('tlogh').hidden=!l.length;
-  fill($('tlog'),[...last,...noted].map(e=>`<div class="ent"><span><b>${esc(kind(e))}</b>${e.note?'<br>'+esc(e.note):''}<br><small>${esc(when(e.at))}${e.by?', '+esc(e.by):''}</small></span><button type="button" data-id="${esc(e.id)}">Fjern</button></div>`).join('')+(l.length>8?`<small>Viser de 8 siste${noted.length?' og eldre med bemerkning':''}.</small>`:''));
+  fill($('tlog'),l.slice(0,T.show).map(e=>`<div class="ent"><span><b>${esc(kind(e))}</b>${e.note?'<br>'+esc(e.note):''}<br><small>${esc(when(e.at))}${e.by?', '+esc(e.by):''}</small></span><span class="chips"><button type="button" data-fix="${esc(e.id)}">Rett</button><button type="button" data-id="${esc(e.id)}">Fjern</button></span></div>`).join(''));
   const ts=tallies();$('tpickrow').hidden=!ts.length;$('tcsv').hidden=!l.length;
-  fill($('tpick'),(t?'':'<option value="">Velg telling</option>')+ts.map(x=>`<option value="${esc(x.tally)}">${esc(tlabel(x))}</option>`).join(''));$('tpick').value=t?T.id:'';
+  fill($('tpick'),(t?'':'<option value="">Velg telling</option>')+ts.map(x=>`<option value="${esc(x.tally)}">${esc(tlabel(x))}: ${(X.rein.get(x.tally)||[]).length} dyr</option>`).join(''));$('tpick').value=t?T.id:'';
   if(!$('topts').contains(document.activeElement)){$('osex').value=o.sex.join(', ');$('oage').value=o.age.join(', ')}
 }
-const setTally=async id=>{if(await save([['meta','tally',id]])){T.id=id;draw();return true}};
+const setTally=async id=>{if(await save([['meta','tally',id]])){T.id=id;T.show=8;T.fix='';draw();return true}};
 const newTally=name=>({t:'tally',tally:'t'+uid(),name,sup:[]});
 $('tsex').onclick=$('tage').onclick=e=>{const v=e.target.dataset.v,k=e.currentTarget.id.slice(1);if(v){T[k]=T[k]===v?'':v;drawTally()}};
 $('towner').onchange=e=>{const v=e.target.value;T.other=v==='+';T.owner=v[0]==='o'?v.slice(1):'';drawTally();if(T.other)$('tother').focus()};
 $('tother').oninput=drawTally;
 $('tquick').onclick=e=>{const o=e.target.dataset.o;if(o){T.other=false;T.owner=T.owner===o?'':o;drawTally()}};
-$('tadd').onclick=once(async()=>{
-  const evs=[];let id=T.id;if(!X.tally.has(id)){const t=newTally('Telling '+new Date().toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'}));evs.push(t);id=t.tally}
-  const e={t:'rein',tally:id,sex:T.sex||'Ukjent',age:T.age||'Ukjent',owner:owner(),note:$('tnote').value.trim(),sup:[]};evs.push(e);
-  const ids=await add(...evs);if(!ids)return;$('tnote').value='';if(T.other){T.owner=e.owner;T.other=false;$('tother').value=''}navigator.vibrate?.(30);
-  if(id!==T.id)await setTally(id);else drawTally();toast(`${kind(e)}. Totalt ${X.rein.get(id).length}`,undo(ids.slice(-1)));
-});
-$('tlog').onclick=once(async e=>{const id=e.target.dataset.id;if(!id)return;const x=E.get(id),ids=await add({t:'undo',sup:[id]});
+// Hvert trykk legges i kø med valgene slik de var da det ble trykket, så raske trykk ikke går tapt.
+let queue=Promise.resolve();
+$('tadd').onclick=()=>{
+  const x={sex:T.sex||'Ukjent',age:T.age||'Ukjent',owner:owner(),note:$('tnote').value.trim()},fix=T.fix,had=T.id;$('tnote').value='';T.fix='';
+  if(T.other){T.owner=x.owner;T.other=false;$('tother').value=''}drawTally();navigator.vibrate?.(30);
+  queue=queue.then(async()=>{
+    const evs=[];let id=had||T.id;if(!X.tally.has(id)){const t=newTally('Telling '+new Date().toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'}));evs.push(t);id=t.tally}
+    if(fix)evs.push({t:'undo',sup:[fix]});const e={t:'rein',tally:id,...x,sup:[]};evs.push(e);
+    const ids=await add(...evs);if(!ids){if(x.note&&!$('tnote').value)$('tnote').value=x.note;return}
+    if(!X.tally.has(T.id))await setTally(id);
+    const n=X.rein.get(id).length;fix?toast('Rettet til '+kind(e)):toast(`${kind(e)}. Totalt ${n}`,undo(ids.slice(-1)));
+  }).catch(()=>fail('Noe gikk galt under tellingen. Kontroller summen.'));
+};
+$('tstop').onclick=()=>{T.fix='';$('tnote').value='';drawTally()};
+$('tmore').onclick=()=>{T.show+=50;drawTally()};
+$('tlog').onclick=once(async e=>{const f=E.get(e.target.dataset.fix);
+  if(f){T.fix=f.id;T.sex=f.sex;T.age=f.age;T.owner=f.owner;T.other=false;$('tnote').value=f.note;drawTally();document.querySelector('main').scrollTop=0;return}
+  const id=e.target.dataset.id;if(!id)return;const x=E.get(id),ids=await add({t:'undo',sup:[id]});
   if(ids)toast(`Fjernet ${kind(x)}`,()=>add({t:'rein',tally:x.tally,sex:x.sex,age:x.age,owner:x.owner,note:x.note,sup:[]}))});
 $('tpick').onchange=e=>{if(e.target.value)setTally(e.target.value)};
 $('tnew').onsubmit=e=>{e.preventDefault();once(async()=>{const name=$('tnewname').value.trim();if(!name)return toast('Gi tellingen et navn først');
   const t=newTally(name);if(await add(t)&&await setTally(t.tally)){$('tnewname').value='';document.querySelector('main').scrollTop=0;toast(name+' er startet')}})()};
 $('topts').onsubmit=e=>{e.preventDefault();once(async()=>{const list=i=>[...new Set($(i).value.split(',').map(v=>v.trim().slice(0,30)).filter(Boolean))].slice(0,12),sex=list('osex'),age=list('oage');
   if(!sex.length||!age.length)return toast('Skriv minst ett valg i hvert felt');document.activeElement.blur();if(await add({t:'opts',sex,age,sup:X.opts.map(e=>e.id)}))toast('Valgene er lagret')})()};
-$('tcsv').onclick=()=>{const l=[...(X.rein.get(T.id)||[])].reverse();give(`telling-${day()}.csv`,'\ufeff'+[['Tid','Kjønn','Alder','Eier','Bemerkning','Telt av'],...l.map(e=>[new Date(e.at).toLocaleString('nb-NO'),e.sex,e.age,e.owner,e.note,e.by]),['Sum',l.length]].map(x=>x.map(cell).join(';')).join('\r\n'),'text/csv')};
+$('tcsv').onclick=()=>{const l=[...(X.rein.get(T.id)||[])].reverse();give(`telling-${day()}.csv`,'\ufeff'+[['Telling','Tid','Kjønn','Alder','Eier','Bemerkning','Telt av'],...l.map(e=>[tlabel(X.tally.get(T.id)),new Date(e.at).toLocaleString('nb-NO'),e.sex,e.age,e.owner,e.note,e.by]),['Sum',l.length]].map(x=>x.map(cell).join(';')).join('\r\n'),'text/csv')};
 function openCalf(n){
-  U.calf=n;const c=calf(n);U.pick=c&&!c.clash?c.mark:'';$('cnote').value=c&&c.heads.length===1?c.heads[0].note:'';$('q2').value='';$('chist').open=false;
+  U.calf=n;const c=calf(n);U.base=c?c.heads.map(e=>e.id):[];U.pick=c&&!c.clash?c.mark:'';$('cnote').value=c&&c.heads.length===1?c.heads[0].note:'';$('q2').value='';$('chist').open=false;
   drawCalf();$('calf').showModal();$('calf').scrollTop=0;
 }
 let tt;
@@ -353,14 +368,15 @@ function toast(t,undoFn){
 }
 // Et blankt merke får egen id idet det tas i bruk, så «Merke 1» på to telefoner aldri blandes.
 const fresh=(m,d={})=>({t:'mark',mark:'k'+uid(),no:m.no,name:'',owner:'',left:'',right:'',photo:'',...d,sup:[]});
+const chain=h=>[...new Set(h.flatMap(i=>[i,...(E.get(i)?.sup||[])]))].slice(0,900);
 const saveCalf=sure=>once(async()=>{
   const n=U.calf,c=calf(n),m=U.pick&&mark(U.pick),evs=[];let id=m?.id||'';
   if(m?.blank){const e=fresh(m);evs.push(e);id=e.mark}
-  evs.push({t:'obs',round:cur,n,mark:id,sure:!!id&&sure,note:$('cnote').value.trim(),sup:c?c.heads.map(e=>e.id):[]});
-  const ids=await add(...evs);if(ids){$('calf').close();toast(`Kalv ${n}: ${m?label(mark(id)):'ukjent merke'}, ${sure?'sikker':'usikker'}`,undo(ids.slice(-1)))}
+  evs.push({t:'obs',round:cur,n,mark:id,sure:!!id&&sure,note:$('cnote').value.trim(),sup:U.base});
+  const ids=await add(...evs);if(ids){$('calf').close();toast(`Kalv ${n}: ${m?label(mark(id)):'ukjent merke'}, ${sure?'sikker':'usikker'}${c?.done&&!calf(n).done?'. Nytt merke, så den må ferdigmerkes på nytt':''}`,undo(ids.slice(-1)))}
 });
 $('sure').onclick=saveCalf(true);$('unsure').onclick=saveCalf(false);
-$('cdone').onclick=once(async()=>{const n=U.calf,c=calf(n),ids=await add({t:'done',round:cur,n,val:!c.done,sup:c.doneHeads});if(ids){$('calf').close();toast(`Kalv ${n} er ${c.done?'ikke lenger ferdig':'ferdig'} merket`,undo(ids))}});
+$('cdone').onclick=once(async()=>{const n=U.calf,c=calf(n),ids=await add({t:'done',round:cur,n,val:!c.done,mark:c.mark,sup:c.doneHeads});if(ids){$('calf').close();toast(`Kalv ${n} er ${c.done?'ikke lenger ferdig':'ferdig'} merket`,undo(ids))}});
 $('cdel').onclick=once(async()=>{const n=U.calf,c=calf(n),ids=await add({t:'del',round:cur,n,sup:[...c.heads.map(e=>e.id),...c.doneHeads]});if(ids){$('calf').close();toast(`Kalv ${n} er fjernet`,undo(ids))}});
 $('cclose').onclick=()=>$('calf').close();$('calf').onclose=()=>{U.calf=0};
 function openEdit(id){
@@ -372,10 +388,10 @@ function openEdit(id){
 }
 $('eclose').onclick=()=>$('edit').close();$('edit').onclose=()=>{U.edit=null};
 $('eform').onsubmit=e=>{e.preventDefault();once(async()=>{const m=U.edit,d={photo:U.photo};for(const k of['name','owner','left','right'])d[k]=$('e'+k).value.trim();
-  const ids=await add(m.blank?fresh(m,d):{t:'mark',mark:m.id,no:m.no,...d,sup:m.heads});if(ids){$('edit').close();toast((d.name||'Merke '+m.no)+' er lagret',undo(ids))}})()};
+  const ids=await add(m.blank?fresh(m,d):{t:'mark',mark:m.id,no:m.no,...d,sup:chain(m.heads)});if(ids){$('edit').close();toast((d.name||'Merke '+m.no)+' er lagret',undo(ids))}})()};
 $('edel').onclick=once(async()=>{const m=U.edit,n=new Set([...X.obs.values()].flat().filter(e=>e.mark===m.id).map(e=>e.round+'|'+e.n)).size;
   if(n){$('edit').close();return toast(`${label(m)} er i bruk på ${n} kalver og kan ikke slettes`)}
-  const{no,name,owner,left,right,photo}=m,ids=await add({t:'mark',mark:m.id,no,name,owner,left,right,photo,deleted:true,sup:m.heads});if(ids){$('edit').close();toast(label(m)+' er slettet',undo(ids))}});
+  const ids=await add({t:'mark',mark:m.id,no:m.no,name:'',owner:'',left:'',right:'',photo:'',deleted:true,sup:chain(m.heads)});if(ids){$('edit').close();toast(label(m)+' er slettet',undo(ids))}});
 const IMG=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 $('photo').onchange=async e=>{
   const f=e.target.files[0],m=U.edit;if(!f)return;$('pmsg').textContent='Gjør klar bildet …';
@@ -396,14 +412,15 @@ function valid(k,e){
   if(e.t==='tally')return isS(e.tally,120)&&ID.test(e.tally)&&isS(e.name,60)&&e.name?Object.assign(b,{tally:e.tally,name:e.name}):null;
   if(e.t==='rein')return isS(e.tally,120)&&ID.test(e.tally)&&isS(e.sex,30)&&isS(e.age,30)&&isS(e.owner,60)&&isS(e.note,200)?Object.assign(b,{tally:e.tally,sex:e.sex,age:e.age,owner:e.owner,note:e.note}):null;
   if(e.t==='opts')return[e.sex,e.age].every(l=>Array.isArray(l)&&l.length>0&&l.length<=12&&l.every(v=>isS(v,30)&&v))?Object.assign(b,{sex:e.sex,age:e.age}):null;
-  if(e.t==='done')return onCalf()&&isB(e.val)?Object.assign(b,{val:e.val}):null;
+  if(e.t==='done')return onCalf()&&isB(e.val)&&(e.mark===undefined||isS(e.mark,120))?Object.assign(b,{val:e.val},e.mark===undefined?{}:{mark:e.mark}):null;
   if(e.t==='obs')return onCalf()&&isB(e.sure)&&isS(e.note,200)&&(e.mark===''?!e.sure:isS(e.mark,120)&&ID.test(e.mark))?Object.assign(b,{mark:e.mark,sure:e.sure,note:e.note}):null;
   if(e.t==='round')return isS(e.round,60)&&isS(e.name,40)&&e.name&&isI(e.max,1,999)?Object.assign(b,{round:e.round,name:e.name,max:e.max}):null;
   if(e.t==='mark')return isS(e.mark,120)&&ID.test(e.mark)&&isI(e.no,1,99999)&&isS(e.name,60)&&isS(e.owner,60)&&isS(e.left,120)&&isS(e.right,120)&&isS(e.photo,120)&&(e.deleted===undefined||e.deleted===true)
     ?Object.assign(b,{mark:e.mark,no:e.no,name:e.name,owner:e.owner,left:e.left,right:e.right,photo:e.photo},e.deleted?{deleted:true}:{}):null;
   return null;
 }
-const pack=()=>{const p={};for(const e of E.values())if(e.photo&&photos[e.photo])p[e.photo]=photos[e.photo];return JSON.stringify({app:'geahcadit',v:2,events:Object.fromEntries(E),photos:p})};
+const pack=()=>{const p={},heads=new Set([...X.mark.values()].flat().flatMap(e=>e.sup));
+  const send=[...E.values()].filter(e=>!X0.gone.has(e.id)&&!(e.t==='mark'&&X0.sup.has(e.id)&&heads.has(e.id)));for(const e of send)if(e.photo&&photos[e.photo])p[e.photo]=photos[e.photo];return JSON.stringify({app:'geahcadit',v:2,events:Object.fromEntries(send.map(e=>[e.id,e])),photos:p})};
 const unpack=once(async text=>{
   let j;try{j=JSON.parse(text)}catch{}
   if(j?.app!=='geahcadit')return toast('Dette er ikke en hel fil fra Geahcadit');
@@ -417,8 +434,8 @@ const unpack=once(async text=>{
   ph.forEach(([k,v])=>photos[k]=v);ok.forEach(e=>E.set(e.id,e));draw();
   // En tom telefon eller PC åpner det siste som ble brukt. Ellers byttes ikke runde.
   if(empty){const l=ok.filter(e=>e.n||e.t==='round').sort((a,b)=>b.at-a.at)[0],t=ok.filter(e=>e.tally).sort((a,b)=>b.at-a.at)[0];if(l)await setRound(l.round);if(t)await setTally(t.tally)}
-  const animals=herd()-had,n=new Set(ok.filter(e=>e.n).map(e=>e.round+'|'+e.n)).size,cl=calves().filter(c=>c.clash).length,nr=rounds().filter(r=>!before.has(r.id)).map(r=>r.name);
-  toast([ok.length||ph.length?'Hentet'+(n?`, ${n} kalver oppdatert`:''):'Ingenting nytt i filen',animals>0&&`${animals} telte dyr lagt til`,cl&&`${cl} må sjekkes på nytt`,!empty&&nr.length&&`ny runde: ${nr.join(', ')} (velg den under Runde)`,bad&&`${bad} ugyldige rader ble avvist`].filter(Boolean).join('. '));
+  const animals=herd()-had,into=[...new Set(ok.filter(e=>e.t==='rein').map(e=>e.tally))].map(i=>X.tally.get(i)).filter(Boolean).map(t=>'«'+tlabel(t)+'»').join(' og '),n=new Set(ok.filter(e=>e.n).map(e=>e.round+'|'+e.n)).size,cl=calves().filter(c=>c.clash).length,nr=rounds().filter(r=>!before.has(r.id)).map(r=>r.name);
+  toast([ok.length||ph.length?'Hentet'+(n?`, ${n} kalver oppdatert`:''):'Ingenting nytt i filen',animals>0&&`${animals} telte dyr lagt til i ${into}`,cl&&`${cl} må sjekkes på nytt`,!empty&&nr.length&&`ny runde: ${nr.join(', ')} (velg den under Runde)`,bad&&`${bad} ugyldige rader ble avvist`].filter(Boolean).join('. '));
 });
 async function give(name,text,type){
   const f=new File([text],name,{type});
@@ -431,7 +448,7 @@ $('recv').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];if(f)await unpack(await f.text());e.target.value=''};
 const cell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
 $('csv').onclick=()=>give(`geahcadit-${day()}.csv`,'\ufeff'+[['Kalv','Status','Merke','Eier','Ferdig merket','Observasjoner'],...calves().map(c=>{const m=mark(c.mark);
-  return[c.n,c.clash?'Må sjekkes':c.sure?'Sikker':'Usikker',c.clash?'':c.mark?label(m):'Ukjent',c.clash?'':m?.owner||'',c.done?'Ja':'Nei',c.heads.map(says).join(' | ')]})].map(r=>r.map(cell).join(';')).join('\r\n'),'text/csv');
+  return[c.n,c.clash?'Må sjekkes':c.own?'Eier må avklares':c.sure?'Sikker':'Usikker',c.clash?'':c.mark?label(m):'Ukjent',c.clash||c.own?'':m?.owner||'',c.done?'Ja':'Nei',c.heads.map(says).join(' | ')]})].map(r=>r.map(cell).join(';')).join('\r\n'),'text/csv');
 $('copy').onclick=async()=>{const t=round().name+'\n'+groups().map(g=>`${g.title}${g.o===2?' ('+g.sub+')':''}: ${g.list.map(x=>x.n+(x.sure?'':'?')).join(', ')}`).join('\n');
   try{await navigator.clipboard.writeText(t);toast('Listen er kopiert')}catch{toast('Kunne ikke kopiere listen')}};
 
