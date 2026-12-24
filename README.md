@@ -6,6 +6,7 @@ Alt som registreres, ligger bare på telefonen. Kodelageret inneholder ingen mer
 
 - `index.html`: hele appen
 - `sw.js`: gjør at appen åpnes uten nett
+- `pc-versjon.py`: lager PC-versjonen, én fil som åpnes rett fra en mappe
 - `versjon.sh`: kjøres før hver utgivelse, ellers får ikke telefonene den nye versjonen
 - Grenen `gh-pages` er den som ligger ute. Den skal være lik `main`.
 - `font*.woff2`: Schibsted Grotesk, lisens i `font-license.txt`

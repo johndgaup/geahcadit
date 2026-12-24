@@ -239,7 +239,8 @@ const when=t=>new Date(t).toLocaleString('nb-NO',{day:'numeric',month:'short',ho
 const U={view:'kalver',filter:'alle',calf:0,pick:'',edit:null,photo:'',busy:false};
 const VIEWS=[['kalver','Kalver'],['telling','Telling'],['merker','Merker'],['oversikt','Oversikt']];
 const FIL=[['alle','Alle'],['igjen','Gjenstår'],['usikre','Usikre'],['registrert','Registrert']];
-function status(){$('sync').textContent=ready?'Klar til bruk uten nett':'Ikke klar uten nett ennå'}
+const PC=location.protocol==='file:';
+function status(){$('sync').textContent=PC?'PC-versjon':ready?'Klar til bruk uten nett':'Ikke klar uten nett ennå'}
 function draw(){
   index();M=allMarks();byId=new Map(M.map(m=>[m.id,m]));
   const r=round(),max=r.max;status();
@@ -407,20 +408,22 @@ const unpack=once(async text=>{
   let j;try{j=JSON.parse(text)}catch{}
   if(j?.app!=='geahcadit')return toast('Dette er ikke en hel fil fra Geahcadit');
   if(j.v!==2||!j.events||typeof j.events!=='object')return toast(j.v>2?'Filen er fra en nyere versjon. Oppdater appen først':'Filen er fra en eldre versjon. Oppdater appen på den andre telefonen og send på nytt');
-  let bad=0;const evs=[],ph=[];
+  let bad=0;const evs=[],ph=[],empty=!E.size;
   for(const[k,v]of Object.entries(j.photos||{}))if(!ID.test(k)||typeof v!=='string'||!IMG.test(v))bad++;else if(!photos[k])ph.push([k,v]);
   for(const[k,v]of Object.entries(j.events)){const e=valid(k,v);if(!e)bad++;else if(!E.has(k))evs.push(e)}
   const known=new Set([...E.values(),...evs].filter(e=>e.t==='mark'||e.t==='tally').map(e=>e.mark||e.tally)),ok=evs.filter(e=>e.t==='rein'?known.has(e.tally):e.t!=='obs'||!e.mark||known.has(e.mark));bad+=evs.length-ok.length;
   const before=new Set(rounds().map(r=>r.id)),herd=()=>[...X.rein.values()].flat().length,had=herd();
   if(!await save([...ph.map(([k,v])=>['photos',k,v]),...ok.map(e=>['events',e.id,e])]))return;
   ph.forEach(([k,v])=>photos[k]=v);ok.forEach(e=>E.set(e.id,e));draw();
+  // En tom telefon eller PC åpner det siste som ble brukt. Ellers byttes ikke runde.
+  if(empty){const l=ok.filter(e=>e.n||e.t==='round').sort((a,b)=>b.at-a.at)[0],t=ok.filter(e=>e.tally).sort((a,b)=>b.at-a.at)[0];if(l)await setRound(l.round);if(t)await setTally(t.tally)}
   const animals=herd()-had,n=new Set(ok.filter(e=>e.n).map(e=>e.round+'|'+e.n)).size,cl=calves().filter(c=>c.clash).length,nr=rounds().filter(r=>!before.has(r.id)).map(r=>r.name);
-  toast([ok.length||ph.length?'Hentet'+(n?`, ${n} kalver oppdatert`:''):'Ingenting nytt i filen',animals>0&&`${animals} telte dyr lagt til`,cl&&`${cl} må sjekkes på nytt`,nr.length&&`ny runde: ${nr.join(', ')} (velg den under Runde)`,bad&&`${bad} ugyldige rader ble avvist`].filter(Boolean).join('. '));
+  toast([ok.length||ph.length?'Hentet'+(n?`, ${n} kalver oppdatert`:''):'Ingenting nytt i filen',animals>0&&`${animals} telte dyr lagt til`,cl&&`${cl} må sjekkes på nytt`,!empty&&nr.length&&`ny runde: ${nr.join(', ')} (velg den under Runde)`,bad&&`${bad} ugyldige rader ble avvist`].filter(Boolean).join('. '));
 });
 async function give(name,text,type){
   const f=new File([text],name,{type});
   if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast('Filen er lagret på telefonen');
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast(PC?'Filen ligger i Nedlastinger':'Filen er lagret på telefonen');
 }
 const day=()=>{const d=new Date;return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 $('send').onclick=()=>give(`geahcadit-${day()}.txt`,pack(),'text/plain');
@@ -449,7 +452,8 @@ $('newround').onsubmit=e=>{e.preventDefault();once(async()=>{const name=$('round
 $('me').onchange=async e=>{const v=e.target.value.trim();if(await save([['meta','me',v]]))me=v};
 
 const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-if(!app){$('install').hidden=false;$('install').textContent=/iPhone|iPad/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)
+if(PC){$('install').hidden=false;$('install').textContent='PC-versjonen virker uten nett. Åpne Oversikt og velg Hent fra fil for å hente siste fil fra telefonen. Ta vare på filen, for den er sikkerhetskopien.'}
+else if(!app){$('install').hidden=false;$('install').textContent=/iPhone|iPad/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)
   ?'Ikke registrer noe her. Trykk Del i Safari og velg Legg til på Hjem-skjerm, og åpne appen fra ikonet mens du har nett. Det du skriver i nettleseren, følger ikke med.'
   :'Installer appen før du skal ut: Åpne menyen i Chrome og velg Installer app eller Legg til på startsiden.'}
 
@@ -476,15 +480,15 @@ async function check(){
   }catch{ready=false}
   status();
 }
-addEventListener('online',check);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&idb){reload();check()}});
+if(!PC)addEventListener('online',check);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&idb){reload();if(!PC)check()}});
 (async()=>{
   try{idb=await open();const[e,p,m,d]=await Promise.all([...STORES,'docs'].map(readAll));E=new Map(Object.entries(e));photos=p;me=m.me||'';dev=m.dev||'';cur=m.round||FIRST;T.id=m.tally||'';
     if(!dev){dev='d'+crypto.getRandomValues(new Uint32Array(2)).join('');await save([['meta','dev',dev]])}
     if(!m.v2){const g=migrate(d);if(await save([...g.out.map(x=>['events',x.id,x]),['meta','round',g.round],['meta','v2',1]])){g.out.forEach(x=>E.set(x.id,x));cur=g.round}}
     navigator.storage?.persist?.().catch(()=>{})}
   catch{idb=null;dev=dev||'d0';fail('Telefonen lar ikke appen lagre. Ikke registrer noe før dette er løst. Er du i privat modus?')}
-  draw();if('serviceWorker'in navigator)check();
+  draw();if(!PC&&'serviceWorker'in navigator)check();
 })();
 }
 </script></body></html>

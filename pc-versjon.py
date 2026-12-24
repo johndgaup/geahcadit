@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""Lager PC-versjonen: én fil som åpnes rett fra en mappe, uten nett. Bruk: python3 pc-versjon.py UTFIL"""
+import base64, re, sys
+s = open('index.html', encoding='utf-8').read()
+for f in ('font.woff2', 'font-ext.woff2'):
+    s = s.replace(f'url({f})', 'url(data:font/woff2;base64,' + base64.b64encode(open(f, 'rb').read()).decode() + ')')
+s = re.sub(r'<link rel="(manifest|apple-touch-icon|icon)"[^>]*>', '', s)
+s = s.replace("font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'", "font-src data:; connect-src 'none'")
+assert "font-src data:; connect-src 'none'" in s and 'url(font' not in s
+open(sys.argv[1], 'w', encoding='utf-8').write(s)
