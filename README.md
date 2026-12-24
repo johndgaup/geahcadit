@@ -30,6 +30,8 @@ Posisjoner fra GPS-bjeller ligger i en egen database (`geahcadit-spor`) og er ve
 
 ## Norgeskart i Oppholdskart
 
+Egne stedsnavn kan hentes fra en GPX-fil (`wpt`). De ligger i databasen `geahcadit-spor` på enheten, som posisjonene, og følger verken med ved deling eller i sikkerhetskopien. Legg aldri en slik fil i kodelageret.
+
 Kartutsnittene hentes fra `cache.kartverket.no`, og bare mens Oppholdskart er åpent med «Norgeskart» valgt. Kartverket kan da se omtrent hvilket område som vises, og adressen til nettstedet appen ligger på, men ikke posisjoner eller bjellenummer. Med «Enkelt kart» hentes ingenting. Sperren øverst i `index.html` slipper bare gjennom denne ene adressen.
 
 - [Vilkårene](https://www.kartverket.no/api-og-data/vilkar-for-bruk) er CC BY 4.0, og «© Kartverket» skal vises. Nivå 12–20 har data Kartverket ikke eier alene, og de kan ikke kopieres uten særskilt tillatelse. Derfor lagres bare nivå 11 og grovere for bruk uten dekning, i databasen `geahcadit-kart`.
