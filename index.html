@@ -642,6 +642,8 @@ function stamp(s,mdy){
 }
 const deg=s=>{const m=/^([NSEWØV]?)\s*([+-]?\d+(?:[.,]\d+)?)\s*°?\s*([NSEWØV]?)$/i.exec(s.trim());return m?(/[SWV]/i.test(m[1]+m[3])?-1:1)*m[2].replace(',','.'):NaN};
 const COLS=[['i','Bjelle eller dyr'],['t','Dato, eller dato og klokkeslett'],['c','Klokkeslett, hvis det står i egen kolonne'],['y','Breddegrad (i Norge 57–72)'],['x','Lengdegrad (i Norge 4–32)']];
+// Nummer på selve målingen er ulikt i hver rad og er aldri bjellen, for eksempel «Posisjons-ID» fra Findmy.
+const ROWID=/posisjon|position|melding|message|\b(rad|row|record)\b/i;
 const NAMES={i:[/bjelle/i,/klave|collar|tracker/i,/serie|serial|imei/i,/device|enhet|unit/i,/dyr|animal|individ/i,/navn|name/i,/\bid\b/i],t:[/tidspunkt|time ?stamp|date ?time|dato.*(tid|kl)/i,/dato|date/i,/^tid$|^time$|tid\b|time\b/i],c:[/klokke|clock|^kl\b/i,/^tid\b|^time\b/i],y:[/latitude|breddegrad/i,/^lat|bredde/i,/^y$/i],x:[/longitude|lengdegrad/i,/^(lon|lng)|lengde/i,/^x$/i]};
 const G={};
 // Finner skilletegn, overskrift og hvilke kolonner som er hva.
@@ -656,7 +658,7 @@ function sniff(s){
   const vals=i=>body.map(r=>r[i]).filter(v=>v.trim()),all=(i,f)=>vals(i).length>0&&vals(i).filter(f).length>=vals(i).length*.8;
   const fits={t:i=>all(i,v=>!isNaN(stamp(v))||!isNaN(stamp(v,true))),c:i=>all(i,v=>/^\d\d?[:.]\d\d/.test(v.trim())),y:i=>all(i,v=>Math.abs(deg(v))<=90),x:i=>all(i,v=>Math.abs(deg(v))<=180),i:i=>vals(i).length>0};
   const within=(i,a,b)=>all(i,v=>/[.,]\d/.test(v)&&deg(v)>=a&&deg(v)<=b);
-  for(const k of['t','y','x','c','i']){let g=-1;if(hasHead)for(const re of NAMES[k])if((g=names.findIndex((x,i)=>!used.has(i)&&re.test(x)&&fits[k](i)))>=0)break;
+  for(const k of['t','y','x','c','i']){let g=-1;if(hasHead)for(const re of NAMES[k])if((g=names.findIndex((x,i)=>!used.has(i)&&re.test(x)&&!(k==='i'&&ROWID.test(x))&&fits[k](i)))>=0)break;
     if(g<0&&k==='t')g=names.findIndex((_,i)=>!used.has(i)&&fits.t(i));if(g<0&&k==='y')g=names.findIndex((_,i)=>!used.has(i)&&within(i,55,72));if(g<0&&k==='x')g=names.findIndex((_,i)=>!used.has(i)&&within(i,3,33));
     if(g<0&&k==='c')g=names.findIndex((_,i)=>!used.has(i)&&fits.c(i));
     if(k==='c'&&(col.t<0||vals(col.t).some(v=>/\d[T ,]+\d\d?[:.]\d\d/.test(v)||/^\d{10,}$/.test(v.trim()))))g=-1;
@@ -684,8 +686,10 @@ function drawCols(){
   $('gcols').querySelectorAll('[data-g]').forEach(e=>G.col[e.dataset.g]=+e.value);G.mdy=!!$('gmdy').value;
   const need=['t','y','x'].every(k=>G.col[k]>=0),l=G.body.map(spot),good=l.filter(Boolean),days=new Set(good.map(p=>p.i+'|'+p.t)),blind=G.col.c<0&&good.length>days.size&&G.body.some(r=>/^\S+$/.test((r[G.col.t]||'').trim())&&!/T\d|^\d{10}/.test(r[G.col.t])),utm=need&&!good.length&&G.body.some(r=>Math.abs(deg(r[G.col.y]||''))>1000);
   $('gbellr').hidden=G.col.i>=0;fill($('gprev'),good.length?`<table><thead><tr><th>Bjelle</th><th>Tid</th><th>Bredde</th><th>Lengde</th></tr></thead><tbody>${good.slice(0,3).map(p=>`<tr><th>${esc(p.i||'–')}</th><td>${new Date(p.t*1000).toLocaleString('nb-NO',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>${p.y.toFixed(3).replace('.',',')}</td><td>${p.x.toFixed(3).replace('.',',')}</td></tr>`).join('')}</tbody></table>`:'');
+  // Er nesten hver rad en egen bjelle, er det nummeret på målingen som er valgt.
+  let seen=new Set,rows=0;if(G.col.i>=0)csv(G.s,G.d,r=>{if(rows++>=G.skip)seen.add(r[G.col.i]);return rows<3000});const each=rows>300&&seen.size>rows*.9;
   const far=good.filter(p=>p.y<54||p.y>72||p.x<3||p.x>42).length>good.length/2;
-  $('gmsg').hidden=false;$('gmsg').textContent=!need?'Velg kolonnene for dato, breddegrad og lengdegrad.':utm?'Posisjonene ser ut til å være i UTM. Be om filen med breddegrad og lengdegrad i grader (WGS84).':!good.length?'Ingen av radene kan leses slik. Sjekk kolonnene.':far?'Posisjonene ligger utenfor Norden. Er breddegrad og lengdegrad byttet om?':blind?'Flere posisjoner har samme dato uten klokkeslett. Velg kolonnen med klokkeslett, ellers blir bare én per dag med.':G.col.i<0?'Uten kolonne for bjelle regnes hele filen som ett dyr. Skriv et eget navn for hver bjelle.':'';
+  $('gmsg').hidden=false;$('gmsg').textContent=!need?'Velg kolonnene for dato, breddegrad og lengdegrad.':utm?'Posisjonene ser ut til å være i UTM. Be om filen med breddegrad og lengdegrad i grader (WGS84).':!good.length?'Ingen av radene kan leses slik. Sjekk kolonnene.':far?'Posisjonene ligger utenfor Norden. Er breddegrad og lengdegrad byttet om?':each?'Nesten hver rad har sitt eget nummer i kolonnen for bjelle. Velg kolonnen med bjellenummer, ellers blir oppholdstiden feil.':blind?'Flere posisjoner har samme dato uten klokkeslett. Velg kolonnen med klokkeslett, ellers blir bare én per dag med.':G.col.i<0?'Uten kolonne for bjelle regnes hele filen som ett dyr. Skriv et eget navn for hver bjelle.':'';
   $('gmsg').hidden=!$('gmsg').textContent;$('gok').disabled=!good.length;
 }
 $('gcols').onchange=$('gbell').oninput=drawCols;$('gno').onclick=()=>$('cols').close();$('cols').onclose=()=>{for(const k in G)delete G[k]};
