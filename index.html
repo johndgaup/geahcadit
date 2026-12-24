@@ -81,6 +81,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 .pop{animation:pop .25s}@keyframes pop{40%{transform:scale(1.25)}}@media(prefers-reduced-motion:reduce){.pop{animation:none}}
 .big #grid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:10px}.big #grid button{min-height:62px;font-size:23px}.big button{min-height:60px;font-size:19px}.big .chips{gap:12px}.big input,.big select{min-height:60px;font-size:19px}.big .sw input{min-height:34px;height:34px;width:34px}.big nav button{font-size:15px}.big #tadd{min-height:96px;font-size:24px}
 .warn{background:var(--maybe);color:#11182b;border-radius:10px;padding:10px 12px}
+#tfast{display:grid;grid-template-columns:1fr 1fr;gap:10px}#tfast:empty{display:none}#tfast button{min-height:64px;padding:6px 10px;text-align:left;overflow-wrap:anywhere;line-height:1.2;touch-action:manipulation}@media(max-height:620px){#tfast button:nth-child(n+5){display:none}}#tfast small{display:block;color:inherit;font-weight:400}
 </style></head><body>
 <header><div class="in"><h1>Geahcadit</h1><p><b id="rname"></b><br><span id="sync" role="status">Åpner …</span></p></div></header>
 <div id="fail" role="alert" hidden></div>
@@ -106,6 +107,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 </section>
 <section id="v-telling" class="in" hidden>
  <div class="row"><div><h2 id="tname"></h2><small id="tby"></small><small id="twait" role="status"></small></div><strong id="ttotal" aria-live="polite">0</strong></div>
+ <div id="tfast" role="group" aria-label="Tell ett dyr til av samme slag"></div>
  <fieldset><legend>Kjønn</legend><div class="chips" id="tsex"></div></fieldset>
  <fieldset><legend>Alder</legend><div class="chips" id="tage"></div></fieldset>
  <div class="marks"><label>Hvem sitt dyr<select id="towner"></select></label><input id="tother" maxlength="60" placeholder="Skriv navnet på eieren" aria-label="Annen eier" autocomplete="off" hidden><div class="chips" id="tquick"></div></div>
@@ -481,6 +483,10 @@ function drawTally(){
   fill($('towner'),'<option value="">Ukjent eier</option>'+all.map(o=>`<option value="o${esc(o)}">${esc(o)}</option>`).join('')+'<option value="+">Annen eier …</option>');
   $('towner').value=T.other?'+':T.owner?'o'+T.owner:'';$('tother').hidden=!T.other;
   fill($('tquick'),used.slice(0,5).map(o=>`<button type="button" data-o="${esc(o)}" aria-pressed="${!T.other&&o.toLowerCase()===T.owner.toLowerCase()}">${esc(o)}</button>`).join(''));
+  // De siste slagene får egne knapper i fast rekkefølge. Knappene lages ikke på nytt når tallet endres, så et raskt trykk ikke går tapt.
+  FAST=[];for(const e of l)if(FAST.length<6&&!FAST.some(x=>kind(x)===kind(e)))FAST.push(e);FAST.sort((a,b)=>kind(a).localeCompare(kind(b),'nb'));if(T.fix)FAST=[];
+  fill($('tfast'),FAST.map((e,i)=>`<button type="button" data-i="${i}">+1 ${esc(kind(e)).replace(' – ','<br>')}<small></small></button>`).join(''));
+  FAST.forEach((e,i)=>$('tfast').children[i].lastChild.textContent=l.filter(x=>kind(x)===kind(e)).length+' telt');
   const ow=owner();$('tadd').textContent='Tell '+(T.sex||T.age?[T.sex,T.age].filter(v=>v&&v!=='Ukjent').join(', ').toLowerCase()||'dyr':'dyr')+(ow?' – '+ow:'');
   const ages=[...new Set([...o.age,...l.map(e=>e.age)])].filter(a=>l.some(e=>e.age===a)),sexes=[...new Set([...o.sex,...l.map(e=>e.sex)])].filter(x=>l.some(e=>e.sex===x));
   fill($('tsum'),!l.length?'':`<table><thead><tr><th>Alder</th>${sexes.map(x=>`<th>${esc(x)}</th>`).join('')}<th>Sum</th></tr></thead><tbody>${ages.map(a=>`<tr><th>${esc(a)}</th>${sexes.map(x=>`<td>${l.filter(e=>e.age===a&&e.sex===x).length||'–'}</td>`).join('')}<td><b>${l.filter(e=>e.age===a).length}</b></td></tr>`).join('')}<tr><th>Sum</th>${sexes.map(x=>`<td><b>${l.filter(e=>e.sex===x).length}</b></td>`).join('')}<td><b>${sum}</b></td></tr></tbody></table>`);
@@ -501,11 +507,15 @@ $('towner').onchange=e=>{const v=e.target.value;T.other=v==='+';T.owner=v[0]==='
 $('tother').oninput=drawTally;
 $('tquick').onclick=e=>{const o=e.target.dataset.o;if(o){T.other=false;T.owner=T.owner===o?'':o;drawTally()}};
 // Hvert trykk legges i kø med valgene slik de var da det ble trykket, så raske trykk ikke går tapt.
-let queue=Promise.resolve(),wait=0;
+let queue=Promise.resolve(),wait=0,FAST=[];
 const waiting=d=>{wait+=d;$('twait').textContent=wait?` ${wait} venter på lagring`:''};
 $('tadd').onclick=()=>{
-  const x={sex:T.sex||'Ukjent',age:T.age||'Ukjent',owner:owner(),note:$('tnote').value.trim()},fix=T.fix,had=T.id;$('tnote').value='';T.fix='';
-  if(T.other){T.owner=x.owner;T.other=false;$('tother').value=''}drawTally();navigator.vibrate?.(30);waiting(1);
+  const x={sex:T.sex||'Ukjent',age:T.age||'Ukjent',owner:owner(),note:$('tnote').value.trim()},fix=T.fix;$('tnote').value='';T.fix='';
+  if(T.other){T.owner=x.owner;T.other=false;$('tother').value=''}drawTally();count(x,fix);
+};
+$('tfast').onclick=e=>{const f=FAST[e.target.closest('button')?.dataset.i];if(f)count({sex:f.sex,age:f.age,owner:f.owner,note:''})};
+function count(x,fix=''){
+  const had=T.id;navigator.vibrate?.(30);waiting(1);
   queue=queue.then(async()=>{
     const evs=[];let id=had||T.id;if(!X.tally.has(id)){const t=newTally('Telling '+new Date().toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'}));evs.push(t);id=t.tally}
     const old=fix&&E.get(fix),e={t:'rein',tally:old?old.tally:id,...x,sup:old?chain(versions(old)):[]};if(old)e.a=old.a||old.id;evs.push(e);
@@ -514,7 +524,7 @@ $('tadd').onclick=()=>{
     const n=X.rein.get(id).length;fix?toast('Rettet til '+kind(e),undo(ids)):toast(`${kind(e)}. Totalt ${n}`,undo(ids.slice(-1)));
   const p=$('ttotal');p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop');
   }).catch(()=>fail('Noe gikk galt under tellingen. Kontroller summen.')).finally(()=>waiting(-1));
-};
+}
 $('tstop').onclick=()=>{T.fix='';$('tnote').value='';drawTally()};
 $('tmore').onclick=()=>{T.show+=50;drawTally()};
 $('tlog').onclick=once(async e=>{const f=E.get(e.target.dataset.fix);
