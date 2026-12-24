@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="nb"><head><meta charset="utf-8"><!-- Nettleseren stopper alle forsøk på å sende data til andre nettsteder. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<html lang="nb"><head><meta charset="utf-8"><!-- Nettleseren stopper alt som går til andre nettsteder. Det eneste unntaket er kartutsnitt fra Kartverket til Oppholdskart. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://cache.kartverket.no/v1/wmts/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Geahcadit</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#173f94"><meta name="apple-mobile-web-app-title" content="Geahcadit">
@@ -91,6 +91,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 :root[data-theme=light]{--dim:#353f58}:where(:root[data-theme=light]) button:where(:not(.main,.bad,nav *,#toast *)){box-shadow:inset 0 0 0 2px var(--dim)}
 @media(max-width:360px){h1{font-size:26px}header{padding-block:calc(8px + env(safe-area-inset-top)) 8px}#hub{grid-template-columns:repeat(2,minmax(0,1fr))}#hub b{font-size:16px}#filter{gap:6px}#filter button{flex:1 1 auto;padding-inline:6px;font-size:14px}}
 #kbox{position:relative}#kart{display:block;width:100%;height:min(58vh,520px);border-radius:12px;touch-action:none;cursor:grab;background:var(--soft)}#kbtn{position:absolute;right:8px;top:8px;display:grid;gap:8px}#kbtn button{padding:6px 10px;background:var(--bg);box-shadow:0 0 0 2px var(--dim)}
+#kkilde{position:absolute;right:0;bottom:0;padding:5px 9px;font-size:12px;font-weight:600;color:var(--ink);background:var(--bg);border-radius:12px 0 12px 0}#kjobb{display:grid;gap:8px}#kjobb progress{width:100%;height:12px;accent-color:var(--yes)}
 #kleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-variant-numeric:tabular-nums}#kleg:empty{display:none}#kleg i{display:inline-block;width:18px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}#kleg span:first-child{flex-basis:100%;font-weight:600}
 #siidas{display:grid;gap:8px}.fold{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;text-align:left;min-height:68px;font-weight:400;overflow-wrap:anywhere}.fold svg{width:40px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round}.fold b{display:block;font-size:18px}.fold small{color:inherit}
 #sid2{flex-wrap:nowrap;overflow-x:auto;padding-block:3px;margin-block:-3px}#sid2 button{flex:none;max-width:75%;overflow-wrap:anywhere}.sii{font-weight:600}#sparts,#sdelbox,#fother,#plist{display:grid;gap:10px}#sparts:empty{display:none}#sdelbox,#fother{border-top:2px solid var(--soft);padding-top:14px}
@@ -147,12 +148,18 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 </section>
 <section id="v-spor" class="in" hidden>
  <h2>Oppholdskart</h2>
- <p class="dim">Viser hvor dyr med GPS-bjelle har holdt til. Det betyr ikke sikkert at de beitet der, og kartet viser ikke dyr uten bjelle.</p>
+ <p class="dim">Viser hvor flokken har holdt til, ut fra alle dyrene med GPS-bjelle. Det betyr ikke sikkert at de beitet der, og kartet viser ikke dyr uten bjelle.</p>
  <p id="kempty">Hent en CSV-fil med posisjoner fra bjellene. Den må ha dato, breddegrad og lengdegrad, og helst bjellenummer.</p>
- <div id="kfil" class="nfields" hidden><label>År<select id="kyr"></select></label><label>Tid på året<select id="ktid"></select></label><label>Bjelle<select id="kbell"></select></label></div>
- <div id="kbox" hidden><canvas id="kart" tabindex="0" role="img" aria-label="Kart over hvor dyrene har oppholdt seg. Tallene per måned står i tabellen under."></canvas><div id="kbtn"><button type="button" id="kin" aria-label="Større">+</button><button type="button" id="kout" aria-label="Mindre">−</button><button type="button" id="kall">Vis alt</button></div></div>
+ <div id="kfil" class="nfields" hidden><label>År<select id="kyr"></select></label><label>Tid på året<select id="ktid"></select></label></div>
+ <div id="kvalg" class="chips" role="group" aria-label="Velg kart" hidden><button type="button" data-kart="">Norgeskart</button><button type="button" data-kart="enkel">Enkelt kart</button></div>
+ <div id="kbox" hidden><canvas id="kart" tabindex="0" role="img" aria-label="Kart over hvor dyrene har oppholdt seg. Tallene per måned står i tabellen under."></canvas><div id="kbtn"><button type="button" id="kin" aria-label="Større">+</button><button type="button" id="kout" aria-label="Mindre">−</button><button type="button" id="kall">Vis alt</button></div><a id="kkilde" href="https://www.kartverket.no/" target="_blank" rel="noopener noreferrer">© Kartverket</a></div>
+ <p id="kmsg" class="dim" role="status" hidden></p>
  <div id="kleg" hidden></div><p id="khere" role="status" hidden></p><p id="kinfo"></p>
  <details id="kmore" hidden><summary>Tall per måned</summary><div id="ktab" class="scroll"></div><p class="dim">Ett dyredøgn er ett dyr med bjelle i ett døgn. Hver posisjon teller tiden halvveis til den forrige og den neste, men høyst 12 timer hver vei. Derfor gir hyppige målinger ikke mer opphold.</p></details>
+ <div id="klager" class="marks" hidden><p id="ktxt" class="dim"></p>
+  <div class="row"><button type="button" id="ksave">Lagre kartet for bruk uten dekning</button></div>
+  <div id="kjobb" hidden><p id="kframt"></p><progress id="kpro" aria-labelledby="kframt"></progress><button type="button" id="kstopp">Avbryt</button></div>
+  <div class="row" id="kharr" hidden><span id="khar"></span><button type="button" class="bad" id="kslett">Slett lagret kart</button></div></div>
  <label class="file">Hent CSV-fil<input id="kfile" type="file" accept=".csv,.txt,text/csv,text/plain,text/comma-separated-values,application/vnd.ms-excel"></label>
  <p class="dim">Posisjonene ligger bare på denne enheten. De følger ikke med når du sender registreringer, og heller ikke i sikkerhetskopien, så ta vare på CSV-filen.</p>
  <button type="button" class="bad" id="kdel" hidden>Slett posisjonene</button><small id="ksrc"></small>
@@ -283,7 +290,7 @@ async function purge(){
 const once=f=>async(...a)=>{if(U.busy)return;U.busy=true;try{await f(...a)}finally{U.busy=false}};
 const chan='BroadcastChannel'in window?new BroadcastChannel('geahcadit'):null;
 async function reload(){try{const[e,p]=await Promise.all(['events','photos'].map(readAll));E=new Map(Object.entries(e));photos=p;draw()}catch{}}
-if(chan)chan.onmessage=e=>e.data==='wipe'?location.reload():e.data==='spor'?(K.load=null,K.sig='',U.view==='spor'&&openSpor()):reload();
+if(chan)chan.onmessage=e=>e.data==='wipe'?location.reload():e.data==='kart'?loadHave():e.data==='spor'?(K.load=null,K.sig='',U.view==='spor'&&openSpor()):reload();
 
 const isI=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
 const uid=()=>dev+'.'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -666,8 +673,8 @@ $('acsv').onclick=()=>give(`reindriftsar-${$('ay').value.replace('/','-')}.csv`,
    i = bjelle, t = sekunder, y/x = hundretusendels grader, w = timer posisjonen står for. */
 const K={P:null,load:null,sel:null,cx:0,cy:0,k:0,tap:null,sig:''},HALF=12,MON=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const TIDER=[['','Hele året'],['s0','Vinter (desember–mars)',12,1,2,3],['s1','Vår (april–mai)',4,5],['s2','Sommer (juni–august)',6,7,8],['s3','Høst (september–november)',9,10,11],...MON.map((m,i)=>[String(i+1),m[0].toUpperCase()+m.slice(1),i+1])];
-const spor=(mode,f)=>new Promise((ok,no)=>{const q=indexedDB.open('geahcadit-spor',1);q.onupgradeneeded=()=>q.result.createObjectStore('spor');q.onerror=()=>no(q.error);
-  q.onsuccess=()=>{const d=q.result,t=d.transaction('spor',mode),o={};d.onversionchange=()=>d.close();t.oncomplete=()=>{d.close();ok(o.v)};t.onerror=t.onabort=()=>{d.close();no(o.e||t.error)};try{f(t.objectStore('spor'),o,t)}catch(e){o.e=e;t.abort()}}});
+const bank=(name,store)=>(mode,f)=>new Promise((ok,no)=>{const q=indexedDB.open(name,1);q.onupgradeneeded=()=>q.result.createObjectStore(store);q.onerror=()=>no(q.error);
+  q.onsuccess=()=>{const d=q.result,t=d.transaction(store,mode),o={};d.onversionchange=()=>d.close();t.oncomplete=()=>{d.close();ok(o.v)};t.onerror=t.onabort=()=>{d.close();no(o.e||t.error)};try{f(t.objectStore(store),o,t)}catch(e){o.e=e;t.abort()}}}),spor=bank('geahcadit-spor','spor'),kart=bank('geahcadit-kart','fliser');
 /* Bjellene melder seg ujevnt. Hver posisjon teller derfor tiden halvveis til forrige og neste fra samme bjelle,
    men høyst 12 timer hver vei, så et langt opphold uten signal ikke blir til opphold på ett sted. */
 function weigh(P){
@@ -782,7 +789,7 @@ $('gform').onsubmit=e=>{e.preventDefault();once(async()=>{
 $('kfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{await openCsv(f)}catch{toast('Filen kunne ikke leses')}};
 $('kdel').onclick=()=>{askLock({title:'Slett posisjonene',text:'Alle posisjoner fra bjellene blir borte fra denne enheten. Du kan hente dem inn igjen fra CSV-filen.',ok:'Slett posisjonene',async act(){try{await spor('readwrite',st=>st.clear())}catch{return'Ikke slettet. Prøv på nytt.'}K.P=null;K.sig='';K.tap=null;$('lock').close();drawSpor();chan?.postMessage('spor');return''}});$('lpwl').hidden=true};
 
-// Kartet ligger i kart.js og følger med appen, så ingen karttjeneste får vite hvor flokken er.
+// Det enkle kartet ligger i kart.js og følger med appen. Det er reserve når Norgeskart mangler.
 let base=null,baseWait=null;
 const loadMap=()=>baseWait||=(async()=>{
   if(!window.KART)await new Promise(ok=>{const s=document.createElement('script');s.src='kart.js';s.onload=s.onerror=ok;document.head.append(s)});
@@ -792,18 +799,17 @@ const loadMap=()=>baseWait||=(async()=>{
   base={land:poly(k.land),vann:poly(k.vann),elv:line(k.elv),veg:line(k.veg),grense:line(k.grense),sted:k.sted.map(([r,x,y,n])=>({r,x:mx(x/1000),y:my(y/1000),n}))};$('ksrc').textContent='Kart: '+k.kilde;
 })();
 function loadSpor(){return K.load||=(async()=>{try{const p=await spor('readonly',(st,o)=>{st.get('p').onsuccess=e=>o.v=e.target.result});K.P=p&&p.t.length?weigh(p):null}catch{fail('Posisjonene kunne ikke leses. Lukk appen, åpne den igjen og prøv på nytt.')}})()}
-async function openSpor(){await Promise.all([loadSpor(),loadMap()]);if(U.view==='spor')drawSpor()}
+async function openSpor(){await Promise.all([loadSpor(),loadMap(),F.have||loadHave()]);if(U.view==='spor')drawSpor()}
 const kyear=y=>`${y}/${String(y+1).slice(2)}`,dd=h=>{const d=h/24;return h>0&&d<.1?'under 0,1':d>=10?nb(Math.round(d)):nb(Math.round(d*10)/10)};
 function drawSpor(){
-  const P=K.P;$('kbox').hidden=$('kfil').hidden=$('kleg').hidden=$('khere').hidden=$('kmore').hidden=$('kdel').hidden=!P;$('kempty').hidden=!!P;if(!P){$('kinfo').textContent='';return}
-  if(!K.sig){const ys=[...new Set(P.yr)].sort().reverse();fill($('kyr'),`<option value="">Alle år</option>`+ys.map(y=>`<option value="${y}">Reindriftsåret ${kyear(y)}</option>`).join(''));
-    fill($('kbell'),`<option value="">Alle bjeller (${P.b.length})</option>`+P.b.map((b,i)=>[b,i]).sort((a,b)=>a[0].localeCompare(b[0],'nb',{numeric:true})).map(([b,i])=>`<option value="${i}">${esc(b)}</option>`).join(''))}
-  const sig=[$('kyr').value,$('ktid').value,$('kbell').value].join();
-  if(sig!==K.sig){K.sig=sig;K.ref=null;K.tap=null;const[y,t,b]=sig.split(','),ms=TIDER.find(x=>x[0]===t).slice(2),s=[];
-    for(let j=0;j<P.t.length;j++)if((!y||P.yr[j]===+y)&&(!ms.length||ms.includes(P.mo[j]))&&(!b||P.i[j]===+b))s.push(j);
+  const P=K.P;$('kbox').hidden=$('kfil').hidden=$('kleg').hidden=$('khere').hidden=$('kmore').hidden=$('kdel').hidden=$('kvalg').hidden=!P;$('kempty').hidden=!!P;mapUi();if(!P){mapOff();$('kinfo').textContent='';return}
+  if(!K.sig){const ys=[...new Set(P.yr)].sort().reverse();fill($('kyr'),`<option value="">Alle år</option>`+ys.map(y=>`<option value="${y}">Reindriftsåret ${kyear(y)}</option>`).join(''))}
+  const sig=[$('kyr').value,$('ktid').value].join();
+  if(sig!==K.sig){K.sig=sig;K.ref=null;K.tap=null;const[y,t]=sig.split(','),ms=TIDER.find(x=>x[0]===t).slice(2),s=[];
+    for(let j=0;j<P.t.length;j++)if((!y||P.yr[j]===+y)&&(!ms.length||ms.includes(P.mo[j])))s.push(j);
     K.sel=Uint32Array.from(s);K.cell=cells(P,s);let h=0,n=0,a=1/0,z=0;const bs=new Set;for(const j of s){n+=P.real[j];h+=P.w[j];bs.add(P.i[j]);if(P.t[j]<a)a=P.t[j];if(P.t[j]>z)z=P.t[j]}
     const dt=x=>short(iso(x*1000));$('kinfo').textContent=s.length?`${nb(n)} ${n===1?'posisjon':'posisjoner'} fra ${bs.size} ${bs.size===1?'bjelle':'bjeller'}, ${dt(a)} til ${dt(z)}. Til sammen ${dd(h)} dyredøgn.`:'Ingen posisjoner i dette utvalget.';
-    const by=new Map;for(let j=0;j<P.t.length;j++)if((!y||P.yr[j]===+y)&&(!b||P.i[j]===+b)){const m=P.mo[j],q=by.get(m)||by.set(m,{h:0,b:new Set,n:0}).get(m);q.h+=P.w[j];q.b.add(P.i[j]);q.n+=P.real[j]}
+    const by=new Map;for(let j=0;j<P.t.length;j++)if((!y||P.yr[j]===+y)){const m=P.mo[j],q=by.get(m)||by.set(m,{h:0,b:new Set,n:0}).get(m);q.h+=P.w[j];q.b.add(P.i[j]);q.n+=P.real[j]}
     fill($('ktab'),`<table><thead><tr><th>Måned</th><th>Dyredøgn</th><th>Bjeller</th><th>Posisjoner</th></tr></thead><tbody>${[4,5,6,7,8,9,10,11,12,1,2,3].filter(m=>by.has(m)).map(m=>{const q=by.get(m);return`<tr><th>${TIDER[m+4][1]}</th><td>${dd(q.h)}</td><td>${q.b.size}</td><td>${nb(q.n)}</td></tr>`}).join('')}</tbody></table>`)}
   if(!K.k)fit();paint();
 }
@@ -817,7 +823,7 @@ function cells(P,s){
   const at=new Map,X=[],Y=[],w=[];for(const j of s){const k=Math.floor(P.X[j]*20)*4e6+Math.floor(P.Y[j]*20);let i=at.get(k);if(i===undefined){at.set(k,i=X.length);X.push(P.X[j]);Y.push(P.Y[j]);w.push(0)}w[i]+=P.w[j]}
   return{X:Float32Array.from(X),Y:Float32Array.from(Y),w:Float32Array.from(w)};
 }
-const lim=k=>Math.min(25,Math.max(.12,k)),STEPS=[.02,.1,.25,.5,.75],RAMP=['#fbc99a','#f5a35c','#ea7a22','#c4560a','#8a3500'];
+const lim=k=>Math.min(S.kart?25:200,Math.max(.12,k)),STEPS=[.02,.1,.25,.5,.75],RAMP=['#fbc99a','#f5a35c','#ea7a22','#c4560a','#8a3500'];
 /* Tettheten måles mot det mest brukte området i hele utvalget, ikke mot det som vises. Da endrer ikke fargene
    betydning når kartet flyttes. Rutene er like store på skjermen, så skalaen følger forstørrelsen. */
 function peak(){
@@ -825,25 +831,146 @@ function peak(){
   const P=K.cell,c=26/2**z,m=new Map;let v=0;for(let j=0;j<P.w.length;j++){const k=Math.floor(P.X[j]/c)*1e6+Math.floor(P.Y[j]/c),n=(m.get(k)||0)+P.w[j];m.set(k,n);if(n>v)v=n}
   K.ref={z,v:v/(c*c)};return K.ref.v;
 }
+/* Norgeskart: Kartverkets kart i ruter på 256 punkter, i samme projeksjon som resten av kartet.
+   Dette er det eneste appen henter fra andre, og bare mens Oppholdskart er åpent med Norgeskart valgt.
+   Adressen sier hvilken rute som vises, ikke noe om posisjonene.
+   Rute 12 og nærmere har data som Kartverket ikke eier alene. De kan vises, men ikke lagres uten særskilt tillatelse
+   (kartverket.no/api-og-data/vilkar-for-bruk). Derfor lagres bare til og med 11, i en egen database på enheten.
+   Kartverket stenger denne adressen 13. april 2027. Da må FLIS, sperren øverst og pc-versjon.py få den nye. */
+const FLIS='https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/',OM=2*Math.PI*R,ZLAGRE=11,ZTOPP=16,MAXN=500,MAXALT=1500;
+// m = utsnitt klare til å tegnes (de sist brukte), q = under henting, bad = prøves ikke igjen før, have = lagret på enheten.
+const F={m:new Map,q:new Map,bad:new Map,need:[],have:null,sum:{n:0,b:0},z:0,hold:0,off:0,tries:0,err:0,no:0,down:false,job:null};
+const nonet=()=>F.down||navigator.onLine===false,mb=b=>{const v=b/1e6;return v<.1?'under 0,1 MB':nb(v<10?Math.round(v*10)/10:Math.round(v))+' MB'};
+async function loadHave(){
+  try{const[k,s]=await kart('readonly',(st,o)=>{o.v=[];st.getAllKeys().onsuccess=e=>o.v[0]=e.target.result;st.get('sum').onsuccess=e=>o.v[1]=e.target.result});F.have=new Set(k.filter(x=>x!=='sum'));F.sum=s||{n:0,b:0}}catch{F.have=new Set;F.sum={n:0,b:0}}
+  mapUi();if(U.view==='spor')paint();
+}
+// Henter ett utsnitt, uten informasjonskapsler og uten å si hvilken side det kommer fra.
+async function tile(id,c){
+  const t=setTimeout(()=>{c.late=true;c.abort()},2e4);
+  try{const r=await fetch(FLIS+id+'.png',{signal:c.signal,mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
+    if(!r.ok||!/^image\//.test(r.headers.get('content-type')||''))throw Object.assign(new Error('kart'),{no:r.status>399&&r.status<500&&r.status!==408&&r.status!==429});
+    return await r.arrayBuffer()}finally{clearTimeout(t)}
+}
+let peek=null;
+async function decode(b){
+  const f=new Blob([b],{type:'image/png'});let im;
+  if(window.createImageBitmap)im=await createImageBitmap(f);else{im=new Image;const u=URL.createObjectURL(f);try{im.src=u;await im.decode()}finally{URL.revokeObjectURL(u)}}
+  // Utenfor Norge er utsnittene gjennomsiktige. Da skal det enkle kartet vises under.
+  if(!peek){peek=document.createElement('canvas');peek.width=peek.height=32;peek=peek.getContext('2d',{willReadFrequently:true})}
+  peek.clearRect(0,0,32,32);peek.drawImage(im,0,0,32,32);const d=peek.getImageData(0,0,32,32).data;let lo=255,hi=0;for(let i=3;i<d.length;i+=4){if(d[i]<lo)lo=d[i];if(d[i]>hi)hi=d[i]}
+  return{im,full:lo>235,empty:!hi};
+}
+const see=id=>{const i=F.m.get(id);if(i){F.m.delete(id);F.m.set(id,i)}return i},up=(z,y,x,d)=>`${z-d}/${y>>d}/${x>>d}`;
+// Litt tettere ruter på skjermer med høy oppløsning, men ikke så mange at det blir fire ganger så mye å hente.
+const level=dpr=>Math.min(ZTOPP,Math.max(4,Math.round(Math.log2(K.k*Math.min(2,dpr)**.7*OM/256))));
+// Rutene som dekker det som vises, på nivå z: [fra x, fra y, til x, til y].
+const span=(z,W,H)=>{const s=OM/2**z,f=v=>Math.max(0,Math.min(2**z-1,Math.floor((v+OM/2)/s)));return[f(K.cx-W/2/K.k),f(K.cy-H/2/K.k),f(K.cx+W/2/K.k),f(K.cy+H/2/K.k)]};
+/* Hva som skal tegnes nå. Mangler en rute, brukes en grovere eller finere som alt er hentet, og ellers det enkle kartet. */
+function plan(W,H,dpr){
+  const z=level(dpr),s=OM/2**z,[a,b,c,d]=span(z,W,H),px=(v,m,L)=>Math.round(((v*s-OM/2-m)*K.k+L/2)*dpr)/dpr,draw=[],free=[],need=[],old=new Set;let under=false,gap=false,rough=false;
+  for(let y=b;y<=d;y++)for(let x=a;x<=c;x++){
+    const id=`${z}/${y}/${x}`,X=px(x,K.cx,W),Y=px(y,K.cy,H),w=px(x+1,K.cx,W)-X,h=px(y+1,K.cy,H)-Y;let i=see(id),got=!!i,full=!!i?.full;
+    if(i)draw.push([i.im,X,Y,w,h]);
+    else{need.push([id,Math.hypot(X+w/2-W/2,Y+h/2-H/2)]);rough=true;
+      for(let e=1;e<8&&e<z;e++)if(F.have?.has(up(z,y,x,e))){if(!F.m.has(up(z,y,x,e)))old.add(up(z,y,x,e));break}
+      for(let e=1;e<8&&e<z&&!i;e++)if(i=see(up(z,y,x,e))){const n=256/2**e;draw.push([i.im,(x%2**e)*n,(y%2**e)*n,n,n,X,Y,w,h]);got=true;full=i.full}
+      if(!i){let n=0;for(let e=0;e<4;e++){const j=see(`${z+1}/${2*y+(e>>1)}/${2*x+(e&1)}`);if(j){n++;const m=[X,px(x+.5,K.cx,W),X+w],l=[Y,px(y+.5,K.cy,H),Y+h],p=e&1,q=e>>1;draw.push([j.im,m[p],l[q],m[p+1]-m[p],l[q+1]-l[q]])}}got=n>0}}
+    if(!full)under=true;if(!got)gap=true;
+    if(i?i.empty:!got&&(nonet()||F.bad.has(id)))free.push([X,Y,w,h]);
+  }
+  want([...old,...need.sort((p,q)=>p[1]-q[1]).map(p=>p[0])],z,Math.max(120,(c-a+1)*(d-b+1)*5));
+  const t=!nonet()?'':gap?'Norgeskart kan ikke hentes nå. Det enkle kartet vises der det mangler.':rough?'Norgeskart kan ikke hentes nå. Det lagrede kartet vises, med færre detaljer.':'';if($('kmsg').textContent!==t)$('kmsg').textContent=t;$('kmsg').hidden=!t;
+  return{draw,free,under};
+}
+// Det som ikke lenger trengs, avbrytes. Mens man zoomer, ventes det litt, så ikke alle nivåene på veien hentes.
+function want(l,z,cap){
+  const n=Date.now();F.need=l;if(z!==F.z){F.z=z;F.hold=n+180}const s=new Set(l);for(const[id,c]of F.q)if(!s.has(id))c.abort();
+  for(const[id,i]of F.m){if(F.m.size<=cap)break;F.m.delete(id);i.im.close?.()}
+  clearTimeout(F.wait);F.wait=setTimeout(pump,Math.max(0,F.hold-n));
+}
+function pump(){
+  if(U.view!=='spor'||S.kart)return;const n=Date.now();
+  for(const id of F.need){if(F.q.size>=6)return;if(F.m.has(id)||F.q.has(id))continue;if(F.have?.has(id)||navigator.onLine!==false&&n>=F.off&&!(F.bad.get(id)>n))grab(id)}
+}
+async function grab(id){
+  const c=new AbortController;let net=false,i=null;F.q.set(id,c);
+  try{
+    if(F.have?.has(id))try{i=await decode(await kart('readonly',(st,o)=>{st.get(id).onsuccess=e=>o.v=e.target.result}))}catch{F.have.delete(id)}
+    if(!i&&!c.signal.aborted){net=true;i=await decode(await tile(id,c));F.off=F.tries=F.err=F.no=0;F.down=false;F.bad.delete(id)}
+    if(i)if(c.signal.aborted)i.im.close?.();else F.m.set(id,i);
+  }catch(e){if(net&&(!c.signal.aborted||c.late)){const n=Date.now();
+    // Ett utsnitt som ikke finnes, prøves ikke igjen. Er nettet borte, prøves alt sjeldnere og sjeldnere.
+    if(e.no){F.bad.set(id,1/0);if(++F.no>5){F.down=true;F.off=n+6e5}}
+    else{F.bad.set(id,n+4e3);if(++F.err>1)F.down=true;if(n>=F.off){F.off=n+Math.min(6e4,5e3*2**F.tries++);clearTimeout(F.again);F.again=setTimeout(()=>paint(),F.off-n+50)}}}}
+  F.q.delete(id);if(U.view==='spor'&&!S.kart)paint();
+}
+// Når Oppholdskart lukkes, hentes ingenting mer, og minnet frigis.
+function mapOff(){
+  clearTimeout(F.wait);clearTimeout(F.again);F.need=[];for(const c of F.q.values())c.abort();for(const i of F.m.values())i.im.close?.();F.m.clear();if(F.job)F.job.end='lukket';F.job?.halt();
+}
+function mapUi(){
+  const j=F.job,s=!!S.kart;$('klager').hidden=!K.P&&!F.sum.n;$('kvalg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kart===(s?'enkel':'')));
+  $('kkilde').hidden=s;if(s)$('kmsg').hidden=true;$('ktxt').hidden=!K.P;$('ktxt').textContent=s?'Dette kartet følger med appen. Ingenting hentes fra nettet.':'Kartet hentes fra Kartverket mens Oppholdskart er åpent. Kartverket kan da se omtrent hvilket område du ser på, men ikke posisjonene. Velg «Enkelt kart» hvis ingenting skal hentes.';
+  $('ksave').hidden=s||!!j||!K.P;$('kjobb').hidden=!j;$('kharr').hidden=!F.sum.n||!!j;$('khar').textContent=`Lagret kart: ${mb(F.sum.b)}`;
+  if(j){$('kframt').textContent=j.wait?`Venter på nett. ${nb(j.i)} av ${nb(j.n)} utsnitt er lagret.`:`Lagrer kartet: ${nb(j.i)} av ${nb(j.n)} utsnitt. La Oppholdskart være åpent.`;$('kpro').max=j.n;$('kpro').value=j.i}
+}
+$('kvalg').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.kart===(S.kart||''))return;if(b.dataset.kart)mapOff();set({kart:b.dataset.kart});K.k=lim(K.k);mapUi();paint()};
+$('ksave').onclick=()=>{
+  const c=$('kart'),z=Math.min(ZLAGRE,level(devicePixelRatio||1)),l=[];
+  for(let q=Math.max(5,z-2);q<=ZLAGRE;q++){const[a,b,x1,y1]=span(q,c.clientWidth,c.clientHeight);if((x1-a+1)*(y1-b+1)+l.length>MAXN)return toast('Området er for stort å lagre. Zoom inn og prøv igjen');for(let y=b;y<=y1;y++)for(let x=a;x<=x1;x++)l.push(`${q}/${y}/${x}`)}
+  const n=l.filter(id=>!F.have.has(id));if(!n.length)return toast('Kartet her er alt lagret');
+  if(F.have.size+n.length>MAXALT)return toast('Det er ikke plass til mer lagret kart. Slett det lagrede kartet først, eller zoom inn');
+  askLock({title:'Lagre kartet her',text:`Omtrent ${mb(n.length*(F.sum.n>20?F.sum.b/F.sum.n:7e4))} hentes fra Kartverket og legges på denne enheten, så området som vises, virker uten dekning. De mest detaljerte utsnittene kan ikke lagres uten særskilt tillatelse fra Kartverket. Uten dekning blir kartet derfor grovere når du zoomer langt inn.`,ok:'Lagre kartet',act(){$('lock').close();saveMap(n);return''}});$('lpwl').hidden=true;
+};
+/* To utsnitt om gangen og en liten pause mellom, så tjenesten ikke belastes. Uten nett ventes det i inntil tre minutter.
+   Det som er hentet, beholdes, så lagringen kan fortsette senere. */
+async function saveMap(l){
+  if(F.job)return;let wake=[];const J=F.job={i:0,n:l.length,miss:0,end:'',wait:false,last:Date.now(),live:new Set,halt(){J.live.forEach(c=>c.abort());wake.splice(0).forEach(f=>f())}};
+  const nap=ms=>new Promise(ok=>{const t=setTimeout(ok,ms);wake.push(()=>{clearTimeout(t);ok()})});J.go=()=>wake.splice(0).forEach(f=>f());mapUi();
+  const work=async()=>{while(!J.end&&l.length){
+    if(document.hidden){await nap(1e3);J.last=Date.now();continue}
+    const id=l.shift(),c=new AbortController;J.live.add(c);
+    try{const b=await tile(id,c);if(J.end)break;
+      await kart('readwrite',(st,o)=>{const q=st.get('sum'),h=st.getKey(id);h.onsuccess=()=>{const s=q.result||{n:0,b:0};if(!h.result){s.n++;s.b+=b.byteLength;st.put(b,id);st.put(s,'sum')}o.v=s}}).then(s=>{F.sum=s;F.have.add(id)},e=>{throw Object.assign(new Error('lager'),{db:e?.name||'x'})});
+      J.i++;J.last=Date.now();J.wait=false}
+    catch(e){if(J.end)break;
+      if(e.db)J.end=e.db==='QuotaExceededError'?'full':'lager';
+      else if(e.no){if(++J.miss>5)J.end='borte'}
+      else{l.unshift(id);J.wait=true;if(Date.now()-J.last>18e4)J.end='nett';else{mapUi();await nap(5e3)}}}
+    finally{J.live.delete(c)}
+    mapUi();if(!J.end)await nap(250)}};
+  await Promise.all([work(),work()]);F.job=null;mapUi();if(J.i)chan?.postMessage('kart');
+  const kept=J.i?' Det som er hentet, er tatt vare på':'';
+  toast(J.end==='full'?'Telefonen er full, så lagringen stoppet.'+kept:J.end==='lager'?'Kartet kunne ikke lagres på denne enheten.'+kept:J.end==='borte'?'Kartverket svarer ikke som ventet, så lagringen stoppet.'+kept:J.end==='nett'?'Ikke nett, så lagringen stoppet.'+kept:J.end?'Lagringen av kartet er avbrutt.'+kept:J.miss?`Kartet er lagret, men ${J.miss} utsnitt manglet`:'Kartet er lagret og virker her uten dekning');
+}
+$('kstopp').onclick=()=>{if(F.job){F.job.end='avbrutt';F.job.halt()}};
+$('kslett').onclick=()=>{askLock({title:'Slett lagret kart',text:'Kartet hentes da fra Kartverket igjen når du har nett. Posisjonene fra bjellene blir ikke rørt.',ok:'Slett lagret kart',async act(){try{await kart('readwrite',st=>st.clear())}catch{return'Ikke slettet. Prøv på nytt.'}$('lock').close();await loadHave();chan?.postMessage('kart');return''}});$('lpwl').hidden=true};
+addEventListener('online',()=>{F.off=F.tries=0;for(const[id,t]of F.bad)if(t<1/0)F.bad.delete(id);F.job?.go();if(U.view==='spor')paint()});
+addEventListener('offline',()=>{if(U.view==='spor')paint()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&U.view==='spor')paint()});
 let raf=0;const paint=()=>{raf||=requestAnimationFrame(()=>{raf=0;if(U.view==='spor'&&K.P)render()})};
 function render(){
   const c=$('kart'),W=c.clientWidth,H=c.clientHeight,dpr=Math.min(3,devicePixelRatio||1);if(!W||!H)return;
   if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
   const g=c.getContext('2d'),dark=getComputedStyle(document.documentElement).colorScheme.includes('dark'),col=dark?{sea:'#16233a',land:'#2b3140',line:'#4a78b0',veg:'#8a7f66',wet:'#9cc3f2',b:'#8792a8',ink:'#f1f3f8',halo:'#10141f'}:{sea:'#cfe0f1',land:'#f3f2ee',line:'#7ba3cc',veg:'#b9ab88',wet:'#1f5c9e',b:'#7d8496',ink:'#11182b',halo:'#ffffff'};
   const{cx,cy,k}=K,sx=x=>(x-cx)*k+W/2,sy=y=>(y-cy)*k+H/2,x0=cx-W/2/k,x1=cx+W/2/k,y0=cy-H/2/k,y1=cy+H/2/k;
-  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=base?col.sea:col.land;g.fillRect(0,0,W,H);g.lineJoin='round';
+  // Under Norgeskart har det enkle kartet samme farger som Norgeskart, og bare der det mangler et utsnitt eller er tomt, som i nabolandene.
+  const N=S.kart?null:plan(W,H,dpr),bk=N?{sea:'#e0fefe',land:'#eef0d8',line:'#8cc4dd',veg:'#cf9a90'}:col;
+  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=base?bk.sea:bk.land;g.fillRect(0,0,W,H);g.lineJoin='round';
   const trace=l=>{g.beginPath();for(const s of l){if(s.b[0]>x1||s.b[2]<x0||s.b[1]>y1||s.b[3]<y0)continue;for(const{o}of s.r){let px=1/0,py=1/0;for(let i=0;i<o.length;i+=2){const u=sx(o[i]),v=sy(o[i+1]);if(!i)g.moveTo(u,v);else if(Math.abs(u-px)+Math.abs(v-py)<.7&&i<o.length-2)continue;else g.lineTo(u,v);px=u;py=v}}}};
-  if(base){trace(base.land);g.fillStyle=col.land;g.fill('evenodd');g.strokeStyle=col.line;g.lineWidth=.8;g.stroke();trace(base.vann);g.fillStyle=col.sea;g.fill('evenodd');g.stroke();if(k>1){trace(base.elv);g.stroke()}if(k>.5){trace(base.veg);g.strokeStyle=col.veg;g.lineWidth=k>3?2:1.2;g.stroke()}}
+  if(base&&(!N||N.under)){trace(base.land);g.fillStyle=bk.land;g.fill('evenodd');g.strokeStyle=bk.line;g.lineWidth=.8;g.stroke();trace(base.vann);g.fillStyle=bk.sea;g.fill('evenodd');g.stroke();if(k>1){trace(base.elv);g.stroke()}if(k>.5){trace(base.veg);g.strokeStyle=bk.veg;g.lineWidth=k>3?2:1.2;g.stroke()}}
+  // Norgeskart dempes litt, så fargene for opphold synes.
+  if(N){g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';for(const a of N.draw)g.drawImage(...a);g.fillStyle=dark?'rgba(16,20,31,.55)':'rgba(255,255,255,.35)';g.fillRect(0,0,W,H)}
   // Tettheten jevnes ut med tre glidende gjennomsnitt, som ligner en vanlig klokkekurve.
   const P=K.cell,q=2,pad=14,w=Math.ceil(W/q)+pad*2,h=Math.ceil(H/q)+pad*2;let a=new Float32Array(w*h),b=new Float32Array(w*h);
   for(let j=0;j<P.w.length;j++){const u=Math.floor(sx(P.X[j])/q)+pad,v=Math.floor(sy(P.Y[j])/q)+pad;if(u>=0&&v>=0&&u<w&&v<h)a[v*w+u]+=P.w[j]}
   const rad=3,blur=(s,d,n,m,st,sm)=>{for(let r=0;r<m;r++){let sum=0;const o=r*sm;for(let i=-rad;i<n;i++){if(i+rad<n)sum+=s[o+(i+rad)*st];if(i-rad-1>=0)sum-=s[o+(i-rad-1)*st];if(i>=0)d[o+i*st]=sum/(2*rad+1)}}};
   for(let r=0;r<3;r++){blur(a,b,w,h,1,w);blur(b,a,h,w,w,1)}
   const top=peak(),area=(q/k)**2,im=new ImageData(w,h),ramp=(dark?[...RAMP].reverse():RAMP).map(x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)));
-  if(top>0)for(let i=0;i<a.length;i++){const d=a[i]/area/top;if(d<STEPS[0])continue;let s=4;while(d<STEPS[s])s--;const o=i*4;im.data[o]=ramp[s][0];im.data[o+1]=ramp[s][1];im.data[o+2]=ramp[s][2];im.data[o+3]=215}
-  const t=K.tmp||=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').putImageData(im,0,0);g.imageSmoothingEnabled=true;g.drawImage(t,-pad*q,-pad*q,w*q,h*q);
-  if(base){trace(base.grense);g.setLineDash([5,4]);g.strokeStyle=col.b;g.lineWidth=1.2;g.stroke();g.setLineDash([]);
-    const box=[];g.textBaseline='middle';g.lineWidth=3;g.strokeStyle=col.halo;let n=0;for(const s of base.sted){const u=sx(s.x),v=sy(s.y);if(u<0||v<0||u>W||v>H||n>40)continue;if(s.r===90&&k<1.5||s.r>90&&k<.8||s.r>6&&s.r<90&&k<1.2)continue;const f=s.r<7?14:12;g.font=`600 ${f}px "Schibsted Grotesk",sans-serif`;const l=g.measureText(s.n).width,left=u+l+8>W,r=[left?u-l-8:u-3,v-f/2-2,left?u+3:u+l+8,v+f/2+2];if(r[0]<0||box.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]))continue;box.push(r);n++;
+  if(top>0)for(let i=0;i<a.length;i++){const d=a[i]/area/top;if(d<STEPS[0])continue;let s=4;while(d<STEPS[s])s--;const o=i*4;im.data[o]=ramp[s][0];im.data[o+1]=ramp[s][1];im.data[o+2]=ramp[s][2];im.data[o+3]=!N?215:dark?175:230}
+  const t=K.tmp||=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').putImageData(im,0,0);g.imageSmoothingEnabled=true;if(N&&!dark)g.globalCompositeOperation='multiply';g.drawImage(t,-pad*q,-pad*q,w*q,h*q);g.globalCompositeOperation='source-over'; // så navn og streker i Norgeskart synes gjennom fargene
+  if(base&&(!N||N.free.length)){g.save();if(N){g.beginPath();N.free.forEach(a=>g.rect(...a));g.clip()}trace(base.grense);g.setLineDash([5,4]);g.strokeStyle=col.b;g.lineWidth=1.2;g.stroke();g.restore();
+    const box=[];g.textBaseline='middle';g.lineWidth=3;g.strokeStyle=col.halo;let n=0;for(const s of base.sted){const u=sx(s.x),v=sy(s.y);if(u<0||v<0||u>W||v>H||n>40)continue;if(s.r===90&&k<1.5||s.r>90&&k<.8||s.r>6&&s.r<90&&k<1.2)continue;const f=s.r<7?14:12;g.font=`600 ${f}px "Schibsted Grotesk",sans-serif`;const l=g.measureText(s.n).width,left=u+l+8>W,r=[left?u-l-8:u-3,v-f/2-2,left?u+3:u+l+8,v+f/2+2];if(r[0]<0||N&&![[r[0],r[1]],[r[2],r[1]],[r[0],r[3]],[r[2],r[3]]].every(([a,b])=>N.free.some(f=>a>=f[0]&&a<=f[0]+f[2]&&b>=f[1]&&b<=f[1]+f[3]))||box.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]))continue;box.push(r);n++;
       const tx=left?u-l-6:u+6;if(s.r<90){g.beginPath();g.arc(u,v,2.5,0,7);g.fillStyle=col.ink;g.fill()}g.strokeText(s.n,tx,v);g.fillStyle=s.r===90?col.wet:col.ink;g.fillText(s.n,tx,v)}}
   const real=1/Math.cos(lat(cy)*RAD),goal=W/4/k/real,p10=10**Math.floor(Math.log10(goal)),len=[5,2,1].map(x=>x*p10).find(x=>x<=goal)||p10,px=len*real*k;
   g.lineWidth=5;g.strokeStyle=col.halo;for(let r=0;r<2;r++){g.beginPath();g.moveTo(12,H-18);g.lineTo(12,H-12);g.lineTo(12+px,H-12);g.lineTo(12+px,H-18);g.stroke();g.lineWidth=2;g.strokeStyle=col.ink}
@@ -886,7 +1013,7 @@ const set=async o=>{S={...S,...o};apply();draw();if(U.view==='spor')paint();awai
 $('wopen').onclick=()=>{const n=fresh2();$('wq').value='';$('wleft').hidden=!n;$('wleft').textContent=`${n} registreringer er ikke med i noen sikkerhetskopi herfra. Avbryt og lag en først hvis du vil ta vare på dem.`;$('wipe').showModal()};
 $('wno').onclick=()=>$('wipe').close();
 $('wform').onsubmit=e=>{e.preventDefault();if($('wq').value.trim().toUpperCase()!=='SLETT')return toast('Skriv SLETT i feltet først');
-  once(async()=>{clearTimeout(dt);dt=0;await settled();let part='';try{await spor('readwrite',st=>st.clear());part='Bare posisjonene fra bjellene ble slettet. Resten er her fortsatt. ';if(!idb)idb=await open();await new Promise((ok,no)=>{const t=idb.transaction([...STORES,'docs'],'readwrite');[...STORES,'docs'].forEach(n=>t.objectStore(n).clear());t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});chan?.postMessage('wipe');location.reload()}catch{fail((part||'Ikke slettet. ')+'Lukk appen, åpne den igjen og prøv på nytt.');if(part){K.load=null;K.P=null;K.sig=''}}})()};
+  once(async()=>{clearTimeout(dt);dt=0;await settled();let part='';try{await spor('readwrite',st=>st.clear());part='Bare posisjonene fra bjellene ble slettet. Resten er her fortsatt. ';await kart('readwrite',st=>st.clear());part='Bare posisjonene fra bjellene og det lagrede kartet ble slettet. Resten er her fortsatt. ';if(!idb)idb=await open();await new Promise((ok,no)=>{const t=idb.transaction([...STORES,'docs'],'readwrite');[...STORES,'docs'].forEach(n=>t.objectStore(n).clear());t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});chan?.postMessage('wipe');location.reload()}catch{fail((part||'Ikke slettet. ')+'Lukk appen, åpne den igjen og prøv på nytt.');if(part){K.load=null;K.P=null;K.sig='';F.have=null}}})()};
 $('sbig').onchange=e=>set({big:e.target.checked});$('swake').onchange=e=>{set({wake:e.target.checked});wake()};$('stheme').onchange=e=>set({theme:e.target.value});
 $('scats').onchange=e=>{const c=uniq(e.target.value.split(',').map(v=>v.trim().slice(0,40))).slice(0,20);set({cats:c.length?c:CATS})};
 const fresh2=()=>[...E.values()].filter(e=>e.dev===dev&&e.at>(S.backup||0)).length;
@@ -1223,7 +1350,7 @@ $('csv').onclick=()=>give(`geahcadit-${day()}.csv`,'\ufeff'+[['Kalv','Status','M
 $('copy').onclick=async()=>{const t=round().name+'\n'+groups().map(g=>`${g.title}${g.o===2?' ('+g.sub+')':''}: ${g.list.map(x=>x.n+(x.sure?'':'?')).join(', ')}`).join('\n');
   try{await navigator.clipboard.writeText(t);toast('Listen er kopiert')}catch{toast('Kunne ikke kopiere listen')}};
 
-const show=v=>{if(LOGS[v]&&(v!==LOG||U.view!==v)){if(dt)keep();openLog(v)}U.view=v;U.sid='';if(v!=='merker')$('q1').value='';draw();document.querySelector('main').scrollTop=0;if(v==='spor')openSpor();S.view=v;S.seen=Date.now();save([['meta','set',S]])};
+const show=v=>{if(LOGS[v]&&(v!==LOG||U.view!==v)){if(dt)keep();openLog(v)}if(v!=='spor')mapOff();U.view=v;U.sid='';if(v!=='merker')$('q1').value='';draw();document.querySelector('main').scrollTop=0;if(v==='spor')openSpor();S.view=v;S.seen=Date.now();save([['meta','set',S]])};
 // Tilbake-knappen på telefonen går til startsiden i stedet for ut av appen.
 const goTo=v=>{if(v!=='hjem'&&!history.state)history.pushState(1,'');show(v)};
 onpopstate=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();if(U.view!=='hjem')history.pushState(1,'');return}if(U.view==='merker'&&U.sid){history.pushState(1,'');return toSiida('')}if(U.view!=='hjem')show('hjem')};
