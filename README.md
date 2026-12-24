@@ -1,4 +1,6 @@
-# Geahcadit
+# Marbolon
+
+Appen het Geahcadit før. Kodelageret, nettadressen, databasene og merket `geahcadit` i filene har beholdt det navnet, så eldre data og filer virker.
 
 Mobilapp for daglig drift i reindriften: notater, geahcadit, telling, reinmerker, tap, slakt, flytting, fôring, utgifter og oppgaver. Den installeres fra nettleseren og virker uten nett.
 
