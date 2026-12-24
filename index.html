@@ -214,7 +214,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
  <label id="lpwl">Passord<input id="lpw" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p id="lerr" class="warn" role="alert" hidden></p>
  <button class="main" id="lok"></button><button type="button" id="lplain">Uten passord</button><button type="button" id="lno">Avbryt</button></form></dialog>
 <dialog id="cols" aria-labelledby="gtop"><form id="gform"><h2 id="gtop">Sjekk kolonnene</h2><p>Appen har gjettet hva som er hva i filen. Sjekk at tid og sted stemmer.</p>
- <div id="gcols" class="nfields"></div><p id="gmsg" class="warn" role="status" hidden></p><div id="gprev" class="scroll"></div>
+ <div id="gcols" class="nfields"></div><label id="gbellr" hidden>Navn på bjellen<input id="gbell" maxlength="60" autocomplete="off"></label><p id="gmsg" class="warn" role="status" hidden></p><div id="gprev" class="scroll"></div>
  <button class="main" id="gok">Hent posisjonene</button><button type="button" id="gno">Avbryt</button></form></dialog>
 <dialog id="wipe" aria-labelledby="wtop"><form id="wform"><h2 id="wtop">Slett alt på denne enheten</h2>
  <p>Alle kalver, merker, tellinger, notater, bilder og posisjoner blir borte her. Det kan ikke angres. Filer du har lagret eller sendt, blir ikke slettet.</p><p id="wleft" class="warn"></p>
@@ -364,7 +364,7 @@ const INFO={
   spor:()=>'Hvor dyr med bjelle har vært',oversikt:()=>'Liste og Excel-fil',valg:()=>'Hansker, skjerm og runder',deling:()=>S.backup?'Sikkerhetskopi: '+when(S.backup):'Ingen sikkerhetskopi ennå'};
 const FIL=[['alle','Alle'],['igjen','Gjenstår'],['usikre','Usikre'],['registrert','Registrert']];
 const PC=location.protocol==='file:';
-function status(){$('sync').textContent=(lock&&!lock.released?'Skjermen holdes på. ':'')+(PC?'PC-versjon':ready?'Klar uten nett':'Ikke klar uten nett')}
+function status(){$('sync').textContent=(lock&&!lock.released?'Skjermen holdes på. ':'')+(PC?'PC-versjon':ready?noMap?'Klar uten nett, men kartet mangler':'Klar uten nett':'Ikke klar uten nett')}
 function draw(){
   index();M=allMarks();byId=new Map(M.map(m=>[m.id,m]));
   const r=round(),max=r.max,nn=fresh2(),due=nn>0&&(nn>=100||Date.now()-(S.backup||[...E.values()].reduce((a,e)=>e.dev===dev?Math.min(a,e.at):a,1/0))>6048e5);status();
@@ -596,11 +596,14 @@ const spor=(mode,f)=>new Promise((ok,no)=>{const q=indexedDB.open('geahcadit-spo
 /* Bjellene melder seg ujevnt. Hver posisjon teller derfor tiden halvveis til forrige og neste fra samme bjelle,
    men høyst 12 timer hver vei, så et langt opphold uten signal ikke blir til opphold på ett sted. */
 function weigh(P){
-  const n=P.t.length,w=new Float32Array(n),yr=new Uint16Array(n),mo=new Uint8Array(n),H=HALF*3600;
-  for(let j=0;j<n;j++){const a=j&&P.i[j-1]===P.i[j]?Math.min(H,(P.t[j]-P.t[j-1])/2):0,b=j<n-1&&P.i[j+1]===P.i[j]?Math.min(H,(P.t[j+1]-P.t[j])/2):0;
-    w[j]=(a+b)/3600;const d=new Date(P.t[j]*1000),m=d.getMonth()+1;mo[j]=m;yr[j]=d.getFullYear()-(m<4)}
-  const X=new Float64Array(n),Y=new Float64Array(n);for(let j=0;j<n;j++){X[j]=mx(P.x[j]/1e5);Y[j]=my(P.y[j]/1e5)}
-  return{...P,w,yr,mo,X,Y};
+  const n=P.t.length,H=HALF*3600,c={i:[],t:[],x:[],y:[],w:[],yr:[],mo:[],real:[]},put=(j,t,a,b,m,y,real)=>{c.i.push(P.i[j]);c.t.push(t);c.x.push(P.x[j]);c.y.push(P.y[j]);c.w.push((b-a)/3600);c.mo.push(m);c.yr.push(y-(m<4));c.real.push(real)};
+  for(let j=0;j<n;j++){const t=P.t[j],a=t-(j&&P.i[j-1]===P.i[j]?Math.min(H,(t-P.t[j-1])/2):0),b=t+(j<n-1&&P.i[j+1]===P.i[j]?Math.min(H,(P.t[j+1]-t)/2):0),
+      d=new Date(t*1000),y=d.getFullYear(),m=d.getMonth(),day=d.getDate();let from=a,to=b;
+    // Tid på hver side av et månedsskifte føres på riktig måned og riktig reindriftsår.
+    if(day===1){from=Math.max(a,new Date(y,m,1)/1000);if(a<from){const e=new Date(y,m-1,1);put(j,from-1,a,from,e.getMonth()+1,e.getFullYear(),0)}}
+    if(day>27){to=Math.min(b,new Date(y,m+1,1)/1000);if(b>to){const e=new Date(y,m+1,1);put(j,to,to,b,e.getMonth()+1,e.getFullYear(),0)}}
+    put(j,t,from,to,m+1,y,1)}
+  return{b:P.b,i:Uint16Array.from(c.i),t:Float64Array.from(c.t),w:Float32Array.from(c.w),yr:Uint16Array.from(c.yr),mo:Uint8Array.from(c.mo),real:Uint8Array.from(c.real),X:Float32Array.from(c.x,x=>mx(x/1e5)),Y:Float32Array.from(c.y,y=>my(y/1e5))};
 }
 // Mercator, i kilometer ved ekvator. cos(bredde) gir ekte kilometer på stedet.
 const R=6378.137,RAD=Math.PI/180,mx=l=>l*RAD*R,my=b=>-Math.log(Math.tan(Math.PI/4+b*RAD/2))*R,lat=y=>(2*Math.atan(Math.exp(-y/R))-Math.PI/2)/RAD;
@@ -639,13 +642,15 @@ function stamp(s,mdy){
 }
 const deg=s=>{const m=/^([NSEWØV]?)\s*([+-]?\d+(?:[.,]\d+)?)\s*°?\s*([NSEWØV]?)$/i.exec(s.trim());return m?(/[SWV]/i.test(m[1]+m[3])?-1:1)*m[2].replace(',','.'):NaN};
 const COLS=[['i','Bjelle eller dyr'],['t','Dato, eller dato og klokkeslett'],['c','Klokkeslett, hvis det står i egen kolonne'],['y','Breddegrad (i Norge 57–72)'],['x','Lengdegrad (i Norge 4–32)']];
-const NAMES={i:[/bjelle/i,/klave|collar|tracker/i,/serie|serial|imei/i,/device|enhet|unit/i,/dyr|animal|individ/i,/navn|name/i,/\bid\b/i],t:[/tidspunkt|time ?stamp|date ?time|dato.*(tid|kl)/i,/dato|date/i,/^tid$|^time$|tid\b|time\b/i],c:[/klokke|clock|^kl\.?$/i,/^tid$|^time$/i],y:[/latitude|breddegrad/i,/^lat|bredde/i,/^y$/i],x:[/longitude|lengdegrad/i,/^(lon|lng)|lengde/i,/^x$/i]};
+const NAMES={i:[/bjelle/i,/klave|collar|tracker/i,/serie|serial|imei/i,/device|enhet|unit/i,/dyr|animal|individ/i,/navn|name/i,/\bid\b/i],t:[/tidspunkt|time ?stamp|date ?time|dato.*(tid|kl)/i,/dato|date/i,/^tid$|^time$|tid\b|time\b/i],c:[/klokke|clock|^kl\b/i,/^tid\b|^time\b/i],y:[/latitude|breddegrad/i,/^lat|bredde/i,/^y$/i],x:[/longitude|lengdegrad/i,/^(lon|lng)|lengde/i,/^x$/i]};
 const G={};
 // Finner skilletegn, overskrift og hvilke kolonner som er hva.
 function sniff(s){
-  if(/^sep=.\r?\n/i.test(s))s=s.slice(s.indexOf('\n')+1);
+  const said=/^sep=(.)\r?\n/i.exec(s)?.[1];if(said)s=s.slice(s.indexOf('\n')+1);
   let best=null;const head=s.slice(0,2e5);
-  for(const d of[';',',','\t','|']){const rs=[];csv(head,d,r=>rs.push(r)<60);const c={};rs.forEach(r=>c[r.length]=(c[r.length]||0)+1);const[w,k]=Object.entries(c).sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0]||[1,0];if(+w>1&&(!best||k*Math.min(w,8)>best.score))best={d,w:+w,rs,score:k*Math.min(w,8)}}
+  for(const d of said?[said]:[';','\t','|',',']){const rs=[];csv(head,d,r=>rs.push(r)<60);const c={};rs.forEach(r=>c[r.length]=(c[r.length]||0)+1);const[w,k]=Object.entries(c).sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0]||[1,0];if(+w>1&&(!best||k*Math.min(w,8)>best.score))best={d,w:+w,rs,score:k*Math.min(w,8)};
+    // Komma kan være desimaltegn. Deler et annet tegn nesten alle radene likt i minst tre, er det skilletegnet.
+    if(d!==','&&+w>2&&k>=rs.length*.8&&rs.length>1)break}
   if(!best)return null;
   const{d,w,rs}=best,first=rs.findIndex(r=>r.length===w),top=rs[first],hasHead=!top.some(v=>v.trim()&&(!isNaN(stamp(v))||/[.,]\d{3,}/.test(v)&&!isNaN(deg(v)))),body=rs.slice(first+(hasHead?1:0)).filter(r=>r.length===w),names=top.map((v,i)=>hasHead&&v.trim()||'Kolonne '+(i+1)),col={},used=new Set;
   const vals=i=>body.map(r=>r[i]).filter(v=>v.trim()),all=(i,f)=>vals(i).length>0&&vals(i).filter(f).length>=vals(i).length*.8;
@@ -653,6 +658,7 @@ function sniff(s){
   const within=(i,a,b)=>all(i,v=>/[.,]\d/.test(v)&&deg(v)>=a&&deg(v)<=b);
   for(const k of['t','y','x','c','i']){let g=-1;if(hasHead)for(const re of NAMES[k])if((g=names.findIndex((x,i)=>!used.has(i)&&re.test(x)&&fits[k](i)))>=0)break;
     if(g<0&&k==='t')g=names.findIndex((_,i)=>!used.has(i)&&fits.t(i));if(g<0&&k==='y')g=names.findIndex((_,i)=>!used.has(i)&&within(i,55,72));if(g<0&&k==='x')g=names.findIndex((_,i)=>!used.has(i)&&within(i,3,33));
+    if(g<0&&k==='c')g=names.findIndex((_,i)=>!used.has(i)&&fits.c(i));
     if(k==='c'&&(col.t<0||vals(col.t).some(v=>/\d[T ,]+\d\d?[:.]\d\d/.test(v)||/^\d{10,}$/.test(v.trim()))))g=-1;
     if(g<0&&k==='i'&&!hasHead&&!used.has(0))g=0;
     col[k]=g;if(g>=0)used.add(g)}
@@ -665,23 +671,24 @@ async function openCsv(f){
   const g=sniff(s);if(!g||!g.body.length)return toast('Fant ingen kolonner i filen. Den må være en CSV-fil med dato, breddegrad og lengdegrad');
   Object.assign(G,g,{name:f.name});let hi=[0,0];csv(g.s,g.d,r=>{const m=/^(\d\d?)[-./](\d\d?)[-./]\d/.exec((r[g.col.t]||'').trim());if(m){hi[0]=Math.max(hi[0],m[1]);hi[1]=Math.max(hi[1],m[2])}});
   G.slash=hi[0]>0;fill($('gcols'),COLS.map(([k,t])=>`<label>${t}<select data-g="${k}"><option value="-1">${k==='i'?'Ikke i filen':k==='c'?'Ingen egen kolonne':'Velg kolonne'}</option>${g.names.map((n,i)=>`<option value="${i}">${esc(n.slice(0,40))}${(v=>v?` (${esc(v.trim().slice(0,24))})`:'')(g.body[0][i])}</option>`).join('')}</select></label>`).join('')+`<label id="gorder"${G.slash?'':' hidden'}>Rekkefølge i datoen<select id="gmdy"><option value="">Dag, måned, år</option><option value="1">Måned, dag, år</option></select></label>`);
-  $('gcols').querySelectorAll('[data-g]').forEach(e=>e.value=g.col[e.dataset.g]);$('gmdy').value=hi[1]>12&&hi[0]<=12?'1':'';drawCols();$('cols').showModal();
+  $('gcols').querySelectorAll('[data-g]').forEach(e=>e.value=g.col[e.dataset.g]);$('gbell').value=f.name.replace(/\.\w+$/,'').slice(0,60);$('gmdy').value=hi[1]>12&&hi[0]<=12?'1':'';drawCols();$('cols').showModal();
 }
 // Én rad tolket, eller null når noe mangler.
 function spot(r){
   const c=G.col,v=k=>c[k]>=0?(r[c[k]]||'').trim():'';let t=v('t');if(c.c>=0&&v('c'))t+=' '+v('c');
+  if(/\b(UTC|GMT)\b/i.test((G.names[c.t]||'')+' '+(G.names[c.c]||''))&&/\d[:.]\d\d(?:[:.]\d\d)?(?:[.,]\d+)?$/.test(t)&&/[ T]\d\d?[:.]\d/.test(t))t+='Z';
   t=stamp(t,G.mdy);let y=deg(v('y')),x=deg(v('x'));
-  return isNaN(t)||t*1000>Date.now()+864e5||isNaN(y)||isNaN(x)||Math.abs(y)>85||Math.abs(x)>180||!y&&!x?null:{t,y,x,i:v('i').slice(0,60)};
+  return isNaN(t)||t*1000>Date.now()+864e5||isNaN(y)||isNaN(x)||Math.abs(y)>85||Math.abs(x)>180||!y&&!x?null:{t,y,x,i:c.i>=0?v('i').slice(0,60):$('gbell').value.trim()};
 }
 function drawCols(){
   $('gcols').querySelectorAll('[data-g]').forEach(e=>G.col[e.dataset.g]=+e.value);G.mdy=!!$('gmdy').value;
-  const need=['t','y','x'].every(k=>G.col[k]>=0),l=G.body.map(spot),good=l.filter(Boolean),utm=need&&!good.length&&G.body.some(r=>Math.abs(deg(r[G.col.y]||''))>1000);
-  fill($('gprev'),good.length?`<table><thead><tr><th>Bjelle</th><th>Tid</th><th>Bredde</th><th>Lengde</th></tr></thead><tbody>${good.slice(0,3).map(p=>`<tr><th>${esc(p.i||'–')}</th><td>${new Date(p.t*1000).toLocaleString('nb-NO',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>${p.y.toFixed(3).replace('.',',')}</td><td>${p.x.toFixed(3).replace('.',',')}</td></tr>`).join('')}</tbody></table>`:'');
+  const need=['t','y','x'].every(k=>G.col[k]>=0),l=G.body.map(spot),good=l.filter(Boolean),days=new Set(good.map(p=>p.i+'|'+p.t)),blind=G.col.c<0&&good.length>days.size&&G.body.some(r=>/^\S+$/.test((r[G.col.t]||'').trim())&&!/T\d|^\d{10}/.test(r[G.col.t])),utm=need&&!good.length&&G.body.some(r=>Math.abs(deg(r[G.col.y]||''))>1000);
+  $('gbellr').hidden=G.col.i>=0;fill($('gprev'),good.length?`<table><thead><tr><th>Bjelle</th><th>Tid</th><th>Bredde</th><th>Lengde</th></tr></thead><tbody>${good.slice(0,3).map(p=>`<tr><th>${esc(p.i||'–')}</th><td>${new Date(p.t*1000).toLocaleString('nb-NO',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>${p.y.toFixed(3).replace('.',',')}</td><td>${p.x.toFixed(3).replace('.',',')}</td></tr>`).join('')}</tbody></table>`:'');
   const far=good.filter(p=>p.y<54||p.y>72||p.x<3||p.x>42).length>good.length/2;
-  $('gmsg').hidden=false;$('gmsg').textContent=!need?'Velg kolonnene for dato, breddegrad og lengdegrad.':utm?'Posisjonene ser ut til å være i UTM. Be om filen med breddegrad og lengdegrad i grader (WGS84).':!good.length?'Ingen av radene kan leses slik. Sjekk kolonnene.':far?'Posisjonene ligger utenfor Norden. Er breddegrad og lengdegrad byttet om?':G.col.i<0?'Uten kolonne for bjelle regnes alle posisjonene som ett dyr. Da blir oppholdstiden feil hvis filen har flere.':'';
+  $('gmsg').hidden=false;$('gmsg').textContent=!need?'Velg kolonnene for dato, breddegrad og lengdegrad.':utm?'Posisjonene ser ut til å være i UTM. Be om filen med breddegrad og lengdegrad i grader (WGS84).':!good.length?'Ingen av radene kan leses slik. Sjekk kolonnene.':far?'Posisjonene ligger utenfor Norden. Er breddegrad og lengdegrad byttet om?':blind?'Flere posisjoner har samme dato uten klokkeslett. Velg kolonnen med klokkeslett, ellers blir bare én per dag med.':G.col.i<0?'Uten kolonne for bjelle regnes hele filen som ett dyr. Skriv et eget navn for hver bjelle.':'';
   $('gmsg').hidden=!$('gmsg').textContent;$('gok').disabled=!good.length;
 }
-$('gcols').onchange=drawCols;$('gno').onclick=()=>$('cols').close();$('cols').onclose=()=>{for(const k in G)delete G[k]};
+$('gcols').onchange=$('gbell').oninput=drawCols;$('gno').onclick=()=>$('cols').close();$('cols').onclose=()=>{for(const k in G)delete G[k]};
 $('gform').onsubmit=e=>{e.preventDefault();once(async()=>{
   $('gok').disabled=true;$('gok').textContent='Leser …';await new Promise(r=>setTimeout(r,30));
   try{const B={b:[],i:[],t:[],x:[],y:[]},at=new Map;let bad=0,n=0;
@@ -689,7 +696,7 @@ $('gform').onsubmit=e=>{e.preventDefault();once(async()=>{
     // Lesing og lagring i samme omgang, så to vinduer ikke skriver over hverandre.
     const M=await spor('readwrite',(st,o,tr)=>{const q=st.get('p');q.onsuccess=()=>{try{const{fresh,...m}=blend(q.result,B);o.v={m,fresh};st.put(m,'p')}catch(x){o.e=x;tr.abort()}}});
     K.P=weigh(M.m);K.sig='';K.k=0;$('cols').close();$('kyr').value='';drawSpor();chan?.postMessage('spor');
-    toast(`${M.fresh?`Hentet ${nb(M.fresh)} nye posisjoner fra ${B.b.length} ${B.b.length===1?'bjelle':'bjeller'}`:'Ingen nye posisjoner i filen'}${bad?`. ${nb(bad)} ${bad===1?'rad':'rader'} manglet tid eller posisjon og ble hoppet over`:''}`);
+    toast(`${M.fresh?`Hentet ${nb(M.fresh)} ${M.fresh===1?'ny posisjon':'nye posisjoner'} fra ${B.b.length} ${B.b.length===1?'bjelle':'bjeller'}`:'Ingen nye posisjoner i filen'}${bad?`. ${nb(bad)} ${bad===1?'rad':'rader'} manglet tid eller posisjon og ble hoppet over`:''}`);
   }catch(x){$('cols').close();fail(x?.name==='QuotaExceededError'?'Posisjonene ble ikke lagret. Telefonen er full.':'Posisjonene ble ikke lagret. Prøv en mindre fil, eller lukk appen og prøv på nytt.')}
   finally{$('gok').disabled=false;$('gok').textContent='Hent posisjonene'}
 })()};
@@ -700,14 +707,14 @@ $('kdel').onclick=()=>{askLock({title:'Slett posisjonene',text:'Alle posisjoner 
 let base=null,baseWait=null;
 const loadMap=()=>baseWait||=(async()=>{
   if(!window.KART)await new Promise(ok=>{const s=document.createElement('script');s.src='kart.js';s.onload=s.onerror=ok;document.head.append(s)});
-  const k=window.KART;if(!k){baseWait=null;return}
+  const k=window.KART;if(!k){baseWait=null;$('ksrc').textContent='Kartet er ikke lastet ned ennå. Åpne appen med nett.';return}
   const run=a=>{const o=new Float64Array(a.length);let x=0,y=0,b=[1/0,1/0,-1/0,-1/0];for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];const u=o[i]=mx(x/1000),v=o[i+1]=my(y/1000);if(u<b[0])b[0]=u;if(v<b[1])b[1]=v;if(u>b[2])b[2]=u;if(v>b[3])b[3]=v}return{o,b}};
   const poly=l=>l.map(r=>r.map(run)).map(r=>({r,b:r[0].b})),line=l=>l.map(a=>{const q=run(a);return{r:[q],b:q.b}});
   base={land:poly(k.land),vann:poly(k.vann),elv:line(k.elv),veg:line(k.veg),grense:line(k.grense),sted:k.sted.map(([r,x,y,n])=>({r,x:mx(x/1000),y:my(y/1000),n}))};$('ksrc').textContent='Kart: '+k.kilde;
 })();
 function loadSpor(){return K.load||=(async()=>{try{const p=await spor('readonly',(st,o)=>{st.get('p').onsuccess=e=>o.v=e.target.result});K.P=p&&p.t.length?weigh(p):null}catch{fail('Posisjonene kunne ikke leses. Lukk appen, åpne den igjen og prøv på nytt.')}})()}
 async function openSpor(){await Promise.all([loadSpor(),loadMap()]);if(U.view==='spor')drawSpor()}
-const kyear=y=>`${y}/${String(y+1).slice(2)}`,dd=h=>{const d=h/24;return d>=10?nb(Math.round(d)):nb(Math.round(d*10)/10)};
+const kyear=y=>`${y}/${String(y+1).slice(2)}`,dd=h=>{const d=h/24;return h>0&&d<.1?'under 0,1':d>=10?nb(Math.round(d)):nb(Math.round(d*10)/10)};
 function drawSpor(){
   const P=K.P;$('kbox').hidden=$('kfil').hidden=$('kleg').hidden=$('khere').hidden=$('kmore').hidden=$('kdel').hidden=!P;$('kempty').hidden=!!P;if(!P){$('kinfo').textContent='';return}
   if(!K.sig){const ys=[...new Set(P.yr)].sort().reverse();fill($('kyr'),`<option value="">Alle år</option>`+ys.map(y=>`<option value="${y}">Reindriftsåret ${kyear(y)}</option>`).join(''));
@@ -715,9 +722,9 @@ function drawSpor(){
   const sig=[$('kyr').value,$('ktid').value,$('kbell').value].join();
   if(sig!==K.sig){K.sig=sig;K.ref=null;K.tap=null;const[y,t,b]=sig.split(','),ms=TIDER.find(x=>x[0]===t).slice(2),s=[];
     for(let j=0;j<P.t.length;j++)if((!y||P.yr[j]===+y)&&(!ms.length||ms.includes(P.mo[j]))&&(!b||P.i[j]===+b))s.push(j);
-    K.sel=s;let h=0,a=1/0,z=0;const bs=new Set;for(const j of s){h+=P.w[j];bs.add(P.i[j]);if(P.t[j]<a)a=P.t[j];if(P.t[j]>z)z=P.t[j]}
-    const dt=x=>short(iso(x*1000));$('kinfo').textContent=s.length?`${nb(s.length)} posisjoner fra ${bs.size} ${bs.size===1?'bjelle':'bjeller'}, ${dt(a)} til ${dt(z)}. Til sammen ${dd(h)} dyredøgn.`:'Ingen posisjoner i dette utvalget.';
-    const by=new Map;for(let j=0;j<P.t.length;j++)if((!y||P.yr[j]===+y)&&(!b||P.i[j]===+b)){const m=P.mo[j],q=by.get(m)||by.set(m,{h:0,b:new Set,n:0}).get(m);q.h+=P.w[j];q.b.add(P.i[j]);q.n++}
+    K.sel=Uint32Array.from(s);K.cell=cells(P,s);let h=0,n=0,a=1/0,z=0;const bs=new Set;for(const j of s){n+=P.real[j];h+=P.w[j];bs.add(P.i[j]);if(P.t[j]<a)a=P.t[j];if(P.t[j]>z)z=P.t[j]}
+    const dt=x=>short(iso(x*1000));$('kinfo').textContent=s.length?`${nb(n)} ${n===1?'posisjon':'posisjoner'} fra ${bs.size} ${bs.size===1?'bjelle':'bjeller'}, ${dt(a)} til ${dt(z)}. Til sammen ${dd(h)} dyredøgn.`:'Ingen posisjoner i dette utvalget.';
+    const by=new Map;for(let j=0;j<P.t.length;j++)if((!y||P.yr[j]===+y)&&(!b||P.i[j]===+b)){const m=P.mo[j],q=by.get(m)||by.set(m,{h:0,b:new Set,n:0}).get(m);q.h+=P.w[j];q.b.add(P.i[j]);q.n+=P.real[j]}
     fill($('ktab'),`<table><thead><tr><th>Måned</th><th>Dyredøgn</th><th>Bjeller</th><th>Posisjoner</th></tr></thead><tbody>${[4,5,6,7,8,9,10,11,12,1,2,3].filter(m=>by.has(m)).map(m=>{const q=by.get(m);return`<tr><th>${TIDER[m+4][1]}</th><td>${dd(q.h)}</td><td>${q.b.size}</td><td>${nb(q.n)}</td></tr>`}).join('')}</tbody></table>`)}
   if(!K.k)fit();paint();
 }
@@ -726,12 +733,17 @@ function fit(){
   const P=K.P,s=K.sel.length?K.sel:Array.from(P.t,(_,j)=>j),r=$('kart').getBoundingClientRect(),q=a=>{const v=Float64Array.from(s,j=>a[j]).sort();return[v[Math.floor((v.length-1)*.01)],v[Math.ceil((v.length-1)*.99)]]},[a,b]=q(P.X),[c,d]=q(P.Y);
   K.cx=(a+b)/2;K.cy=(c+d)/2;K.k=lim(Math.min((r.width||340)/((b-a)*1.25+8),(r.height||340)/((d-c)*1.25+8)));
 }
+// Posisjoner i samme rute på 50 meter tegnes som én, så kartet kan flyttes uten å gå gjennom alle.
+function cells(P,s){
+  const at=new Map,X=[],Y=[],w=[];for(const j of s){const k=Math.floor(P.X[j]*20)*4e6+Math.floor(P.Y[j]*20);let i=at.get(k);if(i===undefined){at.set(k,i=X.length);X.push(P.X[j]);Y.push(P.Y[j]);w.push(0)}w[i]+=P.w[j]}
+  return{X:Float32Array.from(X),Y:Float32Array.from(Y),w:Float32Array.from(w)};
+}
 const lim=k=>Math.min(25,Math.max(.12,k)),STEPS=[.02,.1,.25,.5,.75],RAMP=['#fbc99a','#f5a35c','#ea7a22','#c4560a','#8a3500'];
 /* Tettheten måles mot det mest brukte området i hele utvalget, ikke mot det som vises. Da endrer ikke fargene
    betydning når kartet flyttes. Rutene er like store på skjermen, så skalaen følger forstørrelsen. */
 function peak(){
   const z=Math.round(Math.log2(K.k)*4)/4;if(K.ref?.z===z)return K.ref.v;
-  const P=K.P,c=26/2**z,m=new Map;let v=0;for(const j of K.sel){const k=Math.floor(P.X[j]/c)*1e6+Math.floor(P.Y[j]/c),n=(m.get(k)||0)+P.w[j];m.set(k,n);if(n>v)v=n}
+  const P=K.cell,c=26/2**z,m=new Map;let v=0;for(let j=0;j<P.w.length;j++){const k=Math.floor(P.X[j]/c)*1e6+Math.floor(P.Y[j]/c),n=(m.get(k)||0)+P.w[j];m.set(k,n);if(n>v)v=n}
   K.ref={z,v:v/(c*c)};return K.ref.v;
 }
 let raf=0;const paint=()=>{raf||=requestAnimationFrame(()=>{raf=0;if(U.view==='spor'&&K.P)render()})};
@@ -744,8 +756,8 @@ function render(){
   const trace=l=>{g.beginPath();for(const s of l){if(s.b[0]>x1||s.b[2]<x0||s.b[1]>y1||s.b[3]<y0)continue;for(const{o}of s.r){let px=1/0,py=1/0;for(let i=0;i<o.length;i+=2){const u=sx(o[i]),v=sy(o[i+1]);if(!i)g.moveTo(u,v);else if(Math.abs(u-px)+Math.abs(v-py)<.7&&i<o.length-2)continue;else g.lineTo(u,v);px=u;py=v}}}};
   if(base){trace(base.land);g.fillStyle=col.land;g.fill('evenodd');g.strokeStyle=col.line;g.lineWidth=.8;g.stroke();trace(base.vann);g.fillStyle=col.sea;g.fill('evenodd');g.stroke();if(k>1){trace(base.elv);g.stroke()}if(k>.5){trace(base.veg);g.strokeStyle=col.veg;g.lineWidth=k>3?2:1.2;g.stroke()}}
   // Tettheten jevnes ut med tre glidende gjennomsnitt, som ligner en vanlig klokkekurve.
-  const P=K.P,q=2,pad=14,w=Math.ceil(W/q)+pad*2,h=Math.ceil(H/q)+pad*2;let a=new Float32Array(w*h),b=new Float32Array(w*h);
-  for(const j of K.sel){const u=Math.floor(sx(P.X[j])/q)+pad,v=Math.floor(sy(P.Y[j])/q)+pad;if(u>=0&&v>=0&&u<w&&v<h)a[v*w+u]+=P.w[j]}
+  const P=K.cell,q=2,pad=14,w=Math.ceil(W/q)+pad*2,h=Math.ceil(H/q)+pad*2;let a=new Float32Array(w*h),b=new Float32Array(w*h);
+  for(let j=0;j<P.w.length;j++){const u=Math.floor(sx(P.X[j])/q)+pad,v=Math.floor(sy(P.Y[j])/q)+pad;if(u>=0&&v>=0&&u<w&&v<h)a[v*w+u]+=P.w[j]}
   const rad=3,blur=(s,d,n,m,st,sm)=>{for(let r=0;r<m;r++){let sum=0;const o=r*sm;for(let i=-rad;i<n;i++){if(i+rad<n)sum+=s[o+(i+rad)*st];if(i-rad-1>=0)sum-=s[o+(i-rad-1)*st];if(i>=0)d[o+i*st]=sum/(2*rad+1)}}};
   for(let r=0;r<3;r++){blur(a,b,w,h,1,w);blur(b,a,h,w,w,1)}
   const top=peak(),area=(q/k)**2,im=new ImageData(w,h),ramp=(dark?[...RAMP].reverse():RAMP).map(x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)));
@@ -759,13 +771,13 @@ function render(){
   g.font='600 13px "Schibsted Grotesk",sans-serif';g.textBaseline='alphabetic';g.lineWidth=3;g.strokeStyle=col.halo;const lt=len<1?nb(len*1000)+' m':nb(len)+' km';g.strokeText(lt,18,H-20);g.fillStyle=col.ink;g.fillText(lt,18,H-20);
   if(K.tap){g.beginPath();g.arc(sx(K.tap.x),sy(K.tap.y),TAP,0,7);g.lineWidth=4;g.strokeStyle=col.halo;g.stroke();g.lineWidth=2;g.strokeStyle=col.ink;g.stroke()}
   // Dyredøgn per ekte kvadratkilometer på stedet.
-  const m=top*real*real/24,sig=x=>x?nb(+x.toPrecision(x<1?1:2)):'0';
-  fill($('kleg'),top>0?`<span>Dyredøgn per km²</span>${STEPS.map((s,i)=>`<span><i style="background:${(dark?[...RAMP].reverse():RAMP)[i]}"></i>${i===4?'over ':'fra '}${sig(s*m)}</span>`).join('')}`:'');
-  here();
+  const m=top*real*real/24,unit=m<.1?100:1,sig=x=>x.toLocaleString('nb-NO',{maximumSignificantDigits:x<1?1:2});
+  fill($('kleg'),top>0?`<span>Dyredøgn per ${unit>1?unit+' ':''}km²</span>${STEPS.map((s,i)=>`<span><i style="background:${(dark?[...RAMP].reverse():RAMP)[i]}"></i>${i===4?'over ':'fra '}${sig(s*m*unit)}</span>`).join('')}`:'');
+  clearTimeout(K.wait);K.wait=setTimeout(here,120);
 }
 const TAP=20;
 function here(){
-  const e=$('khere');if(!K.tap)return void(e.textContent='Trykk på kartet for å se hvor lenge dyrene var der.');
+  const e=$('khere');if(!K.P)return;if(!K.tap)return void(e.textContent='Trykk på kartet for å se hvor lenge dyrene var der.');
   const P=K.P,r=TAP/K.k,bs=new Set,ms={};let h=0,a=1/0,z=0;for(const j of K.sel)if((P.X[j]-K.tap.x)**2+(P.Y[j]-K.tap.y)**2<=r*r){h+=P.w[j];bs.add(P.i[j]);ms[P.mo[j]]=(ms[P.mo[j]]||0)+P.w[j];if(P.t[j]<a)a=P.t[j];if(P.t[j]>z)z=P.t[j]}
   const km=r*Math.cos(lat(K.tap.y)*RAD),d=km<1?nb(Math.round(km*100)*10)+' m':nb(Math.round(km*10)/10)+' km',best=Object.entries(ms).sort((x,y)=>y[1]-x[1])[0];
   e.textContent=bs.size?`I ringen (${d} ut fra midten): ${dd(h)} dyredøgn, ${bs.size} ${bs.size===1?'bjelle':'bjeller'}, mest i ${MON[best[0]-1]}. Første gang ${short(iso(a*1000))}, siste gang ${short(iso(z*1000))}.`:`Ingen posisjoner i ringen (${d} ut fra midten).`;
@@ -795,7 +807,7 @@ const set=async o=>{S={...S,...o};apply();draw();if(U.view==='spor')paint();awai
 $('wopen').onclick=()=>{const n=fresh2();$('wq').value='';$('wleft').hidden=!n;$('wleft').textContent=`${n} registreringer er ikke med i noen sikkerhetskopi herfra. Avbryt og lag en først hvis du vil ta vare på dem.`;$('wipe').showModal()};
 $('wno').onclick=()=>$('wipe').close();
 $('wform').onsubmit=e=>{e.preventDefault();if($('wq').value.trim().toUpperCase()!=='SLETT')return toast('Skriv SLETT i feltet først');
-  once(async()=>{clearTimeout(dt);dt=0;await settled();try{await spor('readwrite',st=>st.clear());if(!idb)idb=await open();await new Promise((ok,no)=>{const t=idb.transaction([...STORES,'docs'],'readwrite');[...STORES,'docs'].forEach(n=>t.objectStore(n).clear());t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});chan?.postMessage('wipe');location.reload()}catch{fail('Ikke slettet. Lukk appen, åpne den igjen og prøv på nytt.')}})()};
+  once(async()=>{clearTimeout(dt);dt=0;await settled();let part='';try{await spor('readwrite',st=>st.clear());part='Bare posisjonene fra bjellene ble slettet. Resten er her fortsatt. ';if(!idb)idb=await open();await new Promise((ok,no)=>{const t=idb.transaction([...STORES,'docs'],'readwrite');[...STORES,'docs'].forEach(n=>t.objectStore(n).clear());t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});chan?.postMessage('wipe');location.reload()}catch{fail((part||'Ikke slettet. ')+'Lukk appen, åpne den igjen og prøv på nytt.');if(part){K.load=null;K.P=null;K.sig=''}}})()};
 $('sbig').onchange=e=>set({big:e.target.checked});$('swake').onchange=e=>{set({wake:e.target.checked});wake()};$('stheme').onchange=e=>set({theme:e.target.value});
 $('scats').onchange=e=>{const c=uniq(e.target.value.split(',').map(v=>v.trim().slice(0,40))).slice(0,20);set({cats:c.length?c:CATS})};
 const fresh2=()=>[...E.values()].filter(e=>e.dev===dev&&e.at>(S.backup||0)).length;
@@ -1082,11 +1094,13 @@ function migrate(docs){
 }
 // Grønt lys bare når alt appen trenger, faktisk ligger på telefonen.
 const NEED=['./','index.html','manifest.webmanifest'];
+let noMap=false;
 async function check(){
   try{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready}catch{}
   try{ready=!!navigator.serviceWorker.controller||!!(await navigator.serviceWorker.getRegistration())?.active;
     const have=await Promise.all(NEED.map(f=>caches.match(f)));
     if(have.some(x=>!x)){ready=false;const k=(await caches.keys()).filter(n=>n.startsWith('geahcadit-')).pop();if(k){await(await caches.open(k)).addAll(NEED);ready=true}}
+    if(ready&&!await caches.match('kart.js')){noMap=true;status();const k=(await caches.keys()).filter(n=>n.startsWith('geahcadit-')).pop();try{await(await caches.open(k)).add('kart.js');noMap=false;if(U.view==='spor')openSpor()}catch{}}
   }catch{ready=false}
   status();
 }
