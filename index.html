@@ -144,7 +144,6 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 </section>
 <section id="v-spor" class="in" hidden>
  <h2>Oppholdskart</h2>
- <p class="dim">Viser hvor flokken har holdt til, ut fra alle dyrene med GPS-bjelle. Det betyr ikke sikkert at de beitet der, og kartet viser ikke dyr uten bjelle.</p>
  <p id="kempty">Hent en CSV-fil med posisjoner fra bjellene. Den må ha dato, breddegrad og lengdegrad, og helst bjellenummer.</p>
  <div id="kfil" class="nfields" hidden><label>År<select id="kyr"></select></label><label>Tid på året<select id="ktid"></select></label></div>
  <div id="kvalg" class="chips" role="group" aria-label="Velg kart" hidden><button type="button" data-kart="">Norgeskart</button><button type="button" data-kart="enkel">Enkelt kart</button></div>
@@ -152,6 +151,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
  <div class="two" id="kgo" hidden><button type="button" id="kfit">Gå til flokken</button><button type="button" id="kall">Vis alle posisjoner</button></div>
  <p id="kmsg" class="dim" role="status" hidden></p>
  <div id="kleg" hidden></div><p id="khere" role="status" hidden></p><p id="kinfo"></p>
+ <p class="dim">Kartet viser hvor dyrene med GPS-bjelle har holdt til. Det betyr ikke sikkert at de beitet der, og dyr uten bjelle er ikke med.</p>
  <label class="sw" id="krow" hidden><input type="checkbox" id="kro"><span id="krot"></span></label>
  <div id="kegen" class="marks" hidden><p id="ketxt" class="dim"></p><button type="button" id="kean"></button></div>
  <details id="kmore" hidden><summary>Tall per måned</summary><div id="ktab" class="scroll"></div><p class="dim">Ett dyredøgn er ett dyr med bjelle i ett døgn. Hver posisjon teller tiden halvveis til den forrige og den neste, men høyst 12 timer hver vei. Derfor gir hyppige målinger ikke mer opphold.</p></details>
@@ -757,7 +757,7 @@ async function openSpor(){await Promise.all([loadSpor(),loadMap(),F.have||loadHa
 const kyear=y=>`${y}/${String(y+1).slice(2)}`,dd=h=>{const d=h/24;return h>0&&d<.1?'under 0,1':d>=10?nb(Math.round(d)):nb(Math.round(d*10)/10)};
 function drawSpor(){
   const P=K.P;$('kbox').hidden=$('kgo').hidden=$('kfil').hidden=$('kleg').hidden=$('khere').hidden=$('kmore').hidden=$('kdel').hidden=$('kvalg').hidden=$('kegen').hidden=!P;drawFiles();$('kempty').hidden=!!P;mapUi();if(!P){mapOff();$('krow').hidden=true;$('kinfo').textContent='';return}
-  if(!K.sig){const ys=[...new Set(P.yr)].sort().reverse();fill($('kyr'),`<option value="">Alle år</option>`+ys.map(y=>`<option value="${y}">Reindriftsåret ${kyear(y)}</option>`).join(''))}
+  if(!K.sig){const ys=[...new Set(P.yr)].sort().reverse();fill($('kyr'),`<option value="">Alle år</option>`+ys.map(y=>`<option value="${y}">Reindriftsåret ${kyear(y)}</option>`).join(''));$('kyr').parentNode.hidden=ys.length<2}
   const sig=[$('kyr').value,$('ktid').value].join();
   if(sig!==K.sig){K.sig=sig;K.fld=new Map;K.tap=null;const[y,t]=sig.split(','),ms=TIDER.find(x=>x[0]===t).slice(2),s=[],A=K.area,ro=$('kro').checked;
     let last=0,out=0;const rest=new Set;for(let j=0;j<P.t.length;j++)if((!y||P.yr[j]===+y)&&P.t[j]>last)last=P.t[j];const from=t[0]==='d'?last-t.slice(1)*86400:0;
@@ -765,7 +765,7 @@ function drawSpor(){
     $('krow').hidden=!rest.size;$('krot').textContent=`Ta med ${rest.size} ${rest.size===1?'bjelle':'bjeller'} som har ligget helt i ro i fem døgn eller mer`;
     $('kean').textContent=A?'Fjern avgrensningen':'Bruk bare området som vises';$('ketxt').textContent=A?`Kartet er avgrenset til området du valgte. ${nb(out)} ${out===1?'posisjon':'posisjoner'} utenfor er ikke med.`:'Vil du ha med bare ett område, flytter du kartet dit og trykker på knappen. Valget lagres bare på denne enheten.';
     K.sel=Uint32Array.from(s);K.cell=cells(P,s);let h=0,n=0,a=1/0,z=0;const bs=new Set;for(const j of s){n+=P.real[j];h+=P.w[j];bs.add(P.i[j]);if(P.t[j]<a)a=P.t[j];if(P.t[j]>z)z=P.t[j]}
-    K.sum=h;const dt=x=>short(iso(x*1000)),half=h&&field(1e3)?.half;$('kinfo').textContent=s.length?`${nb(n)} ${n===1?'posisjon':'posisjoner'} fra ${bs.size} ${bs.size===1?'bjelle':'bjeller'}, ${dt(a)} til ${dt(z)}. Til sammen ${dd(h)} dyredøgn.${half?` Halve tiden var dyrene innenfor omtrent ${half<1?'1':nb(+half.toPrecision(2))} km².`:''}`:rest.size?'Alle bjellene i dette utvalget har ligget i ro. Kryss av under for å ta dem med.':'Ingen posisjoner i dette utvalget.';
+    K.sum=h;if(s.length)K.k=0;const dt=x=>short(iso(x*1000)),half=h&&field(1e3)?.half;$('kinfo').textContent=s.length?`${nb(n)} ${n===1?'posisjon':'posisjoner'} fra ${bs.size} ${bs.size===1?'bjelle':'bjeller'}, ${dt(a)} til ${dt(z)}. Til sammen ${dd(h)} dyredøgn.${half?` Halve tiden var dyrene innenfor omtrent ${half<1?'1':nb(+half.toPrecision(2))} km².`:''}`:rest.size?'Alle bjellene i dette utvalget har ligget i ro. Kryss av under for å ta dem med.':'Ingen posisjoner i dette utvalget.';
     const by=new Map;for(let j=0;j<P.t.length;j++)if((!y||P.yr[j]===+y)){const m=P.mo[j],q=by.get(m)||by.set(m,{h:0,b:new Set,n:0}).get(m);q.h+=P.w[j];q.b.add(P.i[j]);q.n+=P.real[j]}
     fill($('ktab'),`<table><thead><tr><th>Måned</th><th>Dyredøgn</th><th>Bjeller</th><th>Posisjoner</th></tr></thead><tbody>${[4,5,6,7,8,9,10,11,12,1,2,3].filter(m=>by.has(m)).map(m=>{const q=by.get(m);return`<tr><th>${TIDER.find(x=>x[0]===String(m))[1]}</th><td>${dd(q.h)}</td><td>${q.b.size}</td><td>${nb(q.n)}</td></tr>`}).join('')}</tbody></table>`)}
   if(!K.k)fit();paint();
@@ -773,10 +773,13 @@ function drawSpor(){
 /* Går tett på der dyrene har vært det meste av tiden. Enkelte bortkomne bjeller skal ikke gjøre utsnittet større.
    «Vis alt» tar med alle posisjonene i utvalget. */
 function fit(all){
-  const C=K.cell.w.length?K.cell:{X:K.P.X,Y:K.P.Y,w:K.P.w},r=$('kart').getBoundingClientRect(),e=all?0:.07,[a,b]=range(C.X,C.w,e),[c,d]=range(C.Y,C.w,e);
-  if(!K.cell.w.length&&K.area){const A=K.area;K.cx=(A[0]+A[2])/2;K.cy=(A[1]+A[3])/2;K.k=lim((r.width||340)/(A[2]-A[0]));return}
-  K.cx=(a+b)/2;K.cy=(c+d)/2;K.k=lim(Math.min((r.width||340)/Math.max((b-a)*1.45,28),(r.height||340)/Math.max((d-c)*1.45,28)));
+  let C=K.cell.w.length?K.cell:{X:K.P.X,Y:K.P.Y,w:K.P.w};const r=$('kart').getBoundingClientRect(),W=r.width||340,H=r.height||340;
+  if(!K.cell.w.length&&K.area){const A=K.area;K.cx=(A[0]+A[2])/2;K.cy=(A[1]+A[3])/2;K.k=lim(W/(A[2]-A[0]));return}
+  const D=!all&&K.sum&&field(1e3);if(D){const i=C.w.map((w,j)=>taste(D,C.X[j],C.Y[j])>=D.th[1]?w:0);if(i.some(w=>w>0))C={X:C.X,Y:C.Y,w:i}}
+  const e=all?0:.05,[a,b]=range(C.X,C.w,e),[c,d]=range(C.Y,C.w,e);K.cx=(a+b)/2;K.cy=(c+d)/2;K.k=lim(Math.min(W/Math.max((b-a)*1.45,28),H/Math.max((d-c)*1.45,28)));
 }
+// Tettheten på ett sted.
+const taste=(D,x,y)=>{const a=(x-D.x0)/D.q-.5,b=(y-D.y0)/D.q-.5,i=Math.floor(a),l=Math.floor(b),e=a-i,o=b-l;if(i<0||l<0||i>D.w-2||l>D.h-2)return 0;const m=l*D.w+i;return(D.f[m]*(1-e)+D.f[m+1]*e)*(1-o)+(D.f[m+D.w]*(1-e)+D.f[m+D.w+1]*e)*o};
 // Området langs én akse når en andel e av tiden er skåret bort i hver ende.
 function range(v,w,e){
   const o=Uint32Array.from(v,(_,j)=>j).sort((p,q)=>v[p]-v[q]);if(!e)return[v[o[0]],v[o[o.length-1]]];let sum=0;for(const x of w)sum+=x;if(!sum)return range(v,w,0);
@@ -787,13 +790,13 @@ function cells(P,s){
   const at=new Map,X=[],Y=[],w=[];for(const j of s){const k=Math.floor(P.X[j]*20)*4e6+Math.floor(P.Y[j]*20);let i=at.get(k);if(i===undefined){at.set(k,i=X.length);X.push(P.X[j]);Y.push(P.Y[j]);w.push(0)}w[i]+=P.w[j]}
   return{X:Float32Array.from(X),Y:Float32Array.from(Y),w:Float32Array.from(w)};
 }
-const lim=k=>Math.min(S.kart?25:200,Math.max(.12,k)),PART=[.9,.75,.5,.25],RAMP=['#fbc48f','#f0903f','#cc5c0c','#842f00'];
-/* Selve varmekartet. Tiden hver posisjon står for, smøres ut som en klokkekurve på 500 meter. Den er like stor i terrenget
+const lim=k=>Math.min(S.kart?25:200,Math.max(.12,k)),SMEAR=.3,PART=[.9,.75,.5,.25],RAMP=['#fbc48f','#f0903f','#cc5c0c','#842f00'];
+/* Selve varmekartet. Tiden hver posisjon står for, smøres ut som en klokkekurve på 300 meter. Den er like stor i terrenget
    uansett hvor langt inn kartet er zoomet, men aldri mindre enn at flekkene synes. Fargene er andeler av tiden: de tetteste
    rutene som til sammen har 25, 50, 75 og 90 prosent. De siste 10 prosentene vises ikke, så streif ikke gjør kartet bredt. */
 function field(k){
-  const P=K.cell;if(!P.w.length)return null;const mid=K.mid?.c===P?K.mid.v:(K.mid={c:P,v:range(P.Y,P.w,.5)[0]}).v,real=1/Math.cos(lat(mid)*RAD),n=Math.max(0,Math.ceil(2*Math.log2(4/k/(.5*real))));if(K.fld.has(n))return K.fld.get(n);
-  const[a,b]=range(P.X,P.w,.0025),[c,d]=range(P.Y,P.w,.0025),s=.5*real*2**(n/2);let q=s/Math.sqrt(6);const pad=8;while(((b-a)/q+2*pad)*((d-c)/q+2*pad)>25e5)q*=1.25;
+  const P=K.cell;if(!P.w.length)return null;const mid=K.mid?.c===P?K.mid.v:(K.mid={c:P,v:range(P.Y,P.w,.5)[0]}).v,real=1/Math.cos(lat(mid)*RAD),n=Math.max(0,Math.ceil(2*Math.log2(4/k/(SMEAR*real))));if(K.fld.has(n))return K.fld.get(n);
+  const[a,b]=range(P.X,P.w,.0025),[c,d]=range(P.Y,P.w,.0025),s=SMEAR*real*2**(n/2);let q=s/Math.sqrt(6);const pad=8;while(((b-a)/q+2*pad)*((d-c)/q+2*pad)>25e5)q*=1.25;
   const x0=a-pad*q,y0=c-pad*q,w=Math.ceil((b-a)/q)+2*pad+1,h=Math.ceil((d-c)/q)+2*pad+1;let f=new Float32Array(w*h),g=new Float32Array(w*h),sum=0;
   for(let j=0;j<P.w.length;j++){const u=(P.X[j]-x0)/q-.5,v=(P.Y[j]-y0)/q-.5,i=Math.floor(u),l=Math.floor(v),e=u-i,o=v-l;if(i<0||l<0||i>w-2||l>h-2)continue;const m=l*w+i,t=P.w[j];f[m]+=t*(1-e)*(1-o);f[m+1]+=t*e*(1-o);f[m+w]+=t*(1-e)*o;f[m+w+1]+=t*e*o}
   // Tre glidende gjennomsnitt over fem ruter ligner en vanlig klokkekurve.
