@@ -5,5 +5,7 @@ Mobilapp for reinmerker og geahcadit. Den installeres fra nettleseren og virker 
 Alt som registreres, ligger bare på telefonen. Kodelageret inneholder ingen merker, navn eller kalver, og slike data skal ikke legges inn her.
 
 - `index.html`: hele appen
-- `sw.js`: gjør at appen åpnes uten nett. Øk `VERSION` ved hver endring, ellers får ikke telefonene den nye versjonen.
+- `sw.js`: gjør at appen åpnes uten nett
+- `versjon.sh`: kjøres før hver utgivelse, ellers får ikke telefonene den nye versjonen
+- Grenen `gh-pages` er den som ligger ute. Den skal være lik `main`.
 - `font*.woff2`: Schibsted Grotesk, lisens i `font-license.txt`
