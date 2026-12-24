@@ -30,6 +30,8 @@ Posisjoner fra GPS-bjeller ligger i en egen database (`geahcadit-spor`) og er ve
 
 ## Norgeskart i Oppholdskart
 
+Detaljert kart uten dekning ligger i `kart/`, som én fil per rute på omtrent 28 × 28 km for hele Finnmark og nabostrøkene. Filene er laget med `kartdata/bygg-kartruter.py` av Kartverkets N50 Raster (nivå 13), N100 Raster (nivå 12) og det Kartverket eier alene i karttjenesten (nivå 9–11). Alt er © Kartverket, CC BY 4.0. Brukeren velger rutene i Oppholdskart, og de lagres i `geahcadit-kart`. Lag alltid rutene for hele området, aldri bare for ett sted, så kodelageret ikke viser hvor noen har rein.
+
 Egne stedsnavn kan hentes fra en GPX-fil (`wpt`). De ligger i databasen `geahcadit-spor` på enheten, som posisjonene, og følger verken med ved deling eller i sikkerhetskopien. Legg aldri en slik fil i kodelageret.
 
 Kartutsnittene hentes fra `cache.kartverket.no`, og bare mens Oppholdskart er åpent med «Norgeskart» valgt. Kartverket kan da se omtrent hvilket område som vises, og adressen til nettstedet appen ligger på, men ikke posisjoner eller bjellenummer. Med «Enkelt kart» hentes ingenting. Sperren øverst i `index.html` slipper bare gjennom denne ene adressen.
