@@ -16,7 +16,7 @@ Alt som registreres, ligger bare på telefonen. Kodelageret inneholder ingen mer
 
 ## Lage en ny del
 
-Legg til en linje i `LOGS` (skjemaet) og en i `VIEWS` og `INFO` (startsiden) i `index.html`.
+Legg til en linje i `LOGS` (skjemaet) og en i `VIEWS`, `INFO` (startsiden) og `ICO` (ikonet) i `index.html`.
 
 ## Siidaer
 
