@@ -54,8 +54,8 @@ dialog form,dialog>div{padding:18px 16px calc(28px + env(safe-area-inset-bottom)
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .own{border-top:2px solid var(--soft);padding-top:12px;display:grid;gap:4px}.own p{font-variant-numeric:tabular-nums}
 .own strong{font-size:26px;line-height:1}
-#toast{position:fixed;left:16px;right:16px;top:calc(6px + env(safe-area-inset-top));max-width:728px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;min-height:56px}
-#toast button{background:none;text-decoration:underline}
+#toast{position:fixed;left:16px;right:16px;top:calc(6px + env(safe-area-inset-top));max-width:728px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;min-height:56px;pointer-events:none}
+#toast button{pointer-events:auto;background:none;text-decoration:underline}
 #install{margin-top:16px;width:calc(100% - 32px);max-width:728px}
 #save{position:sticky;bottom:0;margin:0 -16px -28px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--soft);display:grid;gap:10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two button{min-height:56px;padding-inline:6px}#unsure{background:var(--maybe);color:#11182b}button:disabled{opacity:.4}
@@ -169,7 +169,7 @@ nav .ico{display:block;margin:0 auto 2px;width:24px;height:24px}#heim{display:fl
  <div id="kegen" class="marks" hidden><p id="ketxt" class="dim"></p><button type="button" id="kean"></button></div>
  <details id="kmore" hidden><summary>Tall per måned</summary><div id="ktab" class="scroll"></div><p class="dim">Ett dyredøgn er ett dyr med bjelle i ett døgn. Hver posisjon teller tiden halvveis til den forrige og den neste, men høyst 12 timer hver vei. Derfor gir hyppige målinger ikke mer opphold.</p></details>
  <div id="klager" class="marks" hidden><p id="ktxt" class="dim"></p>
-  <div class="marks"><button type="button" id="kpakk">Last ned detaljert kart for bruk uten dekning</button><button type="button" id="ksave">Lagre bare det som vises, med færre detaljer</button></div><p id="kpharr" class="dim" hidden></p>
+  <div class="marks"><button type="button" id="kpakk">Last ned detaljert kart for bruk uten dekning</button><button type="button" id="ksave">Lagre bare det som vises, med færre detaljer</button></div><p id="kpharr" class="dim" hidden></p><button type="button" class="bad" id="kpslett" hidden>Slett alle de detaljerte kartrutene</button>
   <div id="kjobb" hidden><p id="kframt"></p><progress id="kpro" aria-labelledby="kframt"></progress><button type="button" id="kstopp">Avbryt</button></div>
   <div class="row" id="kharr" hidden><span id="khar"></span><button type="button" class="bad" id="kslett">Slett lagret kart</button></div></div>
  <label class="file">Hent posisjoner (CSV) eller stedsnavn (GPX)<input id="kfile" type="file"></label>
@@ -293,7 +293,7 @@ function fail(t){$('fail').textContent=t;$('fail').hidden=false}
 async function purge(){
   // Et annet vindu kan fortsatt vise «Angre» for noe helt nytt. Da venter ryddingen til neste gang.
   const now=Date.now();if([...E.values()].some(e=>e.dev===dev&&e.at>now-6e4))return;
-  const old=[...stale()].filter(i=>E.has(i)),use=new Set([U.photo,...N.photos,...Object.values(drafts).flatMap(d=>d.photos||[])]),gone=new Set(old);
+  const old=[...stale()].filter(i=>E.has(i)),use=new Set([U.photo,U.held?.photo,...N.photos,...Object.values(drafts).flatMap(d=>d.photos||[])]),gone=new Set(old);
   for(const e of E.values())if(!gone.has(e.id))for(const f of[e.photo,...(e.photos||[])])if(f)use.add(f);
   const pics=Object.keys(photos).filter(k=>!use.has(k)&&!(parseInt((k.split('.')[1]||'').slice(0,8),36)>now-864e5));if(!old.length&&!pics.length)return;
   const tag=[...E.values()].filter(e=>!e.p&&hush(e)).map(e=>({...e,p:true}));
@@ -347,12 +347,15 @@ function index(skip=new Set){
    forrige versjon stryker ukjente felt, og da ville samme hendelse fått ulikt innhold på ulike telefoner.
    Det min egen siida har bestemt, går alltid foran det andre har bestemt. Ingen andre kan altså flytte merkene mine. */
 const home=()=>'h:'+dev,grp=id=>GR.get(id)||id,mine=e=>grp('h:'+e.dev)===home(),norm=t=>t.normalize('NFC').trim().toLowerCase().replace(/\s+/g,' ');
-let GR=new Map,SI=new Map;
+let BAD=new Set,GR=new Map,SI=new Map;
 function indexSiida(){
   // En link teller for egen siida bare når den er laget på en telefon som alt er med der. Andre kan ikke melde seg inn.
   const own=new Set([home()]),cut=new Map,off=e=>!e.cut&&e.dev!==dev&&[e.a,e.b].some(i=>cut.get(i)>=e.at);GR=new Map;
   // «Skill ut» gjelder bare her: koblinger andre har laget, overses, men blir ikke angret hos dem.
-  for(const e of X.link)if(e.cut)cut.set(e.a,Math.max(cut.get(e.a)||0,e.at));const links=X.link.filter(e=>!e.cut&&!off(e));
+  for(const e of X.link)if(e.cut)cut.set(e.a,Math.max(cut.get(e.a)||0,e.at));
+  // Slår man sammen igjen etterpå, gjelder også koblingene fra de andre på nytt.
+  for(const e of X.link)if(!e.cut&&e.dev===dev)for(const i of[e.a,e.b])if(cut.get(i)<e.at)cut.delete(i);
+  const links=X.link.filter(e=>!e.cut&&!off(e));
   for(let more=true;more;){more=false;for(const e of links)if(own.has('h:'+e.dev)&&own.has(e.a)!==own.has(e.b)){own.add(e.a).add(e.b);more=true}}
   own.forEach(i=>GR.set(i,home()));
   // Mapper noen har laget selv, slås bare sammen av egen siida.
@@ -384,11 +387,11 @@ const freshSiida=name=>{const id='s:'+norm(name);return SI.has(grp(id))||grp(id)
 // Merker laget i egen siida kan ikke endres eller slettes av en siida brukeren har sagt er en annen.
 function alien(){
   const other=new Set(X.siida.filter(mine).map(e=>grp(e.siida)).filter(g=>g!==home()&&!g.startsWith('s:'))),bad=new Set;if(!other.size)return bad;
-  const by=new Map;for(const e of E.values())if(e.t==='mark'&&maker(e.mark)===home())push(by,e.mark,e);
+  const by=new Map;for(const e of E.values())if(e.t==='mark'&&!X0.gone.has(e.id)&&maker(e.mark)===home())push(by,e.mark,e);
   for(const l of by.values()){const f=l.filter(e=>other.has(grp('h:'+e.dev)));if(f.length<l.length)f.forEach(e=>bad.add(e.id))}
   return bad;
 }
-function refresh(){index();indexSiida();const f=alien();if(f.size){index(f);indexSiida()}M=allMarks();byId=new Map(M.map(m=>[m.id,m]));listSiida()}
+function refresh(){index();indexSiida();const f=BAD=alien();if(f.size){index(f);indexSiida()}M=allMarks();byId=new Map(M.map(m=>[m.id,m]));listSiida()}
 // Samme merke kan være laget på flere telefoner. De vises som ett og må derfor rettes og slettes sammen.
 const twins=m=>{const k=keyOf(m),l=M.filter(x=>!x.blank&&keyOf(x)===k);return l.length?l:[m]};
 // Tomme snitt og bilde fylles fra den andre utgaven. Er begge fylt ut ulikt, sier merket fra.
@@ -436,7 +439,9 @@ const EARS='<svg viewBox="0 0 140 100" aria-hidden="true"><path d="M50 92C18 76 
 const pic=m=>EARS+(photos[m?.photo]?`<img src="${photos[m.photo]}" alt="">`:'');
 const row=(m,on)=>`<button type="button" class="mark${on?' on':''}" data-id="${esc(m.id)}"><span class="pic">${pic(m)}</span><span><b>${esc(label(m))}</b><span>${esc(m.owner||'Eier ikke fylt ut')}</span>${m.left||m.right?`<br><small>V: ${esc(m.left||'–')} · H: ${esc(m.right||'–')}</small>`:''}${away(m)?`<br><small class="sii">Siida: ${esc(away(m))}</small>`:''}${m.clash?'<br><small>Fylt ut ulikt på to telefoner: '+m.clash.map(e=>esc((e.name||'uten navn')+', '+(e.owner||'uten eier'))).join(' / ')+'. Åpne og lagre det riktige.</small>':''}</span></button>`;
 const find=q=>{q=q.trim().toLowerCase();return marks().filter(m=>[label(m),m.owner,m.left,m.right,away(m)].join(' ').toLowerCase().includes(q))};
-const fill=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+// Lages listen på nytt, beholder den samme knappen fokus, så tastatur og skjermleser ikke mister plassen.
+const fill=(el,h)=>{if(el._h===h)return;const a=document.activeElement,d=a!==el&&a.tagName==='BUTTON'&&el.contains(a)&&Object.entries(a.dataset);el._h=h;el.innerHTML=h;
+  if(d?.length)[...el.querySelectorAll('button')].find(b=>d.every(([k,v])=>b.dataset[k]===v))?.focus({preventScroll:true})};
 const when=t=>new Date(t).toLocaleString('nb-NO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 
 const U={view:'hjem',filter:'alle',calf:0,pick:'',edit:null,photo:'',busy:false,sid:'',calfS:'',sedit:null};
@@ -450,7 +455,7 @@ const GROUPS=['Ute i felt','Flokken','Økonomi og planer','Telefonen'];
 const INFO={
   kalver:[0,'Hvem eier kalven?',()=>{const c=calves(),x=c.filter(k=>k.clash||k.own||k.lost).length;return`${c.length} av ${round().max} registrert${x?`, ${x} må sjekkes`:''}`}],
   telling:[0,'Tell rein i gjerdet',()=>{const t=X.tally.get(T.id);return t?`${tlabel(t)}: ${(X.rein.get(T.id)||[]).length} dyr`:''}],
-  merker:[0,'Øremerker og siidaer',()=>{const n=marks().filter(m=>m.name||m.photo).length;return n?`${n} fylt ut${SI.size>1?` i ${SI.size} siidaer`:''}`:'Ingen fylt ut ennå'}],
+  merker:[0,'Øremerker og siidaer',()=>{const n=uniqueMarks(M),s=new Set(M.map(m=>m.sid)).size;return n?many(n)+(s>1?` i ${s} siidaer`:''):'Ingen fylt ut ennå'}],
   notater:[0,'Notater, timer og bilder',()=>{const n=memos('notater').filter(m=>m.date===day()).length;return n?`${n} notat${n>1?'er':''} i dag`:''}],
   oversikt:[1,'Liste over hvem som eier kalvene, og Excel-fil'],spor:[1,'Hvor dyr med bjelle har vært'],
   flytting:[1,'Hvor flokken er, og beitet',()=>latest('flytting')],helse:[1,'Fôr, sykdom og medisin',()=>latest('helse')],
@@ -466,7 +471,7 @@ const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="$
 const flis=(k,i,t,a,b,c='')=>`<button data-v="${k}"${c}>${ico(i)}<span><b>${t}</b><small>${esc(a)}</small>${b?`<small>${esc(b)}</small>`:''}</span></button>`;
 // Det som er i gang: siste runde eller telling med noe nytt den siste uken. En runde der alle numre er registrert, er ferdig.
 function going(){
-  const c=calves(),t=X.tally.get(T.id),at=l=>Math.max(0,...l.map(e=>e.at)),k=c.length<round().max?at(c.flatMap(x=>x.heads)):0,n=t?at([t,...(X.rein.get(T.id)||[])]):0;
+  const c=calves(),t=X.tally.get(T.id),at=l=>Math.max(0,...l.map(e=>e.at)),k=c.length<round().max?Math.max(at(c.flatMap(x=>[...x.heads,...x.doneHeads.map(i=>E.get(i))])),S.rid===cur?S.rat:0):0,n=t?at([t,...(X.rein.get(T.id)||[])]):0;
   if(Math.max(k,n)<Date.now()-6048e5)return'';
   return n>k?flis('telling','fram','Fortsett tellingen',INFO.telling[2](),'',' class="main"'):flis('kalver','fram','Fortsett Geahcadit',round().name+': '+INFO.kalver[2](),'',' class="main"');
 }
@@ -611,9 +616,9 @@ function drawLog(){
   fill($('npics'),N.photos.map(p=>thumb(p,'drop')).join('')+(N.photos.length?'<small>Trykk på et bilde for å ta det bort.</small>':''));
   if(document.activeElement!==$('ndate'))$('ndate').value=N.date||(L.task?'':t);$('nstop').hidden=!N.edit;
   opt('nf','Alle kategorier',uniq([...cats(LOG),...all.map(m=>m.cat)]));opt('ny','Alle år',uniq(all.map(m=>season(m.date))).sort().reverse());$('nfs').hidden=!!L.task;
-  const hit=hits(),own=hit.filter(m=>!L.apart?.includes(m.cat));let last='';
+  const hit=hits(),live=hit.filter(m=>m.f.tilstand!=='Skadet'),own=live.filter(m=>!L.apart?.includes(m.cat)),hurt=sums(LOG,hit.filter(m=>m.f.tilstand==='Skadet'));let last='';
   $('nsum').textContent=sums(LOG,own)&&'Sum: '+sums(LOG,own);
-  $('nby').textContent=L.by&&new Set(hit.map(m=>m.cat)).size>1?uniq([...cats(LOG),...hit.map(m=>m.cat)]).map(c=>[c,sums(LOG,hit.filter(m=>m.cat===c),L.by)]).filter(x=>x[1]).map(x=>x.join(': ')).join('. ')+'.':'';
+  $('nby').textContent=[...(L.by&&new Set(live.map(m=>m.cat)).size>1?uniq([...cats(LOG),...live.map(m=>m.cat)]).map(c=>[c,sums(LOG,live.filter(m=>m.cat===c),L.by)]).filter(x=>x[1]):[]),...(hurt?[['Skadet, ikke med i summen',hurt]]:[])].map(x=>x.join(': ')+'.').join(' ');
   $('nfix').hidden=!L.task;if(L.task)fill($('nfixl'),FRIST.map((x,i)=>{const d=next(x),on=X.memo.get('f'+i+'-'+d.slice(0,4))?.some(e=>!e.deleted);return`<button type="button" class="hit" data-fr="${i}"${on?' disabled':''}><b>${short(d)}${on?' ✓':''}</b><small>${esc(x[1])}</small></button>`}).join(''));
   fill($('nlist'),hit.slice(0,nshow).map(m=>{
     const late=L.task&&!m.f.ferdig&&m.date&&m.date<t,head=!L.task?nice(m.date):m.f.ferdig?'Ferdig':late?'Over fristen':m.date===t?'I dag':m.date?'Kommende':'Uten frist',h=head===last?'':`<h3>${esc(head)}</h3>`;last=head;
@@ -850,9 +855,11 @@ $('kean').onclick=()=>once(async()=>{const c=$('kart'),w=c.clientWidth/2/K.k,h=c
   try{await spor('readwrite',st=>a?st.put(a,'o'):st.delete('o'));K.area=a;K.sig='';if(!a)K.k=0;drawSpor();chan?.postMessage('spor')}catch{toast('Valget ble ikke lagret. Prøv på nytt')}})();
 $('kro').onchange=()=>{K.sig='';drawSpor()};
 /* Stedsnavn brukeren har lagt inn i en kartapp. Fra Topo GPS følger også farge og tegn med. Alt blir liggende på enheten, som posisjonene. */
+// Leser teksten med tegnsettet filen oppgir, ellers UTF-8.
+const xmlText=b=>{const n=/^[^>]*encoding=["']([\w-]+)/.exec(new TextDecoder('latin1').decode(b.slice(0,200)))?.[1];try{return new TextDecoder(n||'utf-8').decode(b)}catch{return new TextDecoder().decode(b)}};
 async function openGpx(f){
   if(f.size>2e7)return toast('Filen er for stor');
-  const d=new DOMParser().parseFromString(await f.text(),'text/xml'),el=(e,n)=>[...e.getElementsByTagNameNS('*',n)],one=(e,n)=>el(e,n)[0]?.textContent.trim()||'',col=v=>/^#[0-9a-f]{8}$/i.test(v)&&!/^#00/.test(v)?'#'+v.slice(3):'',num=v=>v?.trim()?+v:NaN;
+  const d=new DOMParser().parseFromString(xmlText(await f.arrayBuffer()),'text/xml'),el=(e,n)=>[...e.getElementsByTagNameNS('*',n)],one=(e,n)=>el(e,n)[0]?.textContent.trim()||'',col=v=>/^#[0-9a-f]{8}$/i.test(v)&&!/^#00/.test(v)?'#'+v.slice(3):'',num=v=>v?.trim()?+v:NaN;
   if(d.getElementsByTagName('parsererror').length)return toast('Filen er skadet og kunne ikke leses');
   const look=new Map(el(d,'wptStyle').map(e=>[e.getAttribute('id'),{kind:one(e,'type').slice(0,20),ic:one(e,'inscription').slice(0,20),f:col(one(e,'fillColor')),s:col(one(e,'strokeColor'))}])),pts=[];
   for(const w of el(d,'wpt')){const y=num(w.getAttribute('lat')),x=num(w.getAttribute('lon'));if(!(Math.abs(y)<=85&&Math.abs(x)<=180))continue;pts.push({n:[...w.children].find(e=>e.localName==='name')?.textContent.trim().slice(0,80)||'',x:mx(x),y:my(y),...look.get(one(w,'wptStyleID'))})}
@@ -963,7 +970,7 @@ function field(k){
    Kartverket stenger denne adressen 13. april 2027. Da må FLIS, sperren øverst og pc-versjon.py få den nye. */
 const FLIS='https://cache.kartverket.no/v1/wmts/1.0.0/toporaster/default/webmercator/',OM=2*Math.PI*R,ZLAGRE=11,ZTOPP=16,MAXN=500,MAXALT=1500;
 // m = utsnitt klare til å tegnes (de sist brukte), q = under henting, bad = prøves ikke igjen før, have = lagret på enheten.
-const F={m:new Map,q:new Map,bad:new Map,need:[],have:null,pk:new Set,pks:new Set,pb:0,pick:null,sum:{n:0,b:0},z:0,hold:0,off:0,tries:0,err:0,no:0,down:false,job:null};
+const F={m:new Map,q:new Map,bad:new Map,need:[],have:null,pk:new Set,pks:new Set,pb:0,pick:null,sum:{n:0,b:0},z:0,hold:0,off:0,tries:0,err:0,no:0,down:false,job:null,rest:0,ask:null};
 const nonet=()=>F.down||navigator.onLine===false,mb=b=>{const v=b/1e6;return v<.1?'under 0,1 MB':nb(v<10?Math.round(v*10)/10:Math.round(v))+' MB'};
 // Ruter lagret fra det forrige kartlaget passer ikke sammen med dette, og slettes.
 async function loadHave(){
@@ -995,7 +1002,7 @@ const span=(z,W,H)=>{const s=OM/2**z,f=v=>Math.max(0,Math.min(2**z-1,Math.floor(
    Navnene er mindre enn i kartet fra nettet, så hvert nivå har en minste størrelse på skjermen. */
 const cellOf=(z,y,x)=>`${y>>z-9}/${x>>z-9}`,packed=id=>F.pk.has(id)&&(F.usep||+id.split('/')[0]<=ZLAGRE);
 function packLevel(W,H){
-  if(!F.pks.size)return 0;const z=[13,12,11,10,9].find(z=>K.k*OM/2**z>=(z>12?165:z>11?118:130));if(!z||!nonet()&&K.k*OM/2**13>700)return 0;
+  if(!F.pks.size)return 0;let z=[13,12,11,10,9].find(z=>K.k*OM/2**z>=(z>12?165:z>11?118:130));if(!z&&nonet()&&K.k*OM/512>=40)z=9;if(!z||!nonet()&&K.k*OM/2**13>700)return 0;
   const[a,b,c,d]=span(z,W,H);let hit=0,miss=0;for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)F.pks.has(cellOf(z,y,x))?hit++:miss++;
   return hit&&(!miss||nonet())?z:0;
 }
@@ -1005,7 +1012,10 @@ function plan(W,H,dpr){
   for(let y=b;y<=d;y++)for(let x=a;x<=c;x++){
     const id=`${z}/${y}/${x}`,X=px(x,K.cx,W),Y=px(y,K.cy,H),w=px(x+1,K.cx,W)-X,h=px(y+1,K.cy,H)-Y;let i=see(id),got=!!i,full=!!i?.full;
     // Utsnitt som mangler i en nedlastet rute, er tomme i kildene, som i nabolandene.
-    if(!i&&F.usep&&z>8&&z<14&&F.pks.has(cellOf(z,y,x))&&!F.pk.has(id)){under=true;free.push([X,Y,w,h]);continue}
+    // Noen steder slutter den mest detaljerte kilden før landet gjør det. Da finnes et grovere utsnitt i ruten, og det brukes.
+    if(!i&&F.usep&&z>8&&z<14&&F.pks.has(cellOf(z,y,x))&&!F.pk.has(id)){
+      const e=[1,2,3,4].find(e=>z-e>8&&F.pk.has(up(z,y,x,e))),q=e&&see(up(z,y,x,e));if(q){const n=256/2**e;draw.push([q.im,(x%2**e)*n,(y%2**e)*n,n,n,X,Y,w,h])}else if(e)old.add(up(z,y,x,e));
+      if(!q?.full)under=true;if(!e||q?.empty)free.push([X,Y,w,h]);continue}
     if(i)draw.push([i.im,X,Y,w,h]);
     else{need.push([id,Math.hypot(X+w/2-W/2,Y+h/2-H/2)]);rough=true;
       for(let e=1;e<8&&e<z;e++)if(F.have?.has(up(z,y,x,e))||packed(up(z,y,x,e))){if(!F.m.has(up(z,y,x,e)))old.add(up(z,y,x,e));break}
@@ -1014,7 +1024,9 @@ function plan(W,H,dpr){
     if(!full)under=true;if(!got)gap=true;
     if(i?i.empty:!got&&(nonet()||F.bad.has(id)))free.push([X,Y,w,h]);
   }
-  want([...old,...need.sort((p,q)=>p[1]-q[1]).map(p=>p[0])],z,Math.max(120,(c-a+1)*(d-b+1)*5));
+  // Rutene dekker alt som vises, så ingenting annet ville merket at nettet er tilbake. Ett skarpere utsnitt prøves av og til.
+  if(zp&&F.down&&navigator.onLine!==false&&K.k*OM/2**13>700){const q=level(dpr),n=OM/2**q;need.push([`${q}/${Math.floor((K.cy+OM/2)/n)}/${Math.floor((K.cx+OM/2)/n)}`,1e9])}
+  want([...old,...need.sort((p,q)=>p[1]-q[1]).map(p=>p[0])],z,Math.max(120,Math.min((c-a+1)*(d-b+1)*5,(c-a+1)*(d-b+1)+200)));
   const t=!nonet()?'':gap?'Norgeskart kan ikke hentes nå. Det enkle kartet vises der det mangler.':rough?'Norgeskart kan ikke hentes nå. Det lagrede kartet vises, med færre detaljer.':'';if($('kmsg').textContent!==t)$('kmsg').textContent=t;$('kmsg').hidden=!t;
   return{draw,free,under};
 }
@@ -1026,13 +1038,18 @@ function want(l,z,cap){
 }
 function pump(){
   if(U.view!=='spor'||S.kart)return;const n=Date.now();
-  for(const id of F.need){if(F.q.size>=6)return;if(F.m.has(id)||F.q.has(id))continue;if(F.have?.has(id)||packed(id)||navigator.onLine!==false&&n>=F.off&&!(F.bad.get(id)>n))grab(id)}
+  for(const id of F.need){if(F.q.size>=6)return;if(F.m.has(id)||F.q.has(id))continue;if((F.have?.has(id)||packed(id))&&n>=F.rest||navigator.onLine!==false&&n>=F.off&&!(F.bad.get(id)>n))grab(id)}
+}
+// Leser et lagret utsnitt. Er det borte eller ødelagt, glemmes det. Svikter databasen et øyeblikk, prøves det igjen litt senere.
+async function saved(id,key,set){
+  let b;try{b=await kart('readonly',(st,o)=>{st.get(key).onsuccess=e=>o.v=e.target.result})}catch{F.rest=Date.now()+2e3;setTimeout(()=>paint(),2100);return null}
+  try{return await decode(b)}catch{set.delete(id);return null}
 }
 async function grab(id){
   const c=new AbortController;let net=false,i=null;F.q.set(id,c);
   try{
-    if(packed(id))try{i=await decode(await kart('readonly',(st,o)=>{st.get('k/'+id).onsuccess=e=>o.v=e.target.result}))}catch{F.pk.delete(id)}
-    if(!i&&F.have?.has(id))try{i=await decode(await kart('readonly',(st,o)=>{st.get(id).onsuccess=e=>o.v=e.target.result}))}catch{F.have.delete(id)}
+    if(packed(id))i=await saved(id,'k/'+id,F.pk);
+    if(!i&&F.have?.has(id))i=await saved(id,id,F.have);
     if(!i&&!c.signal.aborted){net=true;i=await decode(await tile(id,c));F.off=F.tries=F.err=F.no=0;F.down=false;F.bad.delete(id)}
     if(i)if(c.signal.aborted)i.im.close?.();else F.m.set(id,i);
   }catch(e){if(net&&(!c.signal.aborted||c.late)){const n=Date.now();
@@ -1049,8 +1066,11 @@ function pickUi(){
   $('kvpro').hidden=!p.job;$('kvpro').value=p.tot?p.got/p.tot:0;$('kvhent').hidden=!!p.job;$('kvhent').disabled=!nye.length;$('kvhent').textContent=nye.length?`Last ned ${mb(b)}`:'Last ned';
   $('kvslutt').textContent=p.job?'Stopp':'Lukk';$('kvslett').hidden=!!p.job||!har.length;$('kvslett').textContent=`Slett ${r(har.length)}`;
 }
-$('kpakk').onclick=()=>once(async()=>{
-  let l;try{const q=await fetch(PK+'liste.json',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!q.ok)throw 0;l=(await q.json()).ruter}catch{return toast('Listen over kartruter kunne ikke hentes. Prøv igjen når du har nett')}
+// Hentes utenfor once(), så et nett som henger, ikke hindrer at kalver og notater lagres imens.
+$('kpakk').onclick=async()=>{
+  if(F.ask||F.pick)return;const A=F.ask=new AbortController,late=setTimeout(()=>A.abort(),15e3);let l=null;mapUi();
+  try{const q=await fetch(PK+'liste.json',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:A.signal});if(!q.ok)throw 0;l=(await q.json()).ruter}catch{}
+  clearTimeout(late);F.ask=null;mapUi();if(U.view!=='spor'||S.kart||!K.P)return;if(!l)return toast('Listen over kartruter kunne ikke hentes. Prøv igjen når du har nett');
   const list=new Map(l.map(([y,x,b])=>[y+'/'+x,b])),sel=new Set,w=new Map,s=OM/512,put=(X,Y,v)=>{for(const a of[-22,0,22])for(const b of[-22,0,22]){const c=Math.floor((Y+b+OM/2)/s)+'/'+Math.floor((X+a+OM/2)/s);if(list.has(c)&&!F.pks.has(c))w.set(c,(w.get(c)||0)+v)}};
   // Forslag: rutene der flokken har vært, og et belte på omtrent 8 km rundt.
   const P=K.cell,sum=P?.w.reduce((a,v)=>a+v,0);if(sum){P.w.forEach((v,j)=>put(P.X[j],P.Y[j],v/sum));for(const[c,v]of w)if(v>.01)sel.add(c)}
@@ -1058,11 +1078,11 @@ $('kpakk').onclick=()=>once(async()=>{
   if(bx.length){const a=Math.min(...bx.map(b=>b[0])),b=Math.min(...bx.map(b=>b[1])),c=Math.max(...bx.map(b=>b[2])),d=Math.max(...bx.map(b=>b[3])),e=$('kart');K.cx=(a+c)/2;K.cy=(b+d)/2;K.k=lim(Math.min(e.clientWidth/(c-a+s),e.clientHeight/(d-b+s)))}
   else K.k=lim(Math.min(K.k,$('kart').clientWidth/s/4));
   K.tap=null;mapUi();paint();$('kbox').scrollIntoView({block:'center'});
-})();
+};
 $('kvslutt').onclick=()=>{const p=F.pick;if(p?.job)return p.job.abort();F.pick=null;mapUi();paint()};
-$('kvslett').onclick=()=>once(async()=>{const l=new Set([...F.pick.sel].filter(c=>F.pks.has(c))),ids=[...F.pk].filter(i=>l.has(cellOf(...i.split('/').map(Number))));
+$('kvslett').onclick=()=>once(async()=>{const p=F.pick,l=new Set([...p.sel].filter(c=>F.pks.has(c))),ids=[...F.pk].filter(i=>l.has(cellOf(...i.split('/').map(Number))));
   try{await kart('readwrite',st=>{ids.forEach(i=>st.delete('k/'+i));l.forEach(c=>st.delete('P/'+c))})}catch{return toast('Kartrutene ble ikke slettet. Prøv på nytt')}
-  l.forEach(c=>F.pick.sel.delete(c));await loadHave();chan?.postMessage('kart');toast(`${l.size===1?'Kartruten er':'Kartrutene er'} slettet`)})();
+  l.forEach(c=>p.sel.delete(c));await loadHave();chan?.postMessage('kart');toast(`${l.size===1?'Kartruten er':'Kartrutene er'} slettet`)})();
 // Leser én rutefil. Alt kontrolleres før noe lagres, så en avkortet eller ødelagt fil ikke blir stående.
 function unpackCell(c,b){
   const n=b.byteLength>4?new DataView(b).getUint32(0,true):0;if(!n||n>1e6||n+4>b.byteLength)throw new Error('fil');
@@ -1072,21 +1092,23 @@ function unpackCell(c,b){
 }
 $('kvhent').onclick=async()=>{
   const p=F.pick;if(!p||p.job)return;const l=[...p.sel].filter(c=>!F.pks.has(c));if(!l.length)return;
-  try{const e=await navigator.storage?.estimate?.(),free=e&&e.quota-e.usage,b=l.reduce((a,c)=>a+p.list.get(c),0);if(free<b*1.2)return toast(`Det er ikke plass. Rutene trenger ${mb(b)}, og appen har ${mb(Math.max(0,free))} ledig`)}catch{}
-  const J=p.job=new AbortController;p.n=l.length;p.i=0;p.got=0;p.tot=l.reduce((a,c)=>a+p.list.get(c),0);let why='',done=0;
+  const J=p.job=new AbortController;p.n=l.length;p.i=0;p.got=0;p.tot=l.reduce((a,c)=>a+p.list.get(c),0);let why='',done=0,miss=0;
+  try{const e=await navigator.storage?.estimate?.(),free=e&&e.quota-e.usage,b=p.tot;if(free<b*1.2){p.job=null;mapUi();return toast(`Det er ikke plass. Rutene trenger ${mb(b)}, og appen har ${mb(Math.max(0,free))} ledig`)}}catch{}
   for(const c of l){p.i++;const was=p.got;
     for(let t=0;t<3&&!J.signal.aborted;t++){why='';p.got=was;pickUi();let late;const wait=()=>{clearTimeout(late);late=setTimeout(()=>stop.abort(),3e4)},stop=new AbortController,end=()=>stop.abort();J.signal.addEventListener('abort',end);
-      try{wait();const q=await fetch(PK+c.replace('/','-')+'.bin',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:stop.signal});if(!q.ok)throw new Error('nett');
+      try{wait();const q=await fetch(PK+c.replace('/','-')+'.bin',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:stop.signal});if(!q.ok)throw new Error(q.status===404||q.status===410?'borte':'nett');
         let b;if(q.body?.getReader){const rd=q.body.getReader(),m=[];for(;;){const{done,value}=await rd.read();if(done)break;wait();m.push(value);p.got+=value.length;pickUi()}b=await new Blob(m).arrayBuffer()}else b=await q.arrayBuffer();
         const out=unpackCell(c,b);if(J.signal.aborted)break;
         await kart('readwrite',st=>{out.forEach(([k,v])=>st.put(v,k));st.put(b.byteLength,'P/'+c)}).catch(e=>{throw Object.assign(new Error('lager'),{db:e?.name||'x'})});
         p.got=was+p.list.get(c);done++;await loadHave();break}
-      catch(e){why=e.db?e.db==='QuotaExceededError'?'full':'lager':e.message==='fil'||e instanceof SyntaxError?'fil':'nett';if(e.db)break;if(t<2&&!J.signal.aborted)await new Promise(r=>setTimeout(r,2e3))}
+      catch(e){why=e.db?e.db==='QuotaExceededError'?'full':'lager':['fil','borte'].includes(e.message)?e.message:e instanceof SyntaxError?'fil':'nett';if(e.db||why==='borte')break;if(t<2&&!J.signal.aborted)await new Promise(r=>setTimeout(r,2e3))}
       finally{clearTimeout(late);J.signal.removeEventListener('abort',end)}}
+    // Er bare denne filen borte eller ødelagt, hentes resten likevel.
+    if((why==='fil'||why==='borte')&&!J.signal.aborted){miss++;why='';p.got=was;p.tot-=p.list.get(c);if(miss>2&&!done)break;continue}
     if(why||J.signal.aborted)break}
   p.job=null;const kept=done?` ${done} av ${l.length} ruter er lagret`:'';if(done)chan?.postMessage('kart');
-  if(done===l.length)p.sel.clear();mapUi();paint();
-  toast(done===l.length?'Kartet er lastet ned og virker uten dekning':J.signal.aborted?'Nedlastingen er stoppet.'+kept:why==='full'?'Telefonen er full.'+kept:why==='lager'?'Kartet kunne ikke lagres på denne enheten.'+kept:why==='fil'?'Filen fra nettstedet var ødelagt. Prøv på nytt senere.'+kept:'Nettet ble borte.'+(kept||' Prøv på nytt når du har dekning'));
+  if(done&&done+miss===l.length)for(const c of l)if(F.pks.has(c))p.sel.delete(c);if(done===l.length)p.sel.clear();mapUi();paint();
+  toast(done===l.length?'Kartet er lastet ned og virker uten dekning':J.signal.aborted?'Nedlastingen er stoppet.'+kept:why==='full'?'Telefonen er full.'+kept:why==='lager'?'Kartet kunne ikke lagres på denne enheten.'+kept:!why&&miss?`${miss===1?'Én rute':nb(miss)+' ruter'} kunne ikke hentes fra nettstedet. Prøv på nytt senere.`+kept:'Nettet ble borte.'+(kept||' Prøv på nytt når du har dekning'));
 };
 // Rutenettet som brukeren velger i.
 function rutenett(g,sx,sy,W,H){
@@ -1098,7 +1120,7 @@ function rutenett(g,sx,sy,W,H){
 }
 // Når Oppholdskart lukkes, hentes ingenting mer, og minnet frigis.
 function mapOff(){
-  if(!F.pick?.job)F.pick=null;
+  F.ask?.abort();  if(!F.pick?.job)F.pick=null;
   clearTimeout(F.wait);clearTimeout(F.again);F.need=[];for(const c of F.q.values())c.abort();for(const i of F.m.values())i.im.close?.();F.m.clear();if(F.job)F.job.end='lukket';F.job?.halt();
 }
 function mapUi(){
@@ -1106,10 +1128,10 @@ function mapUi(){
   $('kstyr').value=S.heat;
   const j=F.job,s=!!S.kart;$('klager').hidden=!K.P&&!F.sum.n&&!F.pks.size;$('kvalg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kart===(s?'enkel':'')));
   $('kkilde').hidden=s;if(s)$('kmsg').hidden=true;$('ktxt').hidden=!K.P;$('ktxt').textContent=s?'Dette kartet følger med appen. Ingenting hentes fra nettet.':'Kartet hentes fra Kartverket mens Oppholdskart er åpent. Kartverket kan da se omtrent hvilket område du ser på, men ikke posisjonene. Velg «Enkelt kart» hvis ingenting skal hentes.';
-  $('ksave').hidden=s||!!j||!K.P;$('kpakk').hidden=s||!K.P||!!F.pick;$('kpharr').hidden=!F.pks.size;$('kpharr').textContent=`Detaljert kart på denne enheten: ${nb(F.pks.size)} ${F.pks.size===1?'rute':'ruter'}, ${mb(F.pb)}. Der rutene dekker, hentes ikke kartet fra Kartverket før du zoomer langt inn.`;$('kjobb').hidden=!j;$('kharr').hidden=!F.sum.n||!!j;$('khar').textContent=`Lagret kart: ${mb(F.sum.b)}`;
+  $('ksave').hidden=s||!!j||!K.P;$('kpakk').hidden=s||!K.P||!!F.pick;$('kpakk').disabled=!!F.ask;$('kpakk').textContent=F.ask?'Henter listen …':'Last ned detaljert kart for bruk uten dekning';$('kpslett').hidden=!F.pks.size||!!F.pick?.job;$('kpharr').hidden=!F.pks.size;$('kpharr').textContent=`Detaljert kart på denne enheten: ${nb(F.pks.size)} ${F.pks.size===1?'rute':'ruter'}, ${mb(F.pb)}. Når rutene dekker hele kartet som vises, hentes ikke kartet fra Kartverket før du zoomer langt inn.`;$('kjobb').hidden=!j;$('kharr').hidden=!F.sum.n||!!j;$('khar').textContent=`Lagret kart: ${mb(F.sum.b)}`;
   if(j){$('kframt').textContent=j.wait?`Venter på nett. ${nb(j.i)} av ${nb(j.n)} utsnitt er lagret.`:`Lagrer kartet: ${nb(j.i)} av ${nb(j.n)} utsnitt. La Oppholdskart være åpent.`;$('kpro').max=j.n;$('kpro').value=j.i}
 }
-$('kvalg').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.kart===(S.kart||''))return;if(b.dataset.kart)mapOff();set({kart:b.dataset.kart});K.k=lim(K.k);mapUi();paint()};
+$('kvalg').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.kart===(S.kart||''))return;if(b.dataset.kart){F.pick?.job?.abort();mapOff()}set({kart:b.dataset.kart});K.k=lim(K.k);mapUi();paint()};
 $('ksave').onclick=()=>{
   const c=$('kart'),z=Math.min(ZLAGRE,level(devicePixelRatio||1)),l=[];
   for(let q=Math.max(5,z-2);q<=ZLAGRE;q++){const[a,b,x1,y1]=span(q,c.clientWidth,c.clientHeight);if((x1-a+1)*(y1-b+1)+l.length>MAXN)return toast('Området er for stort å lagre. Zoom inn og prøv igjen');for(let y=b;y<=y1;y++)for(let x=a;x<=x1;x++)l.push(`${q}/${y}/${x}`)}
@@ -1139,8 +1161,10 @@ async function saveMap(l){
   toast(J.end==='full'?'Telefonen er full, så lagringen stoppet.'+kept:J.end==='lager'?'Kartet kunne ikke lagres på denne enheten.'+kept:J.end==='borte'?'Kartverket svarer ikke som ventet, så lagringen stoppet.'+kept:J.end==='nett'?'Ikke nett, så lagringen stoppet.'+kept:J.end?'Lagringen av kartet er avbrutt.'+kept:J.miss?`Kartet er lagret, men ${J.miss} utsnitt manglet`:'Kartet er lagret og virker her uten dekning');
 }
 $('kstopp').onclick=()=>{if(F.job){F.job.end='avbrutt';F.job.halt()}};
+$('kpslett').onclick=()=>{askLock({title:'Slett detaljert kart',text:'Alle kartrutene på denne enheten slettes. Du må ha nett for å laste dem ned igjen. Posisjonene og stedsnavnene blir ikke rørt.',ok:'Slett kartrutene',async act(){if(F.pick?.job)return'Stopp nedlastingen først.';
+  try{await kart('readwrite',st=>{st.getAllKeys().onsuccess=e=>e.target.result.forEach(k=>/^[kP]\//.test(k)&&st.delete(k))})}catch{return'Ikke slettet. Prøv på nytt.'}$('lock').close();await loadHave();chan?.postMessage('kart');return''}});$('lpwl').hidden=true};
 $('kslett').onclick=()=>{askLock({title:'Slett lagret kart',text:'Kartet hentes da fra Kartverket igjen når du har nett. Posisjonene fra bjellene blir ikke rørt.',ok:'Slett lagret kart',async act(){try{await kart('readwrite',st=>{st.getAllKeys().onsuccess=e=>e.target.result.forEach(k=>/^[kP]\//.test(k)||st.delete(k))})}catch{return'Ikke slettet. Prøv på nytt.'}$('lock').close();await loadHave();chan?.postMessage('kart');return''}});$('lpwl').hidden=true};
-addEventListener('online',()=>{F.off=F.tries=0;for(const[id,t]of F.bad)if(t<1/0)F.bad.delete(id);F.job?.go();if(U.view==='spor')paint()});
+addEventListener('online',()=>{F.off=F.tries=0;F.down=false;for(const[id,t]of F.bad)if(t<1/0)F.bad.delete(id);F.job?.go();if(U.view==='spor')paint()});
 addEventListener('offline',()=>{if(U.view==='spor')paint()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&U.view==='spor')paint()});
 let raf=0;const paint=()=>{raf||=requestAnimationFrame(()=>{raf=0;if(U.view==='spor'&&K.P)render()})};
 function render(){
@@ -1303,7 +1327,7 @@ function openCalf(n){
   U.calf=n;U.calfS=home();const c=calf(n);U.base=c?c.heads.map(e=>e.id):[];U.pick=c&&!c.clash&&!c.lost?c.mark:'';$('cnote').value=c?uniq(c.heads.map(e=>e.note)).join('. ').slice(0,200):'';$('cnotel').hidden=!$('cnote').value;$('cnoteb').hidden=!$('cnotel').hidden;$('q2').value='';$('chist').open=false;
   drawCalf();$('calf').showModal();$('calf').scrollTop=0;
 }
-// Et dobbelttrykk skal ikke treffe det som dukker opp under fingeren når et vindu åpnes eller lukkes.
+// Et dobbelttrykk skal ikke treffe det som dukker opp under fingeren når et vindu åpnes eller lukkes, eller når en flis på Hjem åpner en fane.
 let turned=-1e3;
 const turn=new MutationObserver(()=>{turned=performance.now()});document.querySelectorAll('dialog').forEach(d=>turn.observe(d,{attributes:true,attributeFilter:['open']}));
 document.addEventListener('click',e=>{if(e.detail&&performance.now()-turned<350){e.stopPropagation();e.preventDefault()}},true);
@@ -1335,8 +1359,14 @@ function openEdit(id){
   $('etitle').textContent=id?label(m):'Nytt merke';$('epic').innerHTML=pic(m);
   for(const k of['name','owner','left','right'])$('e'+k).value=m[k];
   fill($('esiida'),siidaOpts());$('esiida').value=m.sid;$('esiidal').hidden=SI.size<2;
-  const vary=m.vary||[];$('photo').value='';$('pmsg').textContent=vary.length?`Fylt ut ulikt på to telefoner. ${vary.join('. ')}. Rett opp og lagre.`:'';$('edel').hidden=!!m.blank;$('edit').showModal();
+  const vary=m.vary||[];$('photo').value='';$('pmsg').textContent=vary.length?`Fylt ut ulikt på to telefoner. ${vary.join('. ')}. Rett opp og lagre.`:'';$('edel').hidden=!!m.blank;
+  const d=U.held;if(d?.k===heldKey(m)){U.held=null;U.photo=d.photo;for(const k of EF)if(k!=='siida'||SI.has(d.v[k]))$('e'+k).value=d.v[k];$('epic').innerHTML=pic({...m,photo:d.photo});$('pmsg').textContent='Det du skrev sist, er tatt vare på. Trykk Lagre merke.'}
+  $('edit').showModal();
 }
+// Lukkes merket med Tilbake eller Esc, tas det som er skrevet, vare på til samme merke åpnes igjen.
+const EF=['name','owner','left','right','siida'],heldKey=m=>m.fresh?'ny':m.id;
+function hold(){const m=U.edit;if(!m)return;const v=Object.fromEntries(EF.map(k=>[k,$('e'+k).value]));if(U.photo!==m.photo||EF.some(k=>v[k]!==(k==='siida'?m.sid:m[k])))U.held={k:heldKey(m),v,photo:U.photo}}
+$('edit').oncancel=hold;
 $('eclose').onclick=()=>$('edit').close();$('edit').onclose=()=>{U.edit=null};
 $('eform').onsubmit=e=>{e.preventDefault();if(U.wait)return toast('Vent til bildet er klart, og lagre igjen');once(async()=>{const m=U.edit,d={photo:U.photo};for(const k of['name','owner','left','right'])d[k]=$('e'+k).value.trim();
   const sid=grp($('esiida').value||m.sid),l=m.blank?[]:twins(m),moved=!m.blank&&sid!==m.sid,evs=[];
@@ -1364,9 +1394,11 @@ $('sform').onsubmit=e=>{e.preventDefault();once(async()=>{const id=U.sedit,s=SI.
   const x=name&&[...SI.values()].find(y=>y.id!==id&&norm(sname(y.id))===norm(name));
   if(x){if(id)return toast(`${name} finnes fra før. Bruk «Slå sammen» hvis det er samme siida`);$('siida').close();U.sid=x.id;draw();return toast(name+' finnes fra før')}
   const to=id||freshSiida(name),ids=await add(named(to,{name}));if(ids){$('siida').close();if(!id){U.sid=to;draw()}toast(name?name+' er lagret':'Navnet er fjernet',undo(ids))}})()};
-$('sjoin').onclick=once(async()=>{const a=U.sedit,b=$('sto').value,t=sname(b),ids=await add({t:'link',a,b,sup:[]});if(ids){$('siida').close();U.sid=b;draw();toast('Slått sammen med '+t,undo(ids))}});
+// Slettinger som til nå er oversett fordi de kom fra en annen siida, skal ikke ta merkene våre når siidaene blir én.
+$('sjoin').onclick=once(async()=>{const a=U.sedit,b=$('sto').value,t=sname(b),back=[...BAD].filter(i=>{const e=E.get(i),g=grp('h:'+e.dev);return e.deleted&&byId.has(e.mark)&&(g===grp(a)||g===grp(b))}),
+  at=Math.max(Date.now(),...X.link.filter(e=>e.cut&&[a,b].includes(e.a)).map(e=>e.at+1)),ids=await add({t:'link',a,b,at,sup:[]},...(back.length?[{t:'undo',sup:back}]:[]));if(ids){$('siida').close();U.sid=b;draw();toast('Slått sammen med '+t,undo(ids))}});
 $('sparts').onclick=once(async e=>{const i=e.target.dataset.cut;if(!i)return;const l=X.link.filter(x=>!x.cut&&(x.a===i||x.b===i)),my=l.filter(x=>x.dev===dev),out=[];
-  if(my.length)out.push({t:'undo',sup:my.map(x=>x.id)});if(l.length>my.length)out.push({t:'link',a:i,b:i,cut:true,sup:[]});
+  if(my.length)out.push({t:'undo',sup:my.map(x=>x.id)});if(l.length>my.length)out.push({t:'link',a:i,b:i,cut:true,at:Math.max(Date.now(),...l.map(x=>x.at)),sup:[]});
   const ids=await add(...out);if(ids){$('siida').close();toast('Skilt ut som en annen siida',()=>add(...(l.length>my.length?[{t:'undo',sup:[ids.at(-1)]}]:[]),...my.map(x=>({t:'link',a:x.a,b:x.b,sup:[]}))))}});
 $('sdel').onclick=once(async()=>{const id=U.sedit,l=M.filter(m=>m.sid===id),to=$('smove').value,t=sname(id),into=l.length&&sname(to),ids=await add(...l.map(m=>placed(m.id,to)),named(id,{deleted:true}));
   if(ids){$('siida').close();U.sid='';draw();toast(t+' er slettet'+(l.length?`. Merkene ligger under ${into}`:''),undo(ids))}});
@@ -1432,9 +1464,10 @@ function pack(all,sids=new Set([home()])){
     const inc=withThem(sids),out=movedOut(sids,inc),
       gs=new Set([home(),...sids,...M.filter(m=>inc.has(m.id)||out.has(m.id)).map(m=>m.sid)]),every=[...SI.keys()].every(i=>sids.has(i)),near=i=>gs.has(grp(i))||every&&!SI.has(grp(i));
     // Et slettet merke har verken navn eller eier igjen, og sendes alltid, så det blir borte også hos mottakeren.
-    keep=e=>e.t==='mark'?byId.has(e.mark)?inc.has(e.mark):!!e.deleted:e.t==='place'?!X0.sup.has(e.id)&&(inc.has(e.mark)||out.has(e.mark)):e.t==='siida'?near(e.siida)&&(!X0.sup.has(e.id)||!!SI.get(grp(e.siida))?.gone):e.t==='link'?!e.cut&&(near(e.a)||near(e.b)):e.t!=='memo'&&!hush(e);
+    keep=e=>e.t==='mark'?byId.has(e.mark)?inc.has(e.mark):!!e.deleted:e.t==='place'?!X0.sup.has(e.id)&&(inc.has(e.mark)||out.has(e.mark))&&(!e.siida||near(e.siida)):e.t==='siida'?near(e.siida)&&(!X0.sup.has(e.id)||!!SI.get(grp(e.siida))?.gone):e.t==='link'?!e.cut&&near(e.a)&&near(e.b):e.t!=='memo'&&!hush(e);
   }
-  const send=[...E.values()].filter(e=>!omit.has(e.id)&&keep(e)),events={};
+  // Det vi selv overser fra en annen siida, sendes ikke videre. Mottakeren kan ikke vite at det skal overses.
+  const send=[...E.values()].filter(e=>!omit.has(e.id)&&(all||!BAD.has(e.id))&&keep(e)),events={};
   for(const e of send){(NEW.includes(e.t)?more:events)[e.id]=e;for(const f of[e.photo,...(e.photos||[])])if(f&&photos[f])p[f]=photos[f]}
   // Siidaene ligger for seg selv, så forrige versjon leser resten av filen uten å melde om ugyldige rader.
   return JSON.stringify({app:'geahcadit',v:2,...(all?{all:true}:{}),from:{home:home(),name:SI.get(home()).name,by:me},events,siida:more,photos:p});
@@ -1454,10 +1487,11 @@ function origin(j,ok,empty,ans,again){
       const to=folder(out);return[...out,...un.map(i=>({t:'place',mark:i,siida:to,at:2,sup:[]}))];
     }
     const g=grp(from.home);if(g===us)return[];
-    // Likt navn er ikke nok, for to siidaer kan hete det samme. Avsenderen må også ha svart at vi er samme siida.
-    const agreed=from.name&&norm(from.name)===norm(SI.get(us).name)&&Object.values(j.siida||{}).some(e=>e?.t==='link'&&!e.cut&&(grp(e.a)===us||grp(e.b)===us));
+    // Likt navn er ikke nok, for to siidaer kan hete det samme. Avsenderens siida må også selv ha svart at den og vi er samme,
+    // og en siida som er skilt ut her, slås ikke inn igjen uten spørsmål.
+    const agreed=!X.link.some(e=>e.cut&&mine(e)&&grp(e.a)===g)&&from.name&&norm(from.name)===norm(SI.get(us).name)&&Object.values(j.siida||{}).some(e=>e?.t==='link'&&!e.cut&&grp('h:'+e.dev)===g&&(grp(e.a)===us&&grp(e.b)===g||grp(e.b)===us&&grp(e.a)===g));
     if(ans?.same||empty&&j.all===true||agreed)return[{t:'link',a:us,b:from.home,sup:[]}];
-    const out=[],known=X.siida.some(e=>mine(e)&&grp(e.siida)===g)||X.link.some(e=>mine(e)&&grp(e.a)===g);
+    const out=[],known=X.siida.some(e=>mine(e)&&grp(e.siida)===g)||X.link.some(e=>!e.cut&&mine(e)&&grp(e.a)===g);
     // Spør selv om merkene er kjent fra før gjennom en annen telefon. Ellers ville svaret avhengt av hvilken fil som kom først.
     if(!ans&&!known&&Object.values({...j.events,...j.siida}).some(e=>e?.t==='mark'||e?.t==='siida'||e?.t==='place'))return ask();
     if(ans){if(ans.to&&ans.to!==g)out.push({t:'link',a:ans.to,b:from.home,sup:[]});out.push(named(from.home,{name:!ans.to&&norm(ans.name)!==norm(from.name)?ans.name:''}))}
@@ -1496,7 +1530,7 @@ const unpack=once(async(text,ans)=>{
   // Er ingen telling valgt her, åpnes den nyeste i filen.
   if(!X.tally.has(T.id)){const t=ok.filter(e=>e.tally&&X.tally.has(e.tally)).sort((a,b)=>b.at-a.at)[0];if(t)await setTally(t.tally)}
   // En tom telefon eller PC åpner runden som sist ble brukt. Ellers byttes ikke runde.
-  if(empty){const l=ok.filter(e=>e.n||e.t==='round').sort((a,b)=>b.at-a.at)[0];if(l)await setRound(l.round)}
+  if(empty){const l=ok.filter(e=>e.n||e.t==='round').sort((a,b)=>b.at-a.at)[0];if(l)await setRound(l.round,0)}
   const animals=herd()-had,where=[...new Set(ok.filter(e=>e.t==='rein').map(e=>e.tally))].map(i=>X.tally.get(i)).filter(Boolean).map(t=>'«'+tlabel(t)+'»').join(' og '),n=new Set(ok.filter(e=>e.n).map(e=>e.round+'|'+e.n)).size,cl=calves().filter(c=>c.clash).length,nr=rounds().filter(r=>!before.has(r.id)).map(r=>r.name);
   const nm=new Set(ok.filter(e=>e.t==='memo').map(e=>e.memo)).size;
   toast([ok.length||ph.length?'Hentet'+(nm?`, ${nm} fra dagboken`:'')+(n?`, ${n} ${n===1?'kalv':'kalver'} oppdatert`:''):'Ingenting nytt i filen',...[...into].map(([i,l])=>`${many(uniqueMarks(l))} lagt under ${sname(i)}`),animals>0&&`${animals} telte dyr lagt til i ${where}`,cl&&`${cl} må sjekkes på nytt`,!empty&&nr.length&&`ny runde: ${nr.join(', ')} (velg den under Innstillinger)`,bad&&`${bad} ugyldige rader ble avvist`].filter(Boolean).join('. '));
@@ -1560,9 +1594,11 @@ $('copy').onclick=async()=>{const t=round().name+'\n'+groups().map(g=>`${g.title
 const show=v=>{if(LOGS[v]&&(v!==LOG||U.view!==v)){if(dt)keep();openLog(v)}if(v!=='spor')mapOff();U.view=v;U.sid='';if(v!=='merker')$('q1').value='';draw();const m=document.querySelector('main');m.scrollTop=0;m.focus({preventScroll:true});if(v==='spor')openSpor();S.view=v;S.seen=Date.now();save([['meta','set',S]])};
 // Tilbake-knappen på telefonen går til startsiden i stedet for ut av appen.
 const goTo=v=>{if(v!=='hjem'&&!history.state)history.pushState(1,'');show(v)};
-onpopstate=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();if(U.view!=='hjem')history.pushState(1,'');return}if(U.view==='merker'&&U.sid){history.pushState(1,'');return toSiida('')}if(U.view!=='hjem')show('hjem')};
+// Åpnes appen rett i en fane, eller et vindu fra Hjem, legges steget inn ved første trykk. Ellers ville Tilbake gått ut av appen.
+document.addEventListener('click',()=>{if(!history.state&&(U.view!=='hjem'||document.querySelector('dialog[open]')))history.pushState(1,'')});
+onpopstate=()=>{const d=document.querySelector('dialog[open]');if(d){if(d.id==='edit')hold();d.close();if(U.view!=='hjem')history.pushState(1,'');return}if(U.view==='merker'&&U.sid){history.pushState(1,'');return toSiida('')}if(U.view!=='hjem')show('hjem')};
 $('heim').innerHTML=ico('heim')+'Hjem';$('heim').onclick=()=>$('nav').querySelector('[data-v=hjem]').click();
-$('nav').onclick=$('hub').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v){if(v==='hjem')$('hq').value='';goTo(v)}};
+$('nav').onclick=$('hub').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v){if(v==='hjem')$('hq').value='';if(e.currentTarget===$('hub'))turned=performance.now();goTo(v)}};
 $('hq').oninput=drawFind;
 $('hres').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{n,id,log}=b.dataset;if(n)return openCalf(+n);if(id)return openEdit(id);
   goTo(log);$('nq').value=$('hq').value;drawLog();$('nq').scrollIntoView()};
@@ -1580,7 +1616,8 @@ const toSiida=id=>{U.sid=id;$('q1').value='';draw();document.querySelector('main
 $('siidas').onclick=e=>{const i=e.target.closest('[data-s]')?.dataset.s;if(i)toSiida(i)};$('mback').onclick=()=>toSiida('');
 $('newsiida').onclick=()=>openSiida();$('medit').onclick=()=>openSiida(U.sid);
 $('newmark').onclick=()=>openEdit();
-const setRound=async id=>{if(await save([['meta','round',id]])){cur=id;draw()}};
+// Tiden runden ble valgt, teller med når Hjem viser hva som er i gang, men ikke når den bare kommer med en fil.
+const setRound=async(id,at=Date.now())=>{S.rid=id;S.rat=at;if(await save([['meta','round',id],['meta','set',S]])){cur=id;draw()}};
 $('round').onchange=e=>setRound(e.target.value);
 $('max').onchange=async e=>{const n=+e.target.value,r=round();const top=Math.max(0,...[...X.obs.values()].flat().filter(e=>e.round===cur).map(e=>e.n));if(n<top){e.target.value=r.max;return toast(`Kalv ${top} er alt registrert, så tallet kan ikke være lavere`)}if(isI(n,1,999))await add({t:'round',round:cur,name:r.name,max:n,sup:r.heads});else{e.target.value=r.max;toast('Skriv et tall fra 1 til 999')}};
 $('newround').onsubmit=e=>{e.preventDefault();once(async()=>{const name=$('roundname').value.trim();if(!name)return toast('Gi runden et navn først');
